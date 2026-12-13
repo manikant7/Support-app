@@ -45,7 +45,6 @@ from supportapp.modules.tickets.models import Level, Ticket
 from supportapp.modules.tickets.service import open_ticket, publish_change
 from supportapp_connectors import RemoteRejected, RemoteTicket
 
-
 CLOCK_DIFFERENCE = timedelta(minutes=2)
 
 

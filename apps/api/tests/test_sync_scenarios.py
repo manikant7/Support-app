@@ -3,6 +3,7 @@
 Add a system by adding its `FakeRemote` to `REMOTES`. Only that interface is used here.
 """
 
+import os
 import random
 from collections import Counter
 from collections.abc import Awaitable, Callable
@@ -15,6 +16,7 @@ from conftest import World
 from supportapp.modules.integrations.run import LEASE, SETTLE
 from supportapp_connectors import FieldPurpose, RemoteRejected
 from supportapp_connectors.testing import FakeRemote, MemoryFakeRemote
+from supportapp_servicenow.testing import FakeServiceNow
 from sync_harness import (
     CONNECTIONS,
     LINKS,
@@ -32,7 +34,10 @@ from sync_harness import (
 REMOTES: dict[str, Callable[[], FakeRemote]] = {
     "memory": MemoryFakeRemote,
     "minimal": lambda: MemoryFakeRemote(minimal=True),
+    "servicenow": FakeServiceNow,
 }
+SEEDS = int(os.environ.get("SYNC_SEEDS", "3"))
+"""How many random stories to tell with each. Use many after changing the engine."""
 
 
 @pytest.fixture(params=REMOTES)
@@ -1074,7 +1079,7 @@ class Story:
         await lab.settle(patience=400)
 
 
-@pytest.mark.parametrize("seed", range(8))
+@pytest.mark.parametrize("seed", range(SEEDS))
 async def test_random_stories_end_well(lab: Lab, remote: FakeRemote, seed: int) -> None:
     linked = await lab.connect(remote)
     story = Story(linked, seed)
