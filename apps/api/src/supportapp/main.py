@@ -13,6 +13,7 @@ from supportapp.core.events import bus
 from supportapp.core.http import RequestProtection
 from supportapp.core.logging import configure_logging
 from supportapp.modules.catalog import router as catalog
+from supportapp.modules.email import router as email
 from supportapp.modules.identity import auth_router
 from supportapp.modules.identity import router as identity
 from supportapp.modules.kb import router as kb
@@ -45,7 +46,7 @@ def create_app() -> FastAPI:
         generate_unique_id_function=lambda route: route.name,
     )
     api = APIRouter(prefix="/api/v1")
-    for module in (auth_router, identity, projects, sla, tickets, catalog, kb, system):
+    for module in (auth_router, identity, projects, sla, tickets, catalog, kb, system, email):
         api.include_router(module.router)
     app.include_router(api)
     app.include_router(system.probes)

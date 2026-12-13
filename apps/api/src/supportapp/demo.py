@@ -6,6 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from supportapp.modules.catalog.models import CatalogItem
 from supportapp.modules.catalog.schemas import CatalogItemIn
 from supportapp.modules.catalog.service import save_item
+from supportapp.modules.email.models import Tls
+from supportapp.modules.email.schemas import MailboxIn
+from supportapp.modules.email.service import save_mailbox
 from supportapp.modules.identity import auth
 from supportapp.modules.identity import service as identity
 from supportapp.modules.identity.models import Role, User
@@ -230,4 +233,18 @@ async def load_demo_data(session: AsyncSession, password: str) -> bool:
         await add_comment(
             session, people[author], ticket, CommentCreate(body=body, visibility=visibility)
         )
+
+    # Last, so that the tickets above are not emailed. Mailpit shows everything that is sent.
+    await save_mailbox(
+        session,
+        admin,
+        None,
+        MailboxIn(
+            address="support@example.com",
+            name="Example support",
+            smtp_host="mailpit",
+            smtp_port=1025,
+            smtp_tls=Tls.NONE,
+        ),
+    )
     return True

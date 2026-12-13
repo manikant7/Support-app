@@ -76,6 +76,16 @@ ACCESS = {
     "GET /api/v1/tickets/{key}/history": STAFF,
     "GET /api/v1/events": STAFF,
     "GET /api/v1/system/status": ADMINS,
+    "GET /api/v1/email/mailboxes": ADMINS,
+    "POST /api/v1/email/mailboxes": ADMINS,
+    "PUT /api/v1/email/mailboxes/{mailbox_id}": ADMINS,
+    "DELETE /api/v1/email/mailboxes/{mailbox_id}": ADMINS,
+    "POST /api/v1/email/mailboxes/{mailbox_id}/check": ADMINS,
+    "GET /api/v1/email/problems": ADMINS,
+    "POST /api/v1/email/problems/{direction}/{message_id}/retry": ADMINS,
+    "GET /api/v1/auth/forgot-password": EVERYONE,
+    "POST /api/v1/auth/forgot-password": EVERYONE,
+    "POST /api/v1/users/{user_id}/password-email": ADMINS,
 }
 BODIES: dict[str, dict[str, object]] = {
     # A wrong password would also answer 401, so this one is deliberately invalid.
@@ -119,6 +129,9 @@ async def test_access(
         calendar_id=NOBODY_ID,
         item_id=NOBODY_ID,
         article_id=NOBODY_ID,
+        mailbox_id=NOBODY_ID,
+        direction="incoming",
+        message_id=NOBODY_ID,
     )
     caller = client if role == "anonymous" else world[role]
 
