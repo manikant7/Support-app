@@ -1,7 +1,7 @@
 import asyncio
 import json
 from collections.abc import AsyncGenerator
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Form, Query, UploadFile, status
@@ -9,9 +9,10 @@ from fastapi.responses import StreamingResponse
 
 from supportapp.core.db import SessionDep
 from supportapp.core.events import bus
+from supportapp.core.types import SearchText
 from supportapp.modules.identity.access import CurrentUser, Staff
 from supportapp.modules.projects.access import visible_project_keys
-from supportapp.modules.tickets import attachments, service
+from supportapp.modules.tickets import attachments, mentions, service
 from supportapp.modules.tickets.access import get_ticket as get_visible_ticket
 from supportapp.modules.tickets.models import Visibility
 from supportapp.modules.tickets.schemas import (
@@ -19,6 +20,7 @@ from supportapp.modules.tickets.schemas import (
     CommentCreate,
     CommentOut,
     HistoryEntryOut,
+    MentionableOut,
     TicketCreate,
     TicketFilters,
     TicketOut,
@@ -88,6 +90,17 @@ async def add_comment(
     return CommentOut.model_validate(await service.add_comment(session, user, ticket, body))
 
 
+@router.get("/tickets/{key}/mentionable")
+async def list_mentionable(
+    key: str, visibility: Visibility, user: CurrentUser, session: SessionDep, q: SearchText = ""
+) -> MentionableOut:
+    """Up to 8 people who can be mentioned in a comment with this visibility. Every word of `q` must
+    begin a word of the name, or for staff also of the email address before the @. Without `q`,
+    these are people who already take part in the ticket."""
+    ticket = await get_visible_ticket(session, user, key)
+    return await mentions.suggest(session, user, ticket, visibility, q)
+
+
 @router.get("/tickets/{key}/attachments")
 async def list_attachments(key: str, user: CurrentUser, session: SessionDep) -> list[AttachmentOut]:
     ticket = await get_visible_ticket(session, user, key)
@@ -133,7 +146,15 @@ def _concerns(event: str, project_keys: set[str] | None) -> bool:
     return key.rpartition("-")[0] in project_keys
 
 
-async def event_stream(project_keys: set[str] | None) -> AsyncGenerator[str]:
+def event_for(event: str, user_id: UUID, project_keys: set[str] | None) -> str | None:
+    """What a user may know of an event. None if it does not concern them."""
+    data: dict[str, Any] = json.loads(event)
+    if "to" in data:
+        return json.dumps({"kind": data["kind"]}) if str(user_id) in data["to"] else None
+    return event if _concerns(event, project_keys) else None
+
+
+async def event_stream(user_id: UUID, project_keys: set[str] | None) -> AsyncGenerator[str]:
     loop = asyncio.get_running_loop()
     ends_at = loop.time() + MAX_STREAM_SECONDS
     with bus.subscribe() as queue:
@@ -148,17 +169,18 @@ async def event_stream(project_keys: set[str] | None) -> AsyncGenerator[str]:
             if event is None:
                 return
             # Something is sent in any case, or proxies would close a connection that only gets
-            # events about other projects.
-            yield f"data: {event}\n\n" if _concerns(event, project_keys) else ": other\n\n"
+            # events about other projects and people.
+            shown = event_for(event, user_id, project_keys)
+            yield f"data: {shown}\n\n" if shown else ": other\n\n"
 
 
 @router.get("/events", response_class=StreamingResponse)
 async def stream_events(user: Staff, session: SessionDep) -> StreamingResponse:
-    """Server-sent events that say which ticket changed. After reconnecting, refetch what
-    you show, because events sent in between are lost."""
+    """Server-sent events that say which ticket changed, or that you have notifications.
+    After reconnecting, refetch what you show, because events sent in between are lost."""
     project_keys = await visible_project_keys(session, user)
     # Stops nginx from holding events back.
     headers = {"X-Accel-Buffering": "no"}
     return StreamingResponse(
-        event_stream(project_keys), media_type="text/event-stream", headers=headers
+        event_stream(user.id, project_keys), media_type="text/event-stream", headers=headers
     )

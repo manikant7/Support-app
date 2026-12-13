@@ -7,12 +7,14 @@ when it reconnects.
 
 import asyncio
 import json
-from collections.abc import Generator
+from collections.abc import Generator, Iterable
 from contextlib import contextmanager
+from itertools import batched
+from uuid import UUID
 
 import psycopg
 import structlog
-from sqlalchemy import func, select
+from sqlalchemy import ARRAY, Text, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from supportapp.core.config import get_settings
@@ -22,11 +24,26 @@ log = structlog.stdlib.get_logger(__name__)
 CHANNEL = "supportapp_events"
 QUEUE_SIZE = 100
 RECONNECT_SECONDS = 2
+# PostgreSQL refuses more than 8000 bytes. An ID takes 40.
+MAX_READERS = 150
 
 
 async def publish(session: AsyncSession, kind: str, **data: str) -> None:
     """Announce a change. It is sent when the transaction commits, and not if it fails."""
     await session.execute(select(func.pg_notify(CHANNEL, json.dumps({"kind": kind, **data}))))
+
+
+async def publish_to(session: AsyncSession, kind: str, user_ids: Iterable[UUID]) -> None:
+    """Announce something that only concerns these people. Nobody else hears of it, and they do not
+    hear of each other, because whatever passes events on must look at "to" and remove it."""
+    events = [
+        json.dumps({"kind": kind, "to": [str(user_id) for user_id in some]})
+        for some in batched(user_ids, MAX_READERS, strict=False)
+    ]
+    if events:
+        await session.execute(
+            select(func.pg_notify(CHANNEL, func.unnest(cast(events, ARRAY(Text)))))
+        )
 
 
 class EventBus:

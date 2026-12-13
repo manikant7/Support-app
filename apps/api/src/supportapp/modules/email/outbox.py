@@ -27,6 +27,7 @@ from supportapp.modules.email.service import choose_mailbox, log_in, smtp_server
 from supportapp.modules.identity import auth
 from supportapp.modules.identity.models import User
 from supportapp.modules.tickets.access import load_ticket
+from supportapp.modules.tickets.mentions import plain_mentions
 from supportapp.modules.tickets.models import Ticket
 
 log = structlog.stdlib.get_logger(__name__)
@@ -98,7 +99,7 @@ async def queue(
         recipient_id=recipient.id,
         ticket_id=ticket.id if ticket else None,
         subject=one_line(subject, 300),
-        body=body.replace("\x00", ""),
+        body=plain_mentions(body.replace("\x00", "")),
         state=OutgoingState.QUEUED,
         next_attempt_at=now + delay,
         created_at=now,

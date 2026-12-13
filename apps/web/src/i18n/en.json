@@ -481,5 +481,50 @@
       "tooMany": "Too many requests. Please wait an hour and try again.",
       "back": "Back to signing in"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "Notifications, {{count}} unread",
+    "bellMany": "Notifications, more than 99 unread",
+    "many": "99+",
+    "empty": "There is nothing new. You hear of mentions, and staff also of tickets that are assigned to them or that they follow.",
+    "unread": "Unread",
+    "markRead": "Mark as read",
+    "markReadLabel": "Mark as read: {{text}}, {{key}}",
+    "markAllRead": "Mark all as read",
+    "more": "Show more",
+    "someone": "Someone",
+    "kinds": {
+      "mentioned": "{{actor}} mentioned you",
+      "assigned": "{{actor}} assigned a ticket to you",
+      "commented": "{{actor}} wrote a comment",
+      "team_assigned": "{{actor}} assigned a ticket to your team",
+      "sla_breached": "A ticket is overdue",
+      "sla_due_soon": "A ticket is due soon"
+    },
+    "follow": "Follow",
+    "unfollow": "Stop following",
+    "followHint": "Followers hear of every comment.",
+    "settings": {
+      "title": "Tell me about",
+      "inApp": "Here",
+      "email": "By email",
+      "saved": "Saved.",
+      "kinds": {
+        "mentioned": "Mentions of me",
+        "assigned": "Tickets assigned to me",
+        "commented": "Comments on my tickets and those I follow",
+        "team_assigned": "Tickets assigned to my teams",
+        "sla_breached": "Overdue tickets assigned to me",
+        "sla_due_soon": "My tickets that are due soon"
+      }
+    },
+    "mentions": {
+      "hint": "Type @ to mention someone.",
+      "people": "People to mention",
+      "found_one": "{{count}} person found. Press Enter to choose.",
+      "found_other": "{{count}} people found. Use the arrow keys, and Enter to choose.",
+      "refused": "This is too long, or mentions more than 20 people."
+    }
   }
 }

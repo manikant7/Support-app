@@ -28,7 +28,7 @@ def in_visible_project(
     return column.in_(select(Project.id).where(Project.customer_visible))
 
 
-def works_in(project_id: UUID) -> ColumnElement[bool]:
+def works_in(project_id: UUID | InstrumentedAttribute[UUID]) -> ColumnElement[bool]:
     """Which users are staff of a project."""
     return User.role.in_(STAFF_ROLES) & or_(
         User.role == Role.ADMIN,

@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api, meQuery, passwordEmailQuery, unwrap } from "../../api";
 import { Alert, Button, ErrorAlert, text, TextField } from "../../components/ui";
+import { NotificationSettings } from "../notifications/NotificationSettings";
 
 function CenteredPage({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useTranslation();
@@ -231,7 +232,7 @@ export function AccountPage() {
       unwrap(api.POST("/api/v1/auth/password", { body })),
   });
   return (
-    <div className="max-w-sm space-y-6">
+    <div className="max-w-sm space-y-8">
       <title>{`${t("account.title")} · ${t("app.name")}`}</title>
       <h1 className="text-2xl font-semibold">{t("account.title")}</h1>
       {me && (
@@ -239,6 +240,7 @@ export function AccountPage() {
           {me.name} · {me.email} · {t(`roles.${me.role}`)}
         </p>
       )}
+      <NotificationSettings />
       <section className="space-y-4">
         <h2 className="font-semibold">{t("password.change")}</h2>
         <ErrorAlert error={change.error} messages={{ 400: t("password.wrongCurrent") }} />

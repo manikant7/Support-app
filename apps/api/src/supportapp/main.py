@@ -17,6 +17,7 @@ from supportapp.modules.email import router as email
 from supportapp.modules.identity import auth_router
 from supportapp.modules.identity import router as identity
 from supportapp.modules.kb import router as kb
+from supportapp.modules.notifications import router as notifications
 from supportapp.modules.projects import router as projects
 from supportapp.modules.sla import router as sla
 from supportapp.modules.system import router as system
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix="/api/v1")
     for module in (auth_router, identity, projects, sla, tickets, catalog, kb, system, email):
         api.include_router(module.router)
+    api.include_router(notifications.router)
     app.include_router(api)
     app.include_router(system.probes)
     app.add_middleware(RequestProtection)
