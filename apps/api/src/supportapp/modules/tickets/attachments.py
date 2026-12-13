@@ -59,9 +59,12 @@ async def store_attachment(
     content_type: str | None,
     size: int,
     visibility: Visibility,
+    author: User | None = None,
     author_name: str | None = None,
+    answers: bool = True,
 ) -> Attachment:
-    """Also for files that were not uploaded. `size` must be right."""
+    """Also for files that were not uploaded. `size` must be right. `author` and `answers` are as
+    for `add_comment`."""
     check_entry_allowed(actor, ticket, visibility)
     limit = get_settings().max_attachment_mb
     if size > limit * 1024 * 1024:
@@ -70,7 +73,7 @@ async def store_attachment(
     attachment = Attachment(
         id=uuid7(),
         ticket_id=ticket.id,
-        author=actor,
+        author=author or actor,
         author_name=author_name,
         visibility=visibility,
         filename=_clean_filename(filename),
@@ -86,7 +89,7 @@ async def store_attachment(
     ticket = await get_ticket(session, actor, ticket.key, lock=True)
     check_entry_allowed(actor, ticket, visibility)
     await announce(session, ActivityKind.ATTACHED, ticket, actor, attachment)
-    await after_entry(session, actor, ticket, visibility, now)
+    await after_entry(session, actor, ticket, visibility, now, answers=answers)
     return attachment
 
 

@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     """Whether webhooks and connectors may contact private networks. Link-local addresses, such as a
     cloud's metadata service, are never contacted."""
 
+    demo_connector: str = ""
+    """A folder, which API and workers must share. If set, people can connect to a pretended remote
+    system whose tickets are kept there. Only for demonstrations and browser tests."""
+
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_format: Literal["json", "console"] = "json"
     db_pool_size: int = 5

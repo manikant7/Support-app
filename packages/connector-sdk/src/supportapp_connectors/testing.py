@@ -20,6 +20,7 @@ from supportapp_connectors.errors import (
     RemoteRejected,
     RemoteUnavailable,
 )
+from supportapp_connectors.memory import MemoryRemote
 from supportapp_connectors.model import FieldKind, FieldPurpose, FieldValue, RemoteField
 
 type Failure = Literal["timeout", "server_error", "rate_limit", "unauthorized"]
@@ -333,3 +334,13 @@ class ConnectorContract:
     ) -> dict[str, FieldValue]:
         fields = await connector.describe_fields(remote.scope)
         return {field_for(fields, FieldPurpose.TITLE).id: "A ticket"}
+
+
+class MemoryFakeRemote(MemoryRemote, FakeRemote):
+    """For tests of the sync engine that do not need a real system's peculiarities."""
+
+    def webhook(
+        self, ticket_id: str, kind: Literal["changed", "deleted"] = "changed"
+    ) -> SignedRequest:
+        signed = self.sign_webhook(ticket_id, kind)
+        return SignedRequest(signed.headers, signed.body)
