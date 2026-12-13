@@ -16,11 +16,13 @@ Storage or Google Cloud Storage, and a registry for your images.
    docker push REGISTRY/support-app-web:0.1.0
    ```
 
-2. Create a Secret with the database address. Percent-encode special characters in the password.
+2. Create a Secret with the database address and a key that encrypts stored passwords and tokens. Percent-encode special
+   characters in the database password. Keep a copy of the key: without it, those must be entered again.
 
    ```
    kubectl create secret generic support-app \
-     --from-literal=SUPPORTAPP_DATABASE_URL='postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require'
+     --from-literal=SUPPORTAPP_DATABASE_URL='postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require' \
+     --from-literal=SUPPORTAPP_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
    ```
 
    Add storage credentials, such as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, unless you use
@@ -50,6 +52,7 @@ Storage or Google Cloud Storage, and a registry for your images.
    ```
 
 **Good to know**
+- Pods need access to your mail servers, Jira or ServiceNow, if you use them. Webhooks from those systems arrive through the same ingress.
 - Connect to PostgreSQL directly, or through a pooler in session mode. Live updates and the job queue
   use LISTEN/NOTIFY, which transaction mode breaks.
 - Live updates keep a connection open. A proxy in front must not buffer responses, and should allow

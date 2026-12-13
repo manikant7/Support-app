@@ -6,11 +6,11 @@ from supportapp.core.db import SessionDep
 from supportapp.modules.email import outbox, passwords, service
 from supportapp.modules.email.models import OutgoingKind
 from supportapp.modules.email.schemas import (
-    Direction,
     EmailProblem,
     ForgotPassword,
     MailboxIn,
     MailboxOut,
+    MailDirection,
     PasswordEmailOptions,
 )
 from supportapp.modules.identity.access import Admin
@@ -62,7 +62,7 @@ async def list_email_problems(_: Admin, session: SessionDep) -> list[EmailProble
     "/email/problems/{direction}/{message_id}/retry", status_code=status.HTTP_204_NO_CONTENT
 )
 async def retry_email(
-    direction: Direction, message_id: UUID, _: Admin, session: SessionDep
+    direction: MailDirection, message_id: UUID, _: Admin, session: SessionDep
 ) -> None:
     await service.retry(session, direction, message_id)
 

@@ -20,14 +20,16 @@ def _new_value(entry: HistoryEntry, field: str) -> str | None:
 async def notify(session: AsyncSession, activity: Activity) -> None:
     """Whom to tell is decided later, by a job. Only following begins at once, because people see
     that on the ticket."""
-    ticket, entry = activity.ticket, activity.entry
-    event: Event = {"actor": str(activity.actor.id)}
+    if activity.is_import:
+        return
+    ticket, entry, author = activity.ticket, activity.entry, activity.author
+    event: Event = {"actor": str(author.id)}
     followers: set[UUID] = set()
     if isinstance(entry, Comment):
         event["comment"] = str(entry.id)
         followers = mentioned_ids(entry.body)
-        if activity.actor.role.is_staff:
-            followers.add(activity.actor.id)
+        if author.role.is_staff:
+            followers.add(author.id)
     elif isinstance(entry, HistoryEntry):
         if activity.kind is ActivityKind.CREATED:
             assignee = str(ticket.assignee.id) if ticket.assignee else None

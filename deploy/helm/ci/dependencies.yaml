@@ -4,6 +4,7 @@ kind: Secret
 metadata: { name: support-app }
 stringData:
   SUPPORTAPP_DATABASE_URL: postgresql://supportapp:test@postgres:5432/supportapp
+  SUPPORTAPP_SECRET_KEY: only-for-testing-the-chart-0123456789
   AWS_ACCESS_KEY_ID: supportapp
   AWS_SECRET_ACCESS_KEY: supportapp-secret
 ---

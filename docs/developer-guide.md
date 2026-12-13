@@ -16,7 +16,7 @@ Python or TypeScript and have used Docker. The [README](../README.md) is the sho
 8. [Frontend](#8-frontend)
 9. [Using the API](#9-using-the-api)
 10. [Testing](#10-testing)
-11. [Walkthroughs](#11-walkthroughs): an endpoint, a table, a job, a ticket field, a page, a language
+11. [Walkthroughs](#11-walkthroughs): an endpoint, a table, a job, reacting to tickets, a connector, a ticket field, a page, a language
 12. [Configuration](#12-configuration)
 13. [Deploy and operate](#13-deploy-and-operate)
 14. [Debugging](#14-debugging)
@@ -58,7 +58,7 @@ All example accounts have the password `demo-password`:
 |---|---|
 | http://localhost:8080 | Web app, served by Vite with hot reload |
 | http://localhost:8000/api/docs | API reference, where you can try requests |
-| http://localhost:8025 | Mailpit, which catches email. Nothing sends any yet |
+| http://localhost:8025 | Mailpit, which catches email. To use it, see [email](#email) |
 | `localhost:5432` | PostgreSQL: user, password and database are all `supportapp` |
 
 Changes to Python files restart the API and the worker. Changes to the frontend appear without reloading.
@@ -130,11 +130,15 @@ apps/api/src/supportapp/     backend
   modules/<name>/            features
   main.py worker.py cli.py   the three ways to start it
   demo.py models.py          example data; imports all tables
+  subscribers.py             imports everything that reacts to tickets
 apps/api/migrations/         Alembic
 apps/api/tests/
 apps/web/src/                frontend
 apps/e2e/tests/              Playwright
 packages/api-client/         TypeScript client, generated
+packages/connector-sdk/      what every connector implements, and tests for it
+packages/connector-jira/     Jira Cloud
+packages/connector-servicenow/
 deploy/compose/              additions to compose.yaml for development and browser tests
 deploy/helm/                 chart and its test
 scripts/dev.py               development tasks
@@ -149,9 +153,13 @@ Python packages form a uv workspace with one `uv.lock`, and TypeScript packages 
 ### Modules
 
 ```
-system    catalog    kb          system status; service catalogue; knowledge base
+system  catalog  kb              system status; service catalogue; knowledge base
+notifications  automation        notifications and followers; rules
+replies  webhooks  integrations  canned replies; outgoing webhooks; sync with other systems
             │
-         tickets                 tickets, comments, files, history, timers, live events
+          email                  mailboxes, sending, receiving
+            │
+         tickets                 tickets, comments, files, history, timers, mentions, live events
             │
            sla                   business calendars, service level policies
             │
@@ -164,7 +172,8 @@ system    catalog    kb          system status; service catalogue; knowledge bas
 
 A module may import from those below it, never from those above or beside it. `lint-imports` fails
 otherwise; the rules are at the end of `apps/api/pyproject.toml`. If a lower module must set off something in
-a higher one, queue a job by its name: the `sla` module queues `tickets.recalculate_due_times`.
+a higher one, queue a job by its name: the `sla` module queues `tickets.recalculate_due_times`. To react to
+tickets, [subscribe](#react-to-what-happens-to-tickets).
 
 Each module has the files it needs out of these:
 
@@ -176,6 +185,7 @@ Each module has the files it needs out of these:
 | `service.py` | What the feature does. Takes a session and returns table rows |
 | `access.py` | What a user can see |
 | `tasks.py` | Background jobs |
+| `subscriber.py` | Reacts to what happens to tickets |
 
 ### The life of a request
 
@@ -230,6 +240,7 @@ crashes a moment later.
 `core/events.publish` sends a PostgreSQL NOTIFY with the transaction. Each API process listens, and passes events
 on to the browsers that are connected to `GET /api/v1/events`. An event only says `{"kind": "ticket", "key": "SUP-12"}`.
 The browser then fetches the ticket through the normal API, so permissions are checked in one place.
+`publish_to` reaches only certain people, for example those with a new notification. Customers receive nothing else.
 See [ADR 6](adr/0006-live-updates.md).
 
 ## 5. Data model
@@ -241,6 +252,11 @@ See [ADR 6](adr/0006-live-updates.md).
 | sla | `business_calendar`, `sla_policy` |
 | tickets | `ticket`, `ticket_comment`, `ticket_attachment`, `ticket_event` (history), `sla_timer` |
 | catalog, kb | `catalog_item`; `kb_article`, `kb_revision` |
+| email | `mailbox`, `outgoing_email`, `incoming_email`, `password_request` |
+| notifications | `notification`, `notification_settings`, `ticket_follower` |
+| automation, replies | `automation_rule`, `automation_pending`, `automation_run`; `canned_reply` |
+| webhooks | `webhook`, `webhook_delivery` |
+| integrations | `connection`, `project_link`, `field_mapping`, `external_person`, `external_link`, `external_comment`, `external_attachment`, `sync_conflict`, `sync_log` |
 | system | `job_heartbeat`, which shows whether the worker is alive |
 | Procrastinate | `procrastinate_*`, created by its own SQL in the first migration |
 
@@ -254,6 +270,10 @@ Worth knowing:
 - **`ticket.search`** and the article's search column are computed by PostgreSQL.
 - **`ticket_event`** is only ever added to. It stores names as they were, plus the IDs of things that can be
   renamed. Changes of custom fields have the field name `custom:<name>`.
+- **`ticket.category_since`** and **`ticket.last_activity_at`** are for rules about time. What automation does is not activity.
+- **`author_name`** of a comment or file is the real author, if that person has no account. `author` is then whoever brought it.
+- **`user.is_system`** marks the accounts of automation and connections. They cannot sign in, and lists leave them out.
+- **Passwords and tokens of other systems** are encrypted by `core/secrets.py` with `SUPPORTAPP_SECRET_KEY`. The API never returns them.
 - `priority` is stored as a number, so that the database can sort by it. The API uses names.
 
 ## 6. Rules that must hold
@@ -273,6 +293,10 @@ Breaking one of these is a security or data bug, even if all tests pass.
 7. **Text from users is Markdown, and never HTML.** Show it with the `Markdown` component, which does not interpret
    HTML or load images.
 8. **No secrets in URLs, logs or events.**
+9. **Contact addresses that people enter only through `core/outbound.py`.** It refuses the metadata service of clouds, and private networks if configured.
+10. **Whoever tells people something, or reacts for them, must skip `activity.is_import`.** Otherwise connecting Jira sends years of old mail.
+11. **A sender address proves nothing.** Email gives nobody the rights of staff, except in answers to emails that were sent to them.
+12. **Text that leaves support-app passes through `plain_mentions`.**
 
 ## 7. How the main features work
 
@@ -293,7 +317,7 @@ An open event stream keeps the access it started with, for at most 10 minutes. I
 ### Workflow
 
 Every status belongs to one of five fixed **categories**: new, open, waiting, resolved, closed. Code looks only at categories,
-and people only at names. So anyone can rename and add statuses without breaking timers, views or the coming
+and people only at names. So anyone can rename and add statuses without breaking timers, views or
 connectors.
 
 `choose_status` applies a project's transition rules to changes made by staff. A customer's reply moves a ticket to
@@ -326,6 +350,87 @@ A catalogue item holds which fields to ask for, and the type, priority and team 
 Uploads go through the API into object storage, and are read back through it, so access is checked every time. Downloads
 are always sent as attachments, and only known image types keep their content type, so that an uploaded page can never run here. The limit is `SUPPORTAPP_MAX_ATTACHMENT_MB`.
 
+### Activity
+
+`tickets/service.py` announces everything that happens to a ticket, in the same transaction, to the functions marked with
+`@subscribe` (`tickets/activity.py`). Email, notifications, automation, webhooks and sync all begin there. An `Activity` has the ticket, the
+history entry, comment or file, and:
+
+| | |
+|---|---|
+| `actor`, `author` | Who did it, and who wrote the text. They differ if a connection brings someone's comment |
+| `origin` | `person`, `automation`, `email` or `sync:<connection>`. Set it with `with caused_by(session, …)` |
+| `is_import` | It happened elsewhere long ago, and is only copied now |
+| `answers` | False if a comment was only brought here for a customer |
+
+Subscribers run inside the request, so they only write rows and queue jobs. See [ADR 9](adr/0009-activity.md).
+
+### Mentions
+
+A mention is a link in the Markdown: `[@Mina Park](mention:USER-ID)`. `tickets/mentions.py` checks it when a comment is
+saved: whoever may not read the comment becomes plain text, and the name is replaced by the real one.
+
+It was built to stay fast and small:
+
+- Suggestions are one query that returns at most 8 people. The browser waits for a pause in typing, cancels older requests, and narrows
+  a complete answer by itself. It never loads the list of users.
+- Saving a comment takes 9 statements with 1 or with 20 mentions, and 8 without any.
+- One job tells everyone, with 7 statements for 1 or 20 people.
+
+Measured in the database with 200,000 users and a million tickets, suggestions took 0.3 to 20 ms. See [ADR 10](adr/0010-mentions-and-notifications.md).
+
+### Notifications
+
+A subscriber queues one job per transaction and ticket. The job decides whom to tell, so access and settings count as
+they are at that moment. `(user, source_id, kind)` is unique, which makes it safe to repeat. Another job warns of due times every minute.
+
+### Email
+
+To try it, start the stack and add a mailbox under **Administration → Email**, with the SMTP server `mailpit`, port 1025, no encryption and no
+sign-in. Mailpit has no IMAP, so tests use small servers of their own (`tests/mail_servers.py`).
+
+**Sending.** `email/outbox.py` stores the email with the transaction, and a job sends it. After a temporary failure it is tried again for a while. Then
+it appears under **Recent problems**. An email can be sent twice if the worker dies just after the server has accepted it.
+
+**Receiving.** A job reads each mailbox every minute, and stores each message before processing it. The message ID and the UID on the server
+prevent duplicates. `email/parse.py` turns the message into Markdown, and `quotes.py` removes what is only repeated. In doubt, text stays.
+The ticket is found by the references to our own message IDs, or by the key in the subject. A key alone only counts for people who
+can see that ticket. See [ADR 11](adr/0011-email-trust.md).
+
+### Automation
+
+The subscriber stores what happened in `automation_pending`, only if the project has a rule for it. A job then loads the ticket, checks
+conditions (`matching.py`) and performs actions (`runner.py`), each in a savepoint. Changes go through the normal
+services as the account "Automation", so validation, history and timers are the same as for people. Rules about time are found by a job
+every five minutes (`timed.py`), with partial indexes on tickets.
+
+Triggers, conditions and actions are JSON, described in `automation/schemas.py`. `references.py` checks that what they refer to exists.
+
+### Sync with other systems
+
+`modules/integrations` is the engine, and `packages/connector-*` translate. See [ADR 4](adr/0004-connector-sync.md).
+
+1. A change here (the subscriber), a webhook or a search marks the ticket's row in `external_link` as due. Ten changes are still one
+   mark.
+2. A job takes a lease on that row. It fetches the current state there, and compares each field with the value from last time
+   (`fields.py`). That shows which side has changed.
+3. It writes here in one transaction, and there with single requests. Before each request it stores what it is about to do, so that after a crash it
+   can find out whether it was done.
+4. A request that arrives in between leaves the row due, and the job runs again.
+
+| File | Contains |
+|---|---|
+| `engine.py`, `run.py` | One run for one ticket: lease, steps, errors, waiting |
+| `creation.py`, `fields.py`, `entries.py` | New tickets; fields and conflicts; comments and files |
+| `incoming.py` | Searching for changes and the first import |
+| `mapping.py`, `values.py` | Which fields belong together, and translating values |
+| `clock.py` | The time, which tests can move |
+
+The lock order is always the ticket first, then its `external_link` rows. Use `run.locked_links()`.
+
+To play with it without another system, set `SUPPORTAPP_DEMO_CONNECTOR` to a folder that the API and the worker share. A system named
+"Demo system" then appears. `deploy/compose/e2e.yaml` does this.
+
 ### Search
 
 Tickets: PostgreSQL full-text search over title and description, plus trigrams to find parts of words in titles, plus keys.
@@ -356,10 +461,11 @@ All data comes through TanStack Query. `unwrap(api.GET(...))` gives a promise of
 | `["tickets", filters]` | Lists of tickets |
 | `["ticket", key, "detail" / "timeline"]` | One ticket |
 | `["projects"]`, `["projects", key, …]` | Projects and their settings |
+| `["notifications", …]` | The list and the number of unread ones |
 | `["articles", …]`, `["catalog"]`, `["calendars"]`, `["teams"]`, `["users", …]` | The rest |
 
 A live event invalidates `["tickets"]` and `["ticket", key]`. Keep to these keys, and a new view of tickets is live
-without more work. Customers have no live updates; their pages fetch every 30 seconds.
+without more work. Customers have live updates only for their notifications; their other pages fetch every 30 seconds.
 
 ### Forms
 
@@ -418,6 +524,47 @@ curl -b cookies.txt -H 'Content-Type: application/json' \
 
 In TypeScript, `packages/api-client` gives you all of this with types.
 
+### Webhooks
+
+To hear of changes instead of asking for them, add a webhook under **Administration → Webhooks**. support-app then sends a POST request for each
+event: `ticket.created`, `ticket.changed`, `comment.created` or `attachment.created`.
+
+```json
+{
+  "version": 1,
+  "id": "01a27a1e-…",
+  "type": "comment.created",
+  "timestamp": "2026-12-14T09:12:00Z",
+  "data": {
+    "ticket": { "key": "SUP-12", "title": "…", "status": { "id": "…", "name": "Open" }, "…": "…" },
+    "actor": { "id": "…", "name": "Mina Park" },
+    "origin": "person",
+    "comment": { "id": "…", "visibility": "public", "body": "Markdown", "…": "…" }
+  }
+}
+```
+
+Every field is described in `modules/webhooks/schemas.py`, and in the API reference under the endpoint for creating webhooks.
+
+**Check the signature.** The format is that of [Standard Webhooks](https://www.standardwebhooks.com), which has libraries for many languages. In plain Python:
+
+```python
+def is_genuine(secret: str, headers: Mapping[str, str], body: bytes) -> bool:
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    message = f"{headers['webhook-id']}.{headers['webhook-timestamp']}.".encode() + body
+    expected = "v1," + base64.b64encode(hmac.digest(key, message, "sha256")).decode()
+    is_recent = abs(time.time() - int(headers["webhook-timestamp"])) < 300
+    return is_recent and hmac.compare_digest(expected, headers["webhook-signature"])
+```
+
+Use the body exactly as it arrived, before parsing it.
+
+- **Answer with 200 to 299 at once,** and do the work afterwards.
+- **Events can arrive twice, or in another order.** Remember the `webhook-id`, and fetch the ticket if the order matters.
+- Anything else is tried again, 8 times in about 22 hours. The answer 410 switches the webhook off, and so do three days without success.
+- A new secret replaces the old one at once.
+- Importing old tickets from Jira or ServiceNow sends nothing.
+
 ## 10. Testing
 
 | Kind | Where | What for |
@@ -425,6 +572,7 @@ In TypeScript, `packages/api-client` gives you all of this with types.
 | Backend | `apps/api/tests` | Behaviour through the HTTP API, on real PostgreSQL. Most tests belong here |
 | Frontend | `apps/web/src/**/*.test.tsx` | Logic in the browser, with a faked server |
 | Browser | `apps/e2e/tests` | Main journeys of each role on the production images, with accessibility and phone layout |
+| Connectors | `packages/connector-*/tests` | Each connector against an imitation of its system. pytest runs them together with the backend tests |
 | Chart | `deploy/helm/ci/test.sh` | Install and upgrade on a temporary Kubernetes cluster |
 
 ### Backend
@@ -446,6 +594,16 @@ another, and `loner` in none. For a feature that shows data, test at least `outs
 
 Warnings are errors. For tests about time, see the `clock` fixture in `test_sla.py`. `test_migrations.py` fails if models and migrations
 differ.
+
+### Sync
+
+`test_sync_scenarios.py` describes what must be true with every system, and runs with each of them: two in memory,
+ServiceNow, and both kinds of Jira projects. Among other things, it lets the worker die after every request and every commit, and tells random stories. After changing
+the engine, tell more of them: `dc run --rm --no-deps -e SYNC_SEEDS=50 api pytest tests/test_sync_scenarios.py`.
+
+`test_together.py` checks features that meet, such as email about a comment from Jira.
+
+These tests make up a large part of the running time. Leave them out with `pytest --ignore tests/test_sync_scenarios.py`.
 
 ### Browser
 
@@ -512,6 +670,44 @@ Downgrades are optional. Say so in `downgrade()` if data would be lost.
 
 Renaming a task breaks jobs that are queued during an upgrade. Keep the old name for one release.
 
+### React to what happens to tickets
+
+```python
+@subscribe
+async def count_replies(session: AsyncSession, activity: Activity) -> None:
+    if activity.is_import or activity.kind is not ActivityKind.COMMENTED:
+        return
+    await enqueue(session, count_reply, ticket_id=str(activity.ticket.id))
+```
+
+1. Write it in your module's `subscriber.py`, and import that in `supportapp/subscribers.py`.
+2. Only queue work. The person who sent the request is waiting, and an error would undo what they did.
+3. To change tickets in your job, use the services, with `system_user(...)` as the actor and `caused_by(...)`. Ignore your own origin in the
+   subscriber, or you will react to yourself.
+
+### Add a connector
+
+A connector is a Python package that only translates. It stores nothing, and decides nothing about merging, repeating or who may
+see what. `supportapp_jira` and `supportapp_servicenow` are complete examples.
+
+1. Create a package that depends on `support-app-connector-sdk`, and register it:
+
+   ```toml
+   [project.entry-points."supportapp.connectors"]
+   my-system = "my_package:MyConnector"
+   ```
+
+2. Subclass `Connector` from `supportapp_connectors`. `base.py` says what each method must do. Describe its settings as a `ConnectorConfig`. The form in the
+   interface is made from it, and `SecretStr` values are encrypted.
+3. Report failures with the errors of the SDK. They decide what happens: `RateLimited` waits, `AuthenticationFailed` pauses the connection, and
+   `RemoteRejected` is shown to the administrator.
+4. Say honestly in `capabilities` what the system cannot do. If it has no internal comments, refuse them. Never send them as public ones.
+5. Write a `FakeRemote`, an imitation of the system's HTTP interface. Then let your tests inherit from `ConnectorContract`, and add your
+   imitation to `REMOTES` in `test_sync_scenarios.py`.
+6. Install the package in the API image. Here, that means adding it to the workspace and to the dependencies in `apps/api/pyproject.toml`.
+
+An imitation only knows what you have read. Try a real system before you trust it.
+
 ### Add a field to tickets
 
 Is it only for some projects? Then use a custom field, which needs no code. Otherwise:
@@ -557,6 +753,9 @@ one is wrong.
 | `SUPPORTAPP_OIDC_NAME` | `single sign-on` | Text on the button |
 | `SUPPORTAPP_OIDC_DEFAULT_ROLE` | `none` | `customer` or `agent` creates accounts for people without one |
 | `SUPPORTAPP_OIDC_TRUST_EMAIL` | `false` | Read the warning in the single sign-on guide first |
+| `SUPPORTAPP_SECRET_KEY` | Empty | Encrypts stored passwords and tokens of mail servers, webhooks and other systems. At least 32 characters. Without it, these cannot be added. To replace it, put the new key before the old one, separated by a comma |
+| `SUPPORTAPP_ALLOW_PRIVATE_ADDRESSES` | `true` | Whether webhooks and connectors may contact private networks. Turn it off if administrators should not be able to reach yours |
+| `SUPPORTAPP_DEMO_CONNECTOR` | Empty | A folder for a pretended remote system. Only for demonstrations and tests |
 | `SUPPORTAPP_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 | `SUPPORTAPP_LOG_FORMAT` | `json` | `console` is easier to read |
 | `SUPPORTAPP_DB_POOL_SIZE` | `5` | Connections per process. Up to 10 more are opened under load |
@@ -630,6 +829,12 @@ Run them in the API container: `docker compose exec api python -m supportapp.cli
 Back up the **database** and the **bucket**. The database refers to files in the bucket, so back up the database first.
 Then every file it refers to is in the later copy of the bucket.
 
+Keep **`SUPPORTAPP_SECRET_KEY`** somewhere else than the backup. Without it, passwords and tokens of mail servers, webhooks and other systems must be
+entered again.
+
+> Restoring a backup while connections to Jira or ServiceNow are running has not been tested. What was copied after the backup may be copied
+> again. Keep the worker stopped, open **Administration → Connections**, pause them, and only then start it. Continue with a few tickets first.
+
 ```
 docker compose exec -T postgres pg_dump -U supportapp --format=custom supportapp > backup.dump
 docker compose exec -T postgres pg_restore -U supportapp --dbname supportapp --clean --if-exists < backup.dump
@@ -642,6 +847,10 @@ is no way back to an older version except restoring the backup.
 
 > **From M1 to M2** (migration 0003), the API of the old version stops working once the migration has run. On Kubernetes, expect errors until
 > the new pods are ready.
+
+> **From M2 to M3, M4 and M5** (migrations 0004 to 0008), set `SUPPORTAPP_SECRET_KEY` first (`SECRET_KEY` for Compose). Migration 0007 fills a new column of every ticket. With a million
+> tickets, it took almost 4 minutes, and tickets cannot be opened meanwhile. Staff who are created by single sign-on from now on start
+> without projects. Those who exist keep what they have.
 
 ### Scale
 
@@ -663,6 +872,10 @@ Load tests with many users are planned for version 1.0. So far, lists and search
 | A job failed | It stays in that table with the status `failed`. The worker's log has the traceback |
 | Live updates do not arrive | Is `/api/v1/events` open in the network tab? If so, a proxy is probably buffering |
 | A due time looks wrong | Check the calendar's time zone, then `SELECT * FROM sla_timer WHERE ticket_id = …` |
+| No email is sent | **Administration → Email → Recent problems**, then `SELECT state, error FROM outgoing_email ORDER BY id DESC LIMIT 5` |
+| A rule does nothing | Its **Log** and **Try it**. Then `automation_pending`: a row that stays there means that the worker does not run |
+| A ticket is not synchronised | **Connections → Problems** and **Log**. Then its row in `external_link`: `due_at`, `lease_until` and `problems` |
+| Something happens twice or never | Does your subscriber skip its own `origin`, and is it imported in `subscribers.py`? |
 | `check` says the client is stale | Run `python scripts/dev.py generate` |
 | `port is already allocated` | Another program uses 8080, 8000, 8025 or 5432. `WEB_PORT` in `.env` changes the first |
 | Sign-in works, but the next page asks again | `PUBLIC_URL` is `https://`, but you use `http://` |
@@ -678,15 +891,14 @@ which files you changed.
 
 To keep taking over changes from this project, keep yours in places that rarely change here:
 
-- A new backend module, with one line each in `main.py`, `models.py`, `worker.py` and the import rules
+- A new backend module, with one line each in `main.py`, `models.py`, `worker.py`, `subscribers.py` and the import rules
+- A connector in a package of your own, which needs no change here
+- Webhooks, if another program can do the work
 - Workflows, fields and the catalogue, which are data and need no code
 - The name: `app.name` in `en.json`, `index.html`, and the title in `main.py`
 - The colours: `styles.css`
 
 Your own migrations will clash with ours, because both follow the same one. After merging, run `alembic merge heads`.
-
-Connectors will be packages of their own, which are found when they are installed. The interface comes with Jira sync.
-See [ADR 4](adr/0004-connector-sync.md) and the [roadmap](roadmap.md).
 
 To contribute, read [CONTRIBUTING](../CONTRIBUTING.md). Before opening a pull request:
 

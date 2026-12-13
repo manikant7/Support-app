@@ -14,8 +14,9 @@ image:
 publicUrl: ""
 
 # Name of a Secret in this namespace whose keys become environment variables. Required.
-# It must hold SUPPORTAPP_DATABASE_URL, and can hold SUPPORTAPP_OIDC_CLIENT_SECRET and storage
-# credentials such as AWS_ACCESS_KEY_ID. Restart the deployments after changing it.
+# It must hold SUPPORTAPP_DATABASE_URL, and SUPPORTAPP_SECRET_KEY for email, webhooks and
+# connections. It can hold SUPPORTAPP_OIDC_CLIENT_SECRET and storage credentials such as
+# AWS_ACCESS_KEY_ID. Restart the deployments after changing it.
 existingSecret: ""
 
 # Other settings, as environment variables. SUPPORTAPP_STORAGE_URL is required.

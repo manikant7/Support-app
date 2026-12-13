@@ -14,9 +14,13 @@ from supportapp.modules.tickets.models import Comment, HistoryEntry, Visibility
 def _comment_kind(activity: Activity, comment: Comment) -> TriggerKind:
     if comment.visibility is Visibility.INTERNAL:
         return TriggerKind.NOTE
-    actor = activity.actor
+    author = activity.author
     # Staff can be customers too, of another team.
-    is_customer = not actor.role.is_staff or actor.id == activity.ticket.requester_id
+    is_customer = (
+        not activity.answers
+        or not author.role.is_staff
+        or author.id == activity.ticket.requester_id
+    )
     return TriggerKind.CUSTOMER_REPLY if is_customer else TriggerKind.STAFF_REPLY
 
 
@@ -24,7 +28,9 @@ def _comment_kind(activity: Activity, comment: Comment) -> TriggerKind:
 async def queue_rules(session: AsyncSession, activity: Activity) -> None:
     """Only if the project has a rule for this. What automation does sets off no rules, so they can
     never run in circles."""
-    if activity.origin == BY_AUTOMATION or activity.kind is ActivityKind.ATTACHED:
+    if activity.is_import or activity.origin == BY_AUTOMATION:
+        return
+    if activity.kind is ActivityKind.ATTACHED:
         return
     entry = activity.entry
     changed_fields: list[str] = []

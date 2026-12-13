@@ -32,6 +32,7 @@ import {
 } from "../../components/ui";
 import { SuggestedArticles } from "../articles/SuggestedArticles";
 import { FollowButton } from "../notifications/FollowButton";
+import { TicketLinks } from "../integrations/TicketLinks";
 import { Composer } from "./Composer";
 import { levels, priorities, TimerLabel, type Level, type Priority } from "./shared";
 import { Timeline } from "./Timeline";
@@ -362,6 +363,7 @@ export function TicketPage() {
             <title>{`${data.key} ${data.title}`}</title>
             <div className="min-w-0 space-y-8">
               <TicketText ticket={data} />
+              <TicketLinks ticketKey={data.key} />
               <section aria-labelledby="activity" className="space-y-4">
                 <h2 id="activity" className="font-semibold">
                   {t("ticket.activity")}

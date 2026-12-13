@@ -88,12 +88,12 @@ class MailboxOut(FromModel):
     receiving_error: str | None
 
 
-type Direction = Literal["incoming", "outgoing"]
+type MailDirection = Literal["incoming", "outgoing"]
 
 
 class EmailProblem(BaseModel):
     id: UUID
-    direction: Direction
+    direction: MailDirection
     mailbox: str | None
     other: str | None
     """The address of the sender or recipient. Null if it could not be read."""

@@ -1,14 +1,14 @@
-# 4. How two-way sync will work
+# 4. How two-way sync works
 
-**Status:** accepted, not yet built (M4)
+**Status:** accepted, built in M4 and M5
 
 **Context.** Tickets will be edited both here and in Jira or ServiceNow. Webhooks can be lost,
 repeated or out of order, and internal notes must never reach customers.
 
 **Decision.** One engine owns the sync logic. Connectors only translate to and from each system.
 
-- **Incoming:** verify and store the webhook, reply at once, then fetch the ticket's current state
-  from a job. Regular polling finds changes whose webhooks were lost.
+- **Incoming:** verify the webhook, mark its ticket as due, reply at once, then fetch the ticket's current state
+  from a job. The webhook itself is not stored, so duplicates become one job, and their order does not matter. Regular polling finds changes whose webhooks were lost.
 - **Outgoing:** queue the job in the ticket's transaction (see ADR 2), with one lock per ticket.
 - **Merging:** keep the last synced value of each field. If one side changed, copy it. If both
   did, apply that field's rule: local wins, remote wins, newest wins, or ask a person.

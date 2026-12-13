@@ -5,6 +5,7 @@ from supportapp.modules.automation import models as automation
 from supportapp.modules.catalog import models as catalog
 from supportapp.modules.email import models as email
 from supportapp.modules.identity import models as identity
+from supportapp.modules.integrations import models as integrations
 from supportapp.modules.kb import models as kb
 from supportapp.modules.notifications import models as notifications
 from supportapp.modules.projects import models as projects
@@ -19,6 +20,7 @@ __all__ = [
     "catalog",
     "email",
     "identity",
+    "integrations",
     "kb",
     "notifications",
     "projects",

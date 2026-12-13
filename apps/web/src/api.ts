@@ -14,17 +14,27 @@ export type CustomField = Schemas["CustomFieldOut"];
 /** The server answered with an error. Network failures are TypeErrors instead. */
 export class ApiError extends Error {
   readonly status: number;
+  /** What the server says about it, if it is a sentence. */
+  readonly detail: string | null;
 
-  constructor(status: number) {
+  constructor(status: number, detail: string | null = null) {
     super(`The server answered with ${status}`);
     this.status = status;
+    this.detail = detail;
   }
 }
 
+function readDetail(error: unknown): string | null {
+  const detail = typeof error === "object" && error && "detail" in error ? error.detail : null;
+  return typeof detail === "string" ? detail : null;
+}
+
 /** Turns an API call into a promise of its data that fails on error responses. */
-export async function unwrap<T>(call: Promise<{ data?: T; response: Response }>): Promise<T> {
-  const { data, response } = await call;
-  if (!response.ok) throw new ApiError(response.status);
+export async function unwrap<T>(
+  call: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<T> {
+  const { data, error, response } = await call;
+  if (!response.ok) throw new ApiError(response.status, readDetail(error));
   return data as T;
 }
 

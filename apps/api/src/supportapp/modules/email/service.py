@@ -30,7 +30,7 @@ from supportapp.modules.email.models import (
     OutgoingState,
     SignIn,
 )
-from supportapp.modules.email.schemas import Direction, EmailProblem, MailboxIn, MailboxOut
+from supportapp.modules.email.schemas import EmailProblem, MailboxIn, MailboxOut, MailDirection
 from supportapp.modules.identity.models import User
 from supportapp.modules.projects.service import get_project
 
@@ -285,7 +285,7 @@ async def list_problems(session: AsyncSession) -> list[EmailProblem]:
     return sorted(problems, key=lambda problem: problem.created_at, reverse=True)
 
 
-async def retry(session: AsyncSession, direction: Direction, message_id: UUID) -> None:
+async def retry(session: AsyncSession, direction: MailDirection, message_id: UUID) -> None:
     """Try again now, and as often as with a new message."""
     values = {"attempts": 0, "next_attempt_at": datetime.now(UTC)}
     if direction == "outgoing":

@@ -17,6 +17,7 @@ from supportapp.modules.catalog import router as catalog
 from supportapp.modules.email import router as email
 from supportapp.modules.identity import auth_router
 from supportapp.modules.identity import router as identity
+from supportapp.modules.integrations import router as integrations
 from supportapp.modules.kb import router as kb
 from supportapp.modules.notifications import router as notifications
 from supportapp.modules.projects import router as projects
@@ -64,11 +65,12 @@ def create_app() -> FastAPI:
         notifications,
         replies,
         webhooks,
+        integrations,
     ):
         api.include_router(module.router)
     app.include_router(api)
     app.include_router(system.probes)
-    app.add_middleware(RequestProtection)
+    app.add_middleware(RequestProtection, signed_paths=integrations.WEBHOOK_PATHS)
     return app
 
 

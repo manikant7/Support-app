@@ -1,8 +1,11 @@
 # Adds browser tests and an identity provider. Used by `python scripts/dev.py e2e`, which gives
 # this stack its own name and data. No ports are published, so it can run beside another one.
+x-both: &both
+  SUPPORTAPP_DEMO_CONNECTOR: /remote
+  SUPPORTAPP_PUBLIC_URL: http://support.test:8080
 x-sso: &sso
   environment:
-    SUPPORTAPP_PUBLIC_URL: http://support.test:8080
+    <<: *both
     SUPPORTAPP_OIDC_ISSUER: http://dex:5556/dex
     SUPPORTAPP_OIDC_CLIENT_ID: support-app
     SUPPORTAPP_OIDC_CLIENT_SECRET: e2e-secret
@@ -12,6 +15,10 @@ services:
   api:
     <<: *sso
     ports: !reset []
+    volumes: ["remote:/remote"]
+  worker:
+    environment: *both
+    volumes: ["remote:/remote"]
   web:
     ports: !reset []
     networks:
@@ -51,3 +58,8 @@ services:
     ipc: host
     volumes:
       - ./apps/e2e/results:/repo/apps/e2e/results
+
+# The tickets of a pretended remote system, which the API and the worker must both see.
+volumes:
+  remote:
+    driver_opts: { type: tmpfs, device: tmpfs, o: "mode=1777" }

@@ -840,6 +840,24 @@
         "title": "Channels",
         "type": "object"
       },
+      "ChoiceOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ChoiceOut",
+        "type": "object"
+      },
       "CommentCreate": {
         "properties": {
           "body": {
@@ -995,6 +1013,353 @@
           "operator"
         ],
         "title": "Condition",
+        "type": "object"
+      },
+      "ConflictChoice": {
+        "properties": {
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side"
+          }
+        },
+        "required": [
+          "side",
+          "revision"
+        ],
+        "title": "ConflictChoice",
+        "type": "object"
+      },
+      "ConflictOut": {
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Side"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "local_field": {
+            "title": "Local Field",
+            "type": "string"
+          },
+          "local_text": {
+            "title": "Local Text",
+            "type": "string"
+          },
+          "remote_text": {
+            "title": "Remote Text",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "local_field",
+          "label",
+          "local_text",
+          "remote_text",
+          "choice",
+          "revision",
+          "created_at"
+        ],
+        "title": "ConflictOut",
+        "type": "object"
+      },
+      "ConflictRule": {
+        "description": "Who wins if both sides have changed a field.",
+        "enum": [
+          "local",
+          "remote",
+          "newest",
+          "ask"
+        ],
+        "title": "ConflictRule",
+        "type": "string"
+      },
+      "ConnectionCreate": {
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Config",
+            "type": "object"
+          },
+          "kind": {
+            "maxLength": 50,
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "config"
+        ],
+        "title": "ConnectionCreate",
+        "type": "object"
+      },
+      "ConnectionOut": {
+        "properties": {
+          "blocked_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Until"
+          },
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Config",
+            "type": "object"
+          },
+          "conflicts": {
+            "title": "Conflicts",
+            "type": "integer"
+          },
+          "connector": {
+            "title": "Connector",
+            "type": "string"
+          },
+          "health": {
+            "$ref": "#/components/schemas/Health"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "last_error_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error At"
+          },
+          "last_success_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success At"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pause_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PauseReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problems": {
+            "title": "Problems",
+            "type": "integer"
+          },
+          "stored_secrets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stored Secrets",
+            "type": "array"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Url"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "connector",
+          "name",
+          "config",
+          "stored_secrets",
+          "webhook_url",
+          "health",
+          "pause_reason",
+          "blocked_until",
+          "last_success_at",
+          "last_error_at",
+          "last_error",
+          "waiting",
+          "problems",
+          "conflicts",
+          "links"
+        ],
+        "title": "ConnectionOut",
+        "type": "object"
+      },
+      "ConnectionUpdate": {
+        "description": "Only the fields that are sent are changed. The defaults are never used.",
+        "properties": {
+          "clear_secrets": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Clear Secrets",
+            "type": "array"
+          },
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "default": {},
+            "title": "Config",
+            "type": "object"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "paused": {
+            "default": false,
+            "title": "Paused",
+            "type": "boolean"
+          }
+        },
+        "title": "ConnectionUpdate",
+        "type": "object"
+      },
+      "ConnectorOut": {
+        "description": "An installed connector.",
+        "properties": {
+          "attachments": {
+            "title": "Attachments",
+            "type": "boolean"
+          },
+          "config_schema": {
+            "additionalProperties": true,
+            "title": "Config Schema",
+            "type": "object"
+          },
+          "internal_comments": {
+            "title": "Internal Comments",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "secret_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Secret Fields",
+            "type": "array"
+          },
+          "webhook_help": {
+            "title": "Webhook Help",
+            "type": "string"
+          },
+          "webhooks": {
+            "title": "Webhooks",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "config_schema",
+          "secret_fields",
+          "webhooks",
+          "webhook_help",
+          "internal_comments",
+          "attachments"
+        ],
+        "title": "ConnectorOut",
         "type": "object"
       },
       "CustomFieldIn": {
@@ -1261,9 +1626,11 @@
       },
       "Direction": {
         "enum": [
-          "incoming",
-          "outgoing"
+          "in",
+          "out",
+          "both"
         ],
+        "title": "Direction",
         "type": "string"
       },
       "DisabledReason": {
@@ -1282,7 +1649,7 @@
             "type": "string"
           },
           "direction": {
-            "$ref": "#/components/schemas/Direction"
+            "$ref": "#/components/schemas/MailDirection"
           },
           "id": {
             "format": "uuid",
@@ -1447,6 +1814,34 @@
         "title": "FieldChange",
         "type": "object"
       },
+      "FieldKind": {
+        "enum": [
+          "text",
+          "markdown",
+          "number",
+          "boolean",
+          "date",
+          "datetime",
+          "choice",
+          "person"
+        ],
+        "title": "FieldKind",
+        "type": "string"
+      },
+      "FieldPurpose": {
+        "description": "Which field of ours a remote field corresponds to, to suggest a mapping.",
+        "enum": [
+          "title",
+          "description",
+          "status",
+          "priority",
+          "type",
+          "assignee",
+          "requester"
+        ],
+        "title": "FieldPurpose",
+        "type": "string"
+      },
       "FieldType": {
         "enum": [
           "text",
@@ -1499,6 +1894,17 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "Health": {
+        "enum": [
+          "unused",
+          "ok",
+          "degraded",
+          "limited",
+          "paused"
+        ],
+        "title": "Health",
+        "type": "string"
+      },
       "HistoryEntryOut": {
         "properties": {
           "actor": {
@@ -1531,6 +1937,148 @@
         "title": "HistoryEntryOut",
         "type": "object"
       },
+      "ImportMode": {
+        "description": "Which of the remote tickets that exist at the start come here.",
+        "enum": [
+          "new",
+          "unfinished",
+          "all"
+        ],
+        "title": "ImportMode",
+        "type": "string"
+      },
+      "ImportProgress": {
+        "description": "Of the tickets that existed at the start.",
+        "properties": {
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "is_listed": {
+            "title": "Is Listed",
+            "type": "boolean"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "is_listed",
+          "found",
+          "waiting"
+        ],
+        "title": "ImportProgress",
+        "type": "object"
+      },
+      "IssueOut": {
+        "description": "A ticket that could not be synchronised completely.",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "remote_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Key"
+          },
+          "remote_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Url"
+          },
+          "retry_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry At"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Review"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticket_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Key"
+          }
+        },
+        "required": [
+          "id",
+          "connection",
+          "ticket_key",
+          "remote_key",
+          "remote_url",
+          "review",
+          "problems",
+          "retry_at"
+        ],
+        "title": "IssueOut",
+        "type": "object"
+      },
+      "IssuesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IssueOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "IssuesOut",
+        "type": "object"
+      },
       "JsonValue": {},
       "Level": {
         "description": "For impact and urgency, which together determine the priority.",
@@ -1541,6 +2089,153 @@
         ],
         "title": "Level",
         "type": "string"
+      },
+      "LinkState": {
+        "enum": [
+          "draft",
+          "active",
+          "paused"
+        ],
+        "title": "LinkState",
+        "type": "string"
+      },
+      "LocalFieldOut": {
+        "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/FieldKind"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kinds",
+          "choices"
+        ],
+        "title": "LocalFieldOut",
+        "type": "object"
+      },
+      "LogLevel": {
+        "enum": [
+          "info",
+          "warning",
+          "error"
+        ],
+        "title": "LogLevel",
+        "type": "string"
+      },
+      "LogOut": {
+        "properties": {
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/LogLevel"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "remote_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Key"
+          },
+          "ticket_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Key"
+          }
+        },
+        "required": [
+          "id",
+          "connection_id",
+          "level",
+          "ticket_key",
+          "remote_key",
+          "message",
+          "created_at"
+        ],
+        "title": "LogOut",
+        "type": "object"
+      },
+      "LogPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LogOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "LogPage",
+        "type": "object"
       },
       "LoginIn": {
         "properties": {
@@ -1562,6 +2257,13 @@
         ],
         "title": "LoginIn",
         "type": "object"
+      },
+      "MailDirection": {
+        "enum": [
+          "incoming",
+          "outgoing"
+        ],
+        "type": "string"
       },
       "MailboxIn": {
         "description": "Replaces all settings of a mailbox, except for the secret.",
@@ -1849,6 +2551,133 @@
         "title": "MailboxOut",
         "type": "object"
       },
+      "MappingIn": {
+        "properties": {
+          "conflict": {
+            "$ref": "#/components/schemas/ConflictRule",
+            "default": "newest"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction",
+            "default": "both"
+          },
+          "local_field": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Local Field",
+            "type": "string"
+          },
+          "remote_field": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Remote Field",
+            "type": "string"
+          },
+          "to_local": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "default": {},
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "To Local",
+            "type": "object"
+          },
+          "to_remote": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "default": {},
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "To Remote",
+            "type": "object"
+          }
+        },
+        "required": [
+          "local_field",
+          "remote_field"
+        ],
+        "title": "MappingIn",
+        "type": "object"
+      },
+      "MappingOut": {
+        "properties": {
+          "local_fields": {
+            "items": {
+              "$ref": "#/components/schemas/LocalFieldOut"
+            },
+            "title": "Local Fields",
+            "type": "array"
+          },
+          "mappings": {
+            "items": {
+              "$ref": "#/components/schemas/MappingIn"
+            },
+            "title": "Mappings",
+            "type": "array"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "remote_fields": {
+            "items": {
+              "$ref": "#/components/schemas/RemoteFieldOut"
+            },
+            "title": "Remote Fields",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/MappingIn"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "local_fields",
+          "remote_fields",
+          "mappings",
+          "suggestions",
+          "problem"
+        ],
+        "title": "MappingOut",
+        "type": "object"
+      },
+      "MappingsIn": {
+        "properties": {
+          "mappings": {
+            "items": {
+              "$ref": "#/components/schemas/MappingIn"
+            },
+            "maxItems": 200,
+            "title": "Mappings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mappings"
+        ],
+        "title": "MappingsIn",
+        "type": "object"
+      },
       "Mentionable": {
         "properties": {
           "email": {
@@ -2125,6 +2954,14 @@
         "title": "PasswordLinkOut",
         "type": "object"
       },
+      "PauseReason": {
+        "enum": [
+          "person",
+          "authentication"
+        ],
+        "title": "PauseReason",
+        "type": "string"
+      },
       "Payload": {
         "properties": {
           "data": {
@@ -2169,6 +3006,192 @@
           "data"
         ],
         "title": "Payload",
+        "type": "object"
+      },
+      "PersonOut": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_chosen": {
+            "title": "Is Chosen",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "user",
+          "is_chosen"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
+      "PersonUpdate": {
+        "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "PersonUpdate",
+        "type": "object"
+      },
+      "PreviewOut": {
+        "properties": {
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewTicket"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "is_more": {
+            "title": "Is More",
+            "type": "boolean"
+          },
+          "missing_required": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Required",
+            "type": "array"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "unmapped": {
+            "items": {
+              "$ref": "#/components/schemas/Unmapped"
+            },
+            "title": "Unmapped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "found",
+          "is_more",
+          "examples",
+          "unmapped",
+          "missing_required",
+          "problem"
+        ],
+        "title": "PreviewOut",
+        "type": "object"
+      },
+      "PreviewTicket": {
+        "properties": {
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "remote_key": {
+            "title": "Remote Key",
+            "type": "string"
+          },
+          "remote_url": {
+            "title": "Remote Url",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "remote_key",
+          "remote_url",
+          "values",
+          "problems"
+        ],
+        "title": "PreviewTicket",
+        "type": "object"
+      },
+      "PreviewValue": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "name",
+          "value"
+        ],
+        "title": "PreviewValue",
         "type": "object"
       },
       "Priority": {
@@ -2298,6 +3321,159 @@
         "title": "ProjectCreate",
         "type": "object"
       },
+      "ProjectLinkCreate": {
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/Direction",
+            "default": "in"
+          },
+          "project": {
+            "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
+            "title": "Project",
+            "type": "string"
+          },
+          "remote_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Remote Name",
+            "type": "string"
+          },
+          "remote_scope": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Remote Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "remote_scope",
+          "remote_name",
+          "project"
+        ],
+        "title": "ProjectLinkCreate",
+        "type": "object"
+      },
+      "ProjectLinkOut": {
+        "properties": {
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "import_mode": {
+            "$ref": "#/components/schemas/ImportMode"
+          },
+          "poll_minutes": {
+            "title": "Poll Minutes",
+            "type": "integer"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ImportProgress"
+          },
+          "project": {
+            "$ref": "#/components/schemas/ProjectRef"
+          },
+          "remote_name": {
+            "title": "Remote Name",
+            "type": "string"
+          },
+          "remote_scope": {
+            "title": "Remote Scope",
+            "type": "string"
+          },
+          "send_internal": {
+            "title": "Send Internal",
+            "type": "boolean"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LinkState"
+          },
+          "sync_attachments": {
+            "title": "Sync Attachments",
+            "type": "boolean"
+          },
+          "sync_comments": {
+            "title": "Sync Comments",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "connection_id",
+          "remote_scope",
+          "remote_name",
+          "project",
+          "direction",
+          "state",
+          "sync_comments",
+          "sync_attachments",
+          "send_internal",
+          "poll_minutes",
+          "import_mode",
+          "started_at",
+          "progress"
+        ],
+        "title": "ProjectLinkOut",
+        "type": "object"
+      },
+      "ProjectLinkUpdate": {
+        "description": "Only the fields that are sent are changed. The defaults are never used.",
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/Direction",
+            "default": "in"
+          },
+          "paused": {
+            "default": false,
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "poll_minutes": {
+            "default": 5,
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Poll Minutes",
+            "type": "integer"
+          },
+          "send_internal": {
+            "default": false,
+            "title": "Send Internal",
+            "type": "boolean"
+          },
+          "sync_attachments": {
+            "default": true,
+            "title": "Sync Attachments",
+            "type": "boolean"
+          },
+          "sync_comments": {
+            "default": true,
+            "title": "Sync Comments",
+            "type": "boolean"
+          }
+        },
+        "title": "ProjectLinkUpdate",
+        "type": "object"
+      },
       "ProjectOut": {
         "properties": {
           "customer_visible": {
@@ -2329,6 +3505,24 @@
           "is_archived"
         ],
         "title": "ProjectOut",
+        "type": "object"
+      },
+      "ProjectRef": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "ProjectRef",
         "type": "object"
       },
       "ProjectUpdate": {
@@ -2393,6 +3587,57 @@
           "name"
         ],
         "title": "Ref",
+        "type": "object"
+      },
+      "RemoteFieldOut": {
+        "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "writable": {
+            "title": "Writable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "purpose",
+          "writable",
+          "required",
+          "choices"
+        ],
+        "title": "RemoteFieldOut",
         "type": "object"
       },
       "RenderedReply": {
@@ -2469,6 +3714,17 @@
         ],
         "title": "RequestOut",
         "type": "object"
+      },
+      "Review": {
+        "description": "Why a person has to look at a linked ticket. It is not synchronised until then.",
+        "enum": [
+          "deleted",
+          "moved",
+          "duplicate",
+          "detached"
+        ],
+        "title": "Review",
+        "type": "string"
       },
       "RevisionOut": {
         "properties": {
@@ -2709,6 +3965,60 @@
         "title": "RunOut",
         "type": "object"
       },
+      "ScopeOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ScopeOut",
+        "type": "object"
+      },
+      "ScopesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScopeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "items",
+          "problem"
+        ],
+        "title": "ScopesOut",
+        "type": "object"
+      },
+      "Side": {
+        "enum": [
+          "local",
+          "remote"
+        ],
+        "title": "Side",
+        "type": "string"
+      },
       "SignIn": {
         "enum": [
           "none",
@@ -2826,6 +4136,18 @@
           "targets"
         ],
         "title": "SlaPolicyOut",
+        "type": "object"
+      },
+      "StartIn": {
+        "properties": {
+          "import_mode": {
+            "$ref": "#/components/schemas/ImportMode"
+          }
+        },
+        "required": [
+          "import_mode"
+        ],
+        "title": "StartIn",
         "type": "object"
       },
       "StatusCategory": {
@@ -3023,6 +4345,102 @@
         "title": "TeamUpdate",
         "type": "object"
       },
+      "TestResult": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "title": "TestResult",
+        "type": "object"
+      },
+      "TicketConflictOut": {
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Side"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "connection": {
+            "title": "Connection",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "local_field": {
+            "title": "Local Field",
+            "type": "string"
+          },
+          "local_text": {
+            "title": "Local Text",
+            "type": "string"
+          },
+          "remote_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Key"
+          },
+          "remote_text": {
+            "title": "Remote Text",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "ticket_key": {
+            "title": "Ticket Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "local_field",
+          "label",
+          "local_text",
+          "remote_text",
+          "choice",
+          "revision",
+          "created_at",
+          "ticket_key",
+          "remote_key",
+          "connection"
+        ],
+        "title": "TicketConflictOut",
+        "type": "object"
+      },
       "TicketCreate": {
         "description": "Customers may only send project, title, description and custom_fields.",
         "properties": {
@@ -3132,6 +4550,117 @@
           "title"
         ],
         "title": "TicketCreate",
+        "type": "object"
+      },
+      "TicketLinkOut": {
+        "description": "Where a ticket also exists. Shown to all staff.",
+        "properties": {
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictOut"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "connection": {
+            "title": "Connection",
+            "type": "string"
+          },
+          "connector": {
+            "title": "Connector",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_paused": {
+            "title": "Is Paused",
+            "type": "boolean"
+          },
+          "is_waiting": {
+            "title": "Is Waiting",
+            "type": "boolean"
+          },
+          "last_synced_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Synced At"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "remote_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Key"
+          },
+          "remote_requester": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Requester"
+          },
+          "remote_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Url"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Review"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "connection",
+          "connector",
+          "remote_key",
+          "remote_url",
+          "remote_requester",
+          "last_synced_at",
+          "is_waiting",
+          "is_paused",
+          "review",
+          "problems",
+          "conflicts"
+        ],
+        "title": "TicketLinkOut",
         "type": "object"
       },
       "TicketOut": {
@@ -3878,6 +5407,47 @@
         ],
         "title": "TriggerKind",
         "type": "string"
+      },
+      "Unmapped": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "to_local": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Local",
+            "type": "array"
+          },
+          "to_remote": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Remote",
+            "type": "array"
+          }
+        },
+        "required": [
+          "field",
+          "name",
+          "to_local",
+          "to_remote"
+        ],
+        "title": "Unmapped",
+        "type": "object"
       },
       "UnreadCount": {
         "properties": {
@@ -6018,6 +7588,1151 @@
         ]
       }
     },
+    "/api/v1/integrations/conflicts": {
+      "get": {
+        "operationId": "list_sync_conflicts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "connection_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Connection Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TicketConflictOut"
+                  },
+                  "title": "Response List Sync Conflicts",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Sync Conflicts",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connections": {
+      "get": {
+        "operationId": "list_connections",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConnectionOut"
+                  },
+                  "title": "Response List Connections",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Connections",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "post": {
+        "operationId": "create_connection",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Connection",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connections/{connection_id}": {
+      "delete": {
+        "operationId": "delete_connection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Connection",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "get": {
+        "operationId": "get_connection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Connection",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "patch": {
+        "operationId": "update_connection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Connection",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connections/{connection_id}/links": {
+      "post": {
+        "description": "A draft. Nothing is copied until it is started.",
+        "operationId": "create_project_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectLinkCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Project Link",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connections/{connection_id}/people": {
+      "get": {
+        "description": "Everyone that a synchronised ticket has mentioned.",
+        "operationId": "list_remote_people",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonOut"
+                  },
+                  "title": "Response List Remote People",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Remote People",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connections/{connection_id}/retry": {
+      "post": {
+        "description": "Try everything again that has failed.",
+        "operationId": "retry_all",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry All",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connections/{connection_id}/scopes": {
+      "get": {
+        "description": "The parts of the other system that can be linked to a project.",
+        "operationId": "list_remote_scopes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Remote Scopes",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connections/{connection_id}/test": {
+      "post": {
+        "operationId": "test_connection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Test Connection",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connections/{connection_id}/webhook": {
+      "post": {
+        "description": "Called by the other system. Only says whether the signature is right.",
+        "operationId": "receive_webhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receive Webhook",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/connectors": {
+      "get": {
+        "operationId": "list_connectors",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConnectorOut"
+                  },
+                  "title": "Response List Connectors",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Connectors",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/issues": {
+      "get": {
+        "operationId": "list_sync_issues",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "connection_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Connection Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Sync Issues",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/links/{link_id}": {
+      "delete": {
+        "operationId": "delete_project_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Project Link",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "get": {
+        "operationId": "get_project_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project Link",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "patch": {
+        "operationId": "update_project_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectLinkUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Project Link",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/links/{link_id}/mapping": {
+      "get": {
+        "description": "Reads the fields from the other system each time, because people change them.",
+        "operationId": "get_mapping",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Mapping",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "put": {
+        "operationId": "replace_mapping",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Mapping",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/links/{link_id}/preview": {
+      "post": {
+        "description": "What starting would do. Changes nothing on either side.",
+        "operationId": "preview_project_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Project Link",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/links/{link_id}/start": {
+      "post": {
+        "operationId": "start_project_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Project Link",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/log": {
+      "get": {
+        "description": "Newest first. `key` is that of a ticket, on either side.",
+        "operationId": "list_sync_log",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "connection_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Connection Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LogLevel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Sync Log",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/people/{person_id}": {
+      "put": {
+        "operationId": "choose_user_for_person",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose User For Person",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/tickets/{external_link_id}/detach": {
+      "post": {
+        "description": "End the synchronisation of one ticket. Both tickets stay.",
+        "operationId": "detach_linked_ticket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "external_link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "External Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detach Linked Ticket",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/tickets/{external_link_id}/retry": {
+      "post": {
+        "operationId": "retry_linked_ticket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "external_link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "External Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Linked Ticket",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
     "/api/v1/notification-settings": {
       "get": {
         "description": "How you hear of each kind of event. Customers only have one kind.",
@@ -7710,6 +10425,61 @@
         ]
       }
     },
+    "/api/v1/tickets/{key}/conflicts/{conflict_id}": {
+      "post": {
+        "operationId": "resolve_sync_conflict",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "conflict_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conflict Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConflictChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Sync Conflict",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
     "/api/v1/tickets/{key}/following": {
       "get": {
         "operationId": "get_following",
@@ -7846,6 +10616,97 @@
         "summary": "Get History",
         "tags": [
           "tickets"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/links": {
+      "get": {
+        "operationId": "list_ticket_links",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TicketLinkOut"
+                  },
+                  "title": "Response List Ticket Links",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Ticket Links",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/links/{external_link_id}/sync": {
+      "post": {
+        "operationId": "sync_ticket_now",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "external_link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "External Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Ticket Now",
+        "tags": [
+          "integrations"
         ]
       }
     },

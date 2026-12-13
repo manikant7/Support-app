@@ -17,11 +17,11 @@ instead.
 **Contents**
 
 - [Words used here](#words-used-here)
-- [For everyone](#for-everyone): signing in, your account, writing text, searching articles
-- [For customers](#for-customers): asking for help, following a request
-- [For agents](#for-agents): the ticket list, working on a ticket, service levels, articles
-- [For managers](#for-managers): projects, workflow, fields, service levels, catalogue
-- [For administrators](#for-administrators): people, project access, system status
+- [For everyone](#for-everyone): signing in, your account, writing text, mentions, notifications, searching articles
+- [For customers](#for-customers): asking for help, following a request, using email
+- [For agents](#for-agents): the ticket list, working on a ticket, canned replies, following, service levels, articles
+- [For managers](#for-managers): projects, workflow, fields, service levels, catalogue, automation
+- [For administrators](#for-administrators): people, project access, email, webhooks, Jira and ServiceNow, system status
 - [Who can see what](#who-can-see-what)
 - [Questions and problems](#questions-and-problems)
 
@@ -39,6 +39,9 @@ instead.
 | **Service level** | How quickly a ticket must be answered and solved |
 | **Catalogue** | Common requests, each with its own form |
 | **Knowledge base** | Articles that answer common questions |
+| **Mention** | Someone's name with @ in a message, which tells them about it |
+| **Rule** | Something that support-app does by itself when something happens to a ticket |
+| **Connection** | The link to another system, such as Jira, that keeps tickets the same in both |
 
 ## For everyone
 
@@ -53,7 +56,9 @@ Open the address your organisation gave you.
 **The first time**, an administrator sends you a link for choosing a password. It works once, and
 for three days. A password needs at least 12 characters. A few unrelated words work well.
 
-**Forgot your password?** Ask an administrator for a new link. support-app does not send emails yet.
+**Forgot your password?** Choose **Forgot your password?** below the form, and enter your email address. If it has
+an account that can use a password, a link arrives within a few minutes. Also check your spam folder.
+If your organisation has not set up email, the page tells you to ask an administrator for a link instead.
 
 You stay signed in on a device until you sign out, do not use it for 7 days, or signed in more than
 30 days ago. On a shared computer, always choose **Sign out** at the top right.
@@ -81,6 +86,40 @@ Descriptions, messages and articles use Markdown, a simple way of formatting tex
 
 Leave an empty line between paragraphs. Pictures are not shown inside text. Attach them as files
 instead.
+
+### Mention someone
+
+In a message on a ticket or request, type `@` and the beginning of a name. A list of people appears below the
+field. Choose with the arrow keys and Enter, or click a name. Escape closes the list.
+
+Whoever you mention is told about it. You are only offered people who can read the message:
+
+| You write | You can mention |
+|---|---|
+| An internal note | Staff who can open the project |
+| A reply to a customer | The same, the requester, and colleagues in the customer's organisation who can see the ticket |
+| A message as a customer | People who have written on the request, and your own colleagues who can see it |
+
+You can mention up to 20 people in one message. Mentions work in messages, not in descriptions and articles.
+
+### Notifications
+
+The bell at the top shows how many you have not read. Choose it to see them all, and one of them to open its ticket.
+**Mark all as read** clears the number.
+
+Choose your name at the top right, and find **Tell me about** to decide what you hear of. Each kind has two
+boxes: **Here** means the bell, and **By email** means an email.
+
+| Kind | For | At first |
+|---|---|---|
+| Mentions of me | Everyone | Both |
+| Tickets assigned to me | Staff | Both |
+| My tickets that are due soon | Staff | Both, 30 minutes before |
+| Overdue tickets assigned to me | Staff | Both |
+| Comments on my tickets and those I follow | Staff | Only the bell |
+| Tickets assigned to my teams | Staff | Off |
+
+You never hear of what you did yourself. Read notifications are deleted after 30 days, and all others after 90.
 
 ### Find an article
 
@@ -132,6 +171,19 @@ Ctrl+Enter (⌘+Enter on a Mac) also sends. You can do this at any time until th
 example to say that it has become more urgent.
 
 Messages and files cannot be changed or deleted after sending. Never send passwords.
+
+### Use email instead
+
+If your organisation has set up email, you do not have to open the portal:
+
+- **To ask for something,** write to the support address. You get a confirmation with the key of your request. The
+  subject becomes the title, and attached files are added.
+- **To reply,** answer any email about the request. Only the new part of your text is added, not what you
+  quoted.
+- If the request is closed, your answer opens a new one that refers to it.
+
+Write from the address you sign in with, or your message may not be recognised as yours. Automatic answers, such as
+out-of-office messages, are ignored.
 
 ## For agents
 
@@ -210,6 +262,38 @@ Attached files follow the same choice. Ctrl+Enter (⌘+Enter) sends.
 
 When a customer replies to a ticket that is waiting or resolved, it goes back to the first status that
 means "in progress". You do not have to watch for that.
+
+### Canned replies
+
+For texts that you write often, choose **Insert a canned reply** below the message. Type to search, and choose with the
+arrow keys and Enter. The text is put where your cursor is, with the names of this ticket filled in. Change it before
+you send it.
+
+**Manage canned replies** in the same window leads to the list. Everyone can write their own. Managers can also share them
+with everyone in a project or in all projects. For texts with names in them, use placeholders:
+
+| Placeholder | Becomes |
+|---|---|
+| `{{requester.name}}` | The person who needs something |
+| `{{me.name}}` | You |
+| `{{ticket.key}}`, `{{ticket.title}}` | Such as SUP-12, and its title |
+| `{{ticket.status}}`, `{{ticket.type}}` | |
+| `{{project.name}}`, `{{customer.name}}` | The project, and the customer's organisation |
+| `{{assignee.name}}`, `{{team.name}}` | |
+
+What has no value is left out.
+
+### Follow a ticket
+
+Followers hear of every reply and note. You follow a ticket automatically once it is assigned to you, someone mentions you in it, or
+you write something. Choose **Follow** to hear of a ticket without doing any of these, and
+**Stop following** when you have heard enough.
+
+### Answer by email
+
+You can answer a notification by email. Your answer becomes an **internal note**, unless an administrator allows replies to
+customers for that mailbox. support-app only trusts an answer to an email that it sent to you. If you
+write to the support address from scratch, your message is treated like one from anyone else.
 
 ### Working at the same time as others
 
@@ -384,6 +468,38 @@ choose **Catalogue**, then **Add to the catalogue**.
 
 Customers see entries of projects that are open to them. Staff see those of all projects they can open.
 
+### Automation
+
+Rules do routine work. In the settings of a project, choose **Automation**, then **Add a rule**. A rule has three parts:
+
+| Part | Says | Examples |
+|---|---|---|
+| **When** | What sets it off. One of several is enough | A ticket is created. A customer replies. A status has lasted for 48 hours |
+| **If** | Which tickets it applies to. You can leave this empty | Priority is urgent. Title contains "invoice". Team is empty |
+| **Then** | What it does, in this order | Set the team. Add a note. Reply to the customer. Send an email to a team |
+
+**Before you switch a rule on,** enter the key of a ticket under **Try it**. You see which conditions are met and what would
+happen. Nothing is changed or sent.
+
+How rules work together:
+
+- They run from top to bottom, and later ones see what earlier ones did. Use the arrows to change the order.
+- What a rule does never sets off another rule.
+- Conditions are checked against the ticket as it is when the rule runs, a moment after the event.
+- If one action is not possible, the others still happen.
+- A rule does nothing more to a ticket after ten times within an hour. This ends an endless exchange with an automatic
+  answer from the other side.
+- An automatic reply does not count as the first response.
+
+Rules about time use plain hours, not working hours, and are checked every five minutes. They act once for
+each time that a ticket gets into the state, and leave alone those that had already been in it for that long when you switched the rule on.
+
+**Log** shows what a rule did in the last 30 days, and any errors. A rule that refers to something deleted, such as a
+removed status, is marked and skipped as a whole until you correct it.
+
+Example: to close what customers do not answer, use **When** "a status has lasted for some time", with "waiting" and 336 hours, and
+**Then** "reply to the customer" and "set the status".
+
 ### Teams and customers
 
 - **Teams:** add one, then edit it to choose its members. A member of staff can be in several.
@@ -399,15 +515,16 @@ Customers see entries of projects that are open to them. Staff see those of all 
 1. Choose **Add a person** and enter their name, email address and role.
 2. For a customer, choose their organisation. Without one, they only see their own requests.
 3. For an agent or manager, choose their [projects](#limit-staff-to-some-projects).
-4. Choose **Create a password link** next to their name, and send them the link over a channel you
-   trust. Anyone who has it can set the password. With single sign-on, this is not needed.
+4. Choose **Send a link by email** next to their name. Without a mailbox, choose **Create a password link**
+   instead, and send them the link over a channel you trust. Anyone who has it can set the password.
+   With single sign-on, neither is needed.
 
 | Role | Can |
 |---|---|
 | **Customer** | Send and follow requests, read articles for customers |
 | **Agent** | Work on tickets, write articles, add customers |
 | **Manager** | Also change projects, calendars, teams and customer organisations |
-| **Administrator** | Also manage people and their access, and see the system status. Always sees all projects |
+| **Administrator** | Also manage people and their access, email, webhooks and connections, and see the system status. Always sees all projects |
 
 **When someone leaves,** edit them and turn off **Can sign in**. They are signed out at once. Their name stays on
 everything they did, and you can assign their open tickets to others. People cannot be deleted.
@@ -424,12 +541,114 @@ For all other projects, it is as if they did not exist: no tickets, files, histo
 live updates, catalogue entries or articles. Nobody can assign them tickets there. This takes effect at
 once, also while they are signed in.
 
-- **All projects, including new ones** is the default, also for people who are added by single sign-on.
+- **All projects, including new ones** is the default for people you add here.
+- **Staff who are added by single sign-on start with no projects.** They see a message that says so, until you
+  choose projects for them. Nobody tells you about new people, so look at the list now and then.
 - A limited manager who adds a project can also open it.
 - Not limited are the lists of people, customer organisations, teams and calendars. All staff can see
   the names and email addresses of customers, and managers share the calendars.
 - If someone loses a project while a ticket in it is assigned to them, it stays assigned. Look through
   their tickets and assign them to someone else.
+
+### Set up email
+
+With a mailbox, customers hear about their requests, and can open and answer them by email. Staff get notifications, and
+everyone can ask for a new password. Choose **Administration → Email**, then **Add a mailbox**.
+
+1. Enter the address, and the name that people see as the sender.
+2. **Use for everything else:** turn this on for one mailbox. It sends password links, and emails about projects
+   without a mailbox of their own.
+3. Choose how support-app signs in to the servers, as described below.
+4. **Sending:** enter the SMTP server, its port and encryption. Usually this is port 587 with STARTTLS.
+5. **Receiving**, if you want that: enter the IMAP server, usually with port 993 and TLS, and the project for new
+   tickets. Customers can only write to projects that are open to them.
+6. Choose **Save**, then **Test**. The page says what is wrong if one of the servers refuses.
+
+| Choice | Effect |
+|---|---|
+| **Accept email from people without an account** | They become customers. Otherwise their emails are listed as problems |
+| **Let staff answer customers by email** | Otherwise their answers to notifications become internal notes |
+
+Use a mailbox that nothing else uses. Only what arrives after you set it up is read, about once a minute.
+
+**Microsoft 365.** An administrator of your Microsoft directory does this once:
+
+1. In Microsoft Entra, register an application. Copy its application ID and directory ID, and create a client secret.
+2. Under **API permissions**, add the application permissions `SMTP.SendAsApp` and `IMAP.AccessAsApp` of Office 365 Exchange Online,
+   and grant admin consent.
+3. In Exchange Online PowerShell, give the application access to this one mailbox. The object ID is that of the
+   **enterprise application**, not of the registration. `Get-ServicePrincipal` then shows the ID for the last two commands:
+
+   ```
+   New-ServicePrincipal -AppId APPLICATION_ID -ObjectId OBJECT_ID
+   Add-MailboxPermission -Identity support@example.com -User SERVICE_PRINCIPAL_ID -AccessRights FullAccess
+   Add-RecipientPermission -Identity support@example.com -Trustee SERVICE_PRINCIPAL_ID -AccessRights SendAs
+   ```
+
+4. Make sure that authenticated SMTP is allowed for the mailbox.
+5. Here, choose **Microsoft 365**, with the servers `smtp.office365.com` (587, STARTTLS) and `outlook.office365.com` (993, TLS).
+
+**Google Workspace.** Create a service account with a JSON key. In the Admin console, under **Security → Access and data control → API
+controls → Manage Domain Wide Delegation**, add its client ID with the scope `https://mail.google.com/`. Here, choose
+**Google Workspace**, with the servers `smtp.gmail.com` (587, STARTTLS) and `imap.gmail.com` (993, TLS). For a private Gmail
+account, use a username and an app password instead.
+
+**Recent problems** on the same page lists what could not be sent or read, with a button to try again.
+
+> Sender addresses can be forged. support-app lets an email do no more than the customer could do in the portal, and never gives
+> it the rights of staff. A message from someone who does not belong to a request becomes an internal note.
+
+### Webhooks
+
+A webhook tells another program when something happens to tickets. Choose **Administration → Webhooks**, then **Add a webhook**. Enter
+the address, the events, and the projects if you do not want all of them. You then see a secret **once**. The program at the
+other end needs it to check that requests really come from here.
+
+- **Send test** tries it out. **Deliveries** shows what was sent in the last 30 days, and the answers.
+- If the other end cannot be reached, support-app tries again for about a day. After three days without any success, it switches
+  the webhook off.
+- Internal notes are only included if you choose so.
+
+The format is described in the [developer guide](developer-guide.md#webhooks).
+
+### Jira and ServiceNow
+
+You can keep working in Jira Cloud or ServiceNow and have the same tickets here. Fields, comments and files are copied
+within seconds or minutes, in the directions you choose. Each part of the other system, such as a Jira project, belongs to one
+project here.
+
+**First, prepare an account in the other system.** Follow [Connect Jira Cloud](jira.md) or
+[Connect ServiceNow](servicenow.md). Both connectors have been tested only against imitations of those systems, so **try it
+with a test site first**.
+
+**Then connect:**
+
+1. Open **Administration → Connections** and choose **Add a connection**. Enter the account, save, and choose **Test**.
+2. Choose **Link a project**, then the part of the other system and the project here. This is only a draft: nothing is copied yet.
+3. Choose the **direction**. The default, *Only from there to here*, never writes anything in the other system.
+4. Check **which fields belong together**. The suggestions are often right, but look at every value marked *Not mapped*.
+5. Choose **Show the preview** to see how the newest tickets would look here, and what is still missing.
+6. Choose which existing tickets to copy, and then **Start**. Old tickets keep their dates, and nobody is notified about them.
+
+**If both sides change the same field** before they have been synchronised, the rule of that field decides: the newer change counts,
+ours counts, the other system counts, or *Ask a person*. With the last one, neither side is overwritten until somebody chooses, on the ticket or under
+**Decisions**.
+
+**What customers see.** Public comments from the other system are public here, and the customer gets them by email
+like any other reply. If it is not certain that a comment is public, it becomes an internal note. Internal notes and
+internal files stay here. You can turn on sending the notes, but never the files.
+
+**On a ticket**, *Other systems* shows its counterpart, when it was last synchronised, and **Sync now**.
+
+**Good to know**
+- Deleting a ticket in the other system never deletes the one here. It appears under **Problems**, where you can end the link.
+- Comments and files that are edited or deleted later stay as they were on the other side.
+- People are matched by email address. If that does not work, choose them under **People**.
+- If the other system refuses the account, for example because a token has expired, everything waits. Edit the connection,
+  test it, and choose **Continue**. Nothing is lost.
+- A connection that has been used can be paused but not deleted. Otherwise everything would be copied twice if you
+  connected the same system again.
+- **Log** shows what was copied during the last 30 days.
 
 ### System status
 
@@ -478,7 +697,21 @@ It is probably too large. Compress it, or share a link to it.
 Wait 15 minutes. If you did not try to sign in yourself, tell an administrator.
 
 **The customer did not get an email.**
-support-app does not send emails yet. Customers see replies in the portal.
+Ask them to check their spam folder. Then ask an administrator to look at **Administration → Email**. Only public replies are sent, and only
+to the requester. Customers always see replies in the portal, too.
+
+**An email did not become a ticket.**
+It can take a minute. Automatic answers and mailing lists are ignored. So is mail from strangers, unless the mailbox accepts it.
+An administrator can see what was refused under **Recent problems**.
+
+**I cannot find someone to mention.**
+You are only offered people who can read the message. For a colleague, check whether they can open the project.
+
+**I am new and see no projects.**
+Ask an administrator for access. Staff who first sign in with single sign-on start without projects.
+
+**A rule did nothing.**
+Look at its **Log**, and use **Try it** with the ticket. Was the ticket changed by another rule? That never sets off a rule.
 
 **I sent an internal note as a reply, or the other way round.**
 This cannot be undone. Write another message that puts it right. If it contained a password, change the

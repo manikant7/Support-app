@@ -87,6 +87,8 @@ async def _mention_files(
 
 @subscribe
 async def email_requester(session: AsyncSession, activity: Activity) -> None:
+    if activity.is_import:
+        return
     ticket, entry, requester = activity.ticket, activity.entry, activity.ticket.requester
     is_staff = requester.role.is_staff
     # Customers are told nothing about tickets that they cannot open.
@@ -100,9 +102,9 @@ async def email_requester(session: AsyncSession, activity: Activity) -> None:
         isinstance(entry, Comment | Attachment)
         and entry.visibility is Visibility.PUBLIC
         and not is_staff
-        and activity.actor.role.is_staff  # So the requester never gets their own words.
+        and activity.author.role.is_staff  # So the requester never gets their own words.
     ):
-        if isinstance(entry, Comment):
-            await _pass_on(session, ticket, entry, activity.actor)
-        else:
-            await _mention_files(session, ticket, entry, activity.actor)
+        if isinstance(entry, Attachment):
+            await _mention_files(session, ticket, entry, activity.author)
+        elif activity.answers:
+            await _pass_on(session, ticket, entry, activity.author)

@@ -731,5 +731,231 @@
         "failing": "Switched off, because nothing could be delivered for days."
       }
     }
+  },
+  "integrations": {
+    "title": "Connections",
+    "hint": "Connect projects here with other ticket systems, so that tickets, comments and files are the same on both sides.",
+    "addConnection": "Add a connection",
+    "noConnectors": "No connectors are installed.",
+    "notFound": "This does not exist any more.",
+    "system": "System",
+    "nameHint": "How people here know the other system, such as “Acme”. It is shown on tickets.",
+    "state": "State",
+    "sections": "Parts of this connection",
+    "test": "Test",
+    "testOk": "It works. Signed in as {{text}}.",
+    "testFailed": "It does not work: {{text}}",
+    "pause": "Pause",
+    "continue": "Continue",
+    "used": "This connection has been used, so it can only be paused. Otherwise, everything would be copied twice when you connect the system again.",
+    "lastSuccess": "last worked",
+    "lastError": "Last problem: {{text}}",
+    "refusedHint": "The other system does not accept the account any more. Edit the connection, test it, and then continue. Nothing is lost: everything outstanding follows then.",
+    "limitedHint": "The other system has asked for a break. It goes on",
+    "unreachable": "The other system could not be asked: {{text}}",
+    "health": {
+      "unused": "Not used yet",
+      "ok": "Works",
+      "degraded": "Has problems",
+      "limited": "Takes a break",
+      "paused": "Paused",
+      "refused": "Account refused"
+    },
+    "counts": {
+      "links_one": "{{count}} linked project",
+      "links_other": "{{count}} linked projects",
+      "problems_one": "{{count}} ticket with a problem",
+      "problems_other": "{{count}} tickets with problems",
+      "conflicts_one": "{{count}} decision to make",
+      "conflicts_other": "{{count}} decisions to make",
+      "waiting_one": "{{count}} ticket is waiting",
+      "waiting_other": "{{count}} tickets are waiting"
+    },
+    "tabs": {
+      "links": "Projects",
+      "problems": "Problems",
+      "conflicts": "Decisions",
+      "people": "People",
+      "webhook": "Webhook",
+      "log": "Log"
+    },
+    "config": {
+      "stored": "Stored. Leave it empty to keep it.",
+      "clear": "Remove the stored value of “{{name}}”"
+    },
+    "directions": {
+      "in": "Only from there to here",
+      "out": "Only from here to there",
+      "both": "Both ways"
+    },
+    "directionHints": {
+      "in": "Tickets from {{system}} appear here and follow changes there. Nothing is ever written in {{system}}.",
+      "out": "New tickets here are also created in {{system}}. Nothing here is ever changed from there.",
+      "both": "New tickets and changes on either side reach the other one."
+    },
+    "rules": {
+      "newest": "The newer change counts",
+      "local": "Ours counts",
+      "remote": "{{system}} counts",
+      "ask": "Ask a person"
+    },
+    "linkStates": {
+      "draft": "Draft, nothing is copied yet",
+      "active": "Running",
+      "paused": "Paused"
+    },
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "status": "Status",
+      "priority": "Priority",
+      "impact": "Impact",
+      "urgency": "Urgency",
+      "type": "Type",
+      "assignee": "Assignee",
+      "team": "Team",
+      "requester": "Requester"
+    },
+    "link": {
+      "hint": "Each part of the other system can belong to one project here.",
+      "add": "Link a project",
+      "addHint": "Nothing is copied yet. Next, you choose which fields belong together, look at a preview, and then start.",
+      "continue": "Continue",
+      "theirs": "Part of {{name}}",
+      "ours": "Project here",
+      "title": "{{theirs}} and {{ours}}",
+      "listing_one": "Looking for existing tickets: {{count}} so far",
+      "listing_other": "Looking for existing tickets: {{count}} so far",
+      "importing": "Copying existing tickets: {{done}} of {{total}}",
+      "settings": "What is copied",
+      "direction": "Direction",
+      "minutes": "Minutes between searches for changes",
+      "minutesHint": "Finds what no webhook has reported.",
+      "comments": "Comments",
+      "commentsHint": "Comments that are edited or deleted later stay as they were on the other side.",
+      "files": "Files",
+      "filesHint": "Internal files of ours are never sent.",
+      "internal": "Also send internal notes to {{system}}",
+      "internalHint": "As internal comments. Everyone who sees those in {{system}} can then read them. Notes from before you turn this on are not sent."
+    },
+    "mapping": {
+      "title": "Which fields belong together",
+      "hint": "Fields that are not listed stay as they are on both sides. “{{system}}” is the other system.",
+      "suggested": "These are suggestions. Check them, above all the values that are not mapped, and save.",
+      "none": "No fields belong together yet.",
+      "theirField": "Field in {{system}}",
+      "gone": "No longer exists. Choose another one.",
+      "direction": "Direction",
+      "readOnly": "{{system}} does not let this field be changed, so it only comes from there. Priorities are often calculated from impact and urgency: map those instead.",
+      "requesterHint": "Only when a ticket is created. Later changes are not copied.",
+      "conflict": "If both sides change it",
+      "valuesIn": "From {{system}}",
+      "valuesOut": "To {{system}}",
+      "unmapped_one": "{{count}} value is not mapped",
+      "unmapped_other": "{{count}} values are not mapped",
+      "notMapped": "Not mapped",
+      "add": "Add a field",
+      "save": "Save fields",
+      "unsaved": "Not saved yet."
+    },
+    "preview": {
+      "title": "Preview",
+      "hint": "Looks at the other system with the saved settings. Nothing is changed on either side.",
+      "show": "Show the preview",
+      "found_one": "There is {{count}} ticket in {{system}}.",
+      "found_other": "There are {{count}} tickets in {{system}}.",
+      "foundMore_one": "There is more than {{count}} ticket in {{system}}.",
+      "foundMore_other": "There are more than {{count}} tickets in {{system}}.",
+      "examples": "How the newest ones would look here",
+      "missing": "New tickets cannot be created in {{system}} unless these fields are mapped or have a default there: {{fields}}",
+      "unmappedIn": "{{field}}: these values from {{system}} have no counterpart here: {{names}}",
+      "unmappedOut": "{{field}}: these values of ours have no counterpart in {{system}}: {{names}}"
+    },
+    "start": {
+      "title": "Start",
+      "which": "Which tickets from {{system}} should be copied here?",
+      "modes": {
+        "new": "Only those that are created from now on",
+        "unfinished": "Also existing ones that are not finished",
+        "all": "All of them"
+      },
+      "importHint": "Existing tickets are copied in the background with their old dates. Nobody is notified about them.",
+      "outgoing": "From now on, every new ticket in {{project}} is also created in {{system}}, with its public comments and files.",
+      "submit": "Start"
+    },
+    "webhook": {
+      "hint": "With a webhook, changes arrive within seconds. Without one, they are found by searching regularly.",
+      "address": "Address",
+      "copy": "Copy",
+      "copied": "Copied."
+    },
+    "review": {
+      "deleted": "The ticket no longer exists in the other system, or the account cannot see it. The one here stays. Decide whether to end the link.",
+      "moved": "The ticket was moved to another place in the other system, so it is no longer synchronised.",
+      "duplicate": "The ticket in the other system already belongs to another ticket here.",
+      "detached": "The link was ended."
+    },
+    "problems": {
+      "hint": "Tickets that could not be synchronised completely. Everything else goes on.",
+      "none": "There are no problems.",
+      "retryAll": "Try all again",
+      "retrying": "They are tried again within a minute.",
+      "retryName": "Try again: {{name}}",
+      "detach": "End the link",
+      "detachName": "End the link of {{name}}",
+      "next": "Next attempt",
+      "more_one": "And {{count}} more.",
+      "more_other": "And {{count}} more."
+    },
+    "conflict": {
+      "title": "{{field}} was changed on both sides",
+      "hint": "These fields were changed on both sides at the same time. Neither side is overwritten until somebody decides.",
+      "none": "There is nothing to decide.",
+      "here": "Here",
+      "empty": "Empty",
+      "keep": "Keep this",
+      "keepName": "Keep this: {{field}} from “{{name}}”",
+      "decided": "Decided for “{{name}}”. This is carried out in a moment.",
+      "changed": "One of the values has just changed. Please look again.",
+      "gone": "This has been settled in the meantime."
+    },
+    "people": {
+      "intro": "People whom a synchronised ticket has mentioned. Those with the same email address here are recognised by themselves.",
+      "who": "Who is {{name}} here?",
+      "search": "Search for people",
+      "user": "Person here",
+      "hint": "Applies to what happens from now on.",
+      "automatic": "Whoever has the same email address",
+      "chosen": "{{name}}, chosen",
+      "byEmail": "{{name}}, by email address",
+      "unknown": "Nobody here"
+    },
+    "log": {
+      "level": "Show",
+      "all": "Everything",
+      "levels": {
+        "info": "Information",
+        "warning": "Warning",
+        "error": "Error"
+      },
+      "ticket": "Ticket",
+      "ticketHint": "Its whole key, from either side.",
+      "empty": "Nothing has happened in the last 30 days.",
+      "more": "Show older entries"
+    },
+    "ticket": {
+      "title": "Other systems",
+      "system": "{{connector}} ({{name}})",
+      "linked": "Linked with",
+      "in": "in {{system}}",
+      "notYet": "Not yet created in {{system}}",
+      "requester": "asked by {{name}}",
+      "synced": "Synchronised",
+      "waiting": "Synchronising…",
+      "paused": "Paused",
+      "sync": "Sync now",
+      "syncName": "Sync now with {{name}}",
+      "ended": "This link has ended."
+    }
   }
 }

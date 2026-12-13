@@ -62,6 +62,8 @@ def build_payload(activity: Activity) -> Payload:
 @subscribe
 async def queue_deliveries(session: AsyncSession, activity: Activity) -> None:
     """The payload is made now, so that every attempt sends the same."""
+    if activity.is_import:
+        return
     statement = (
         select(Webhook.id)
         .where(

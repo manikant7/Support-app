@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlsplit
 
 from starlette.datastructures import Headers, MutableHeaders
@@ -21,16 +22,22 @@ def is_cross_site(headers: Headers) -> bool:
 
 
 class RequestProtection:
-    """Block cross-site writes, and keep API responses out of caches."""
+    """Block cross-site writes, and keep API responses out of caches. Other systems may write to
+    paths that match `signed_paths`, which must check a signature instead of the cookie."""
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, signed_paths: str = r"(?!)") -> None:
         self.app = app
+        self.signed_paths = re.compile(signed_paths)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        if scope["method"] not in SAFE_METHODS and is_cross_site(Headers(scope=scope)):
+        if (
+            scope["method"] not in SAFE_METHODS
+            and not self.signed_paths.fullmatch(scope["path"])
+            and is_cross_site(Headers(scope=scope))
+        ):
             response = JSONResponse({"detail": "cross-site request blocked"}, status_code=403)
             await response(scope, receive, send)
             return

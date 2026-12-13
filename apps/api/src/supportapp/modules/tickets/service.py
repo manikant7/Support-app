@@ -467,9 +467,16 @@ def check_entry_allowed(actor: User, ticket: Ticket, visibility: Visibility) -> 
 
 
 async def after_entry(
-    session: AsyncSession, actor: User, ticket: Ticket, visibility: Visibility, now: datetime
+    session: AsyncSession,
+    actor: User,
+    ticket: Ticket,
+    visibility: Visibility,
+    now: datetime,
+    *,
+    answers: bool = True,
 ) -> None:
-    """What a new comment or file means for its ticket, which must have been read with a lock."""
+    """What a new comment or file means for its ticket, which must have been read with a lock.
+    `answers` is false if it only comes through staff, but was written by a customer."""
     _touch(session, ticket, now)
     if not actor.role.is_staff:
         if ticket.status_category in (StatusCategory.WAITING, StatusCategory.RESOLVED):
@@ -477,7 +484,8 @@ async def after_entry(
             await _apply(session, actor, ticket, {"status": reopened}, [])
             return  # This has announced the change.
     elif (
-        visibility is Visibility.PUBLIC
+        answers
+        and visibility is Visibility.PUBLIC
         and actor.id != ticket.requester_id
         and current_origin(session) != BY_AUTOMATION  # An automatic reply answers nothing.
     ):
@@ -491,22 +499,25 @@ async def add_comment(
     ticket: Ticket,
     data: CommentCreate,
     *,
+    author: User | None = None,
     author_name: str | None = None,
+    answers: bool = True,
 ) -> Comment:
-    """`ticket` must have been read with a lock."""
+    """`ticket` must have been read with a lock. `author` is who wrote it, if the actor only
+    brings it. See `after_entry` for `answers`."""
     check_entry_allowed(actor, ticket, data.visibility)
     body = await check_mentions(session, actor, ticket, data.visibility, data.body)
     now = datetime.now(UTC)
     comment = Comment(
         ticket_id=ticket.id,
-        author=actor,
+        author=author or actor,
         author_name=author_name,
         visibility=data.visibility,
         body=body,
         created_at=now,
     )
-    await announce(session, ActivityKind.COMMENTED, ticket, actor, comment)
-    await after_entry(session, actor, ticket, data.visibility, now)
+    await announce(session, ActivityKind.COMMENTED, ticket, actor, comment, answers=answers)
+    await after_entry(session, actor, ticket, data.visibility, now, answers=answers)
     return comment
 
 

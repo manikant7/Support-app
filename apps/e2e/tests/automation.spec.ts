@@ -98,7 +98,7 @@ test("a canned reply is inserted with the keyboard", async ({ page }) => {
   await expect(page.getByRole("option", { name: "Solved, please check" })).toBeVisible();
   await checkLook(page, "reply-picker");
   await page.keyboard.type("more details");
-  await expect(page.getByRole("option")).toHaveCount(1);
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(1);
   await page.keyboard.press("Enter");
 
   await expect(text).toHaveValue(/^Hello Mina Park,[^]*Kind regards\nMina ParkPS: thanks!$/);

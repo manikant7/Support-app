@@ -464,6 +464,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Edit: support@example.com" }).click();
     await check(null, "Email", "email-dialog");
     await check("/admin/webhooks", "Webhooks");
+    await check("/admin/connections", "Connections");
     await check("/admin/status", "System status");
     await check("/articles/new", "Write an article");
 
