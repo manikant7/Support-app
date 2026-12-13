@@ -44,6 +44,8 @@ class FakeRemote(ABC):
     """Of a person who can be assigned."""
     delayed_search: bool = False
     """Searching finds changes only later, as in some real systems."""
+    whole_seconds: bool = False
+    """Times have no fractions of a second."""
 
     @abstractmethod
     def connector(self) -> Connector[Any]:

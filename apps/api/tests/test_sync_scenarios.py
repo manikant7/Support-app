@@ -6,9 +6,10 @@ Add a system by adding its `FakeRemote` to `REMOTES`. Only that interface is use
 import asyncio
 import os
 import random
+import time
 from collections import Counter
 from collections.abc import Awaitable, Callable
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -1194,6 +1195,10 @@ class Story:
     async def work(self) -> None:
         lab = self.linked.lab
         lab.later(seconds=self.random.choice([0, 1, 40, 130, 400]))
+        if self.linked.remote.whole_seconds:
+            # Only our clock has been moved. Without this, something could happen there in the same
+            # second as a change that we read minutes ago, which is impossible.
+            await asyncio.sleep(1 - time.time() % 1)
         try:
             if self.random.random() < 0.5:
                 await lab.poll()
@@ -1251,3 +1256,20 @@ async def test_random_stories_end_well(lab: Lab, remote: FakeRemote, seed: int) 
         await linked.mark_due(key)
     await lab.settle()
     assert lab.faults.writes == []
+
+
+async def test_a_file_without_a_change_of_its_ticket_is_found(lab: Lab) -> None:
+    """In ServiceNow, adding a file does not change the time of the ticket."""
+    remote = FakeServiceNow()
+    linked = await lab.connect(remote)
+    start = datetime.now(UTC)
+    remote.freeze(start)
+    remote_id = linked.create_there()
+    for _ in range(3):  # Long enough to ignore what was already read.
+        await lab.settle()
+        lab.later(seconds=130)
+    remote.freeze(start + lab.offset)
+    remote.attach(remote_id, "late.txt", b"late")
+    await lab.settle()
+    files = await files_here(lab.world, await linked.key_of(remote_id))
+    assert [file["filename"] for file in files] == ["late.txt"]

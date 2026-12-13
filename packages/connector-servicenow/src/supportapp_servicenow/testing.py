@@ -182,6 +182,7 @@ def needs_resolution(old: Row, new: Row) -> str | None:
 class FakeServiceNow(FakeRemote):
     scope = "incident"
     known_email = "abel.tuter@example.com"
+    whole_seconds = True
 
     def __init__(
         self, *, oauth: bool = False, ticket_filter: str = "", time_zone: str = "GMT"
