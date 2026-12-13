@@ -9,12 +9,14 @@ import tempfile
 import time
 from pathlib import Path
 
+import supportapp.models  # noqa: F401
 from supportapp.core.config import get_settings
 from supportapp.core.db import get_engine
 from supportapp.core.jobs import job_app
 from supportapp.core.logging import configure_logging
 from supportapp.modules.identity import tasks as identity_tasks  # noqa: F401 - registers tasks
 from supportapp.modules.system import tasks as system_tasks
+from supportapp.modules.tickets import tasks as ticket_tasks  # noqa: F401
 
 ALIVE_FILE = Path(tempfile.gettempdir()) / "supportapp-worker-alive"
 ALIVE_INTERVAL_SECONDS = 10

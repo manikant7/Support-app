@@ -1,6 +1,181 @@
 {
   "components": {
     "schemas": {
+      "ArticleIn": {
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "body": {
+            "maxLength": 50000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "audience",
+          "project"
+        ],
+        "title": "ArticleIn",
+        "type": "object"
+      },
+      "ArticleOut": {
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "project",
+          "title",
+          "audience",
+          "updated_at",
+          "body",
+          "version"
+        ],
+        "title": "ArticleOut",
+        "type": "object"
+      },
+      "ArticleSummary": {
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "project",
+          "title",
+          "audience",
+          "updated_at"
+        ],
+        "title": "ArticleSummary",
+        "type": "object"
+      },
+      "ArticleUpdate": {
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "body": {
+            "maxLength": 50000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "audience",
+          "project",
+          "version"
+        ],
+        "title": "ArticleUpdate",
+        "type": "object"
+      },
       "AttachmentOut": {
         "properties": {
           "author": {
@@ -44,6 +219,15 @@
         "title": "AttachmentOut",
         "type": "object"
       },
+      "Audience": {
+        "enum": [
+          "draft",
+          "staff",
+          "customers"
+        ],
+        "title": "Audience",
+        "type": "string"
+      },
       "Body_add_attachment": {
         "properties": {
           "file": {
@@ -61,6 +245,280 @@
           "visibility"
         ],
         "title": "Body_add_attachment",
+        "type": "object"
+      },
+      "CalendarIn": {
+        "properties": {
+          "holidays": {
+            "default": [],
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Holidays",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/WorkPeriod"
+            },
+            "maxItems": 70,
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "timezone",
+          "periods"
+        ],
+        "title": "CalendarIn",
+        "type": "object"
+      },
+      "CalendarOut": {
+        "properties": {
+          "holidays": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Holidays",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/WorkPeriod"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "timezone",
+          "periods",
+          "holidays"
+        ],
+        "title": "CalendarOut",
+        "type": "object"
+      },
+      "CatalogItemAdmin": {
+        "properties": {
+          "category": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Category",
+            "type": "string"
+          },
+          "field_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Field Ids",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "default": "",
+            "maxLength": 50000,
+            "title": "Instructions",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority",
+            "default": "normal"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Summary",
+            "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
+          "type_id": {
+            "format": "uuid",
+            "title": "Type Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type_id",
+          "id"
+        ],
+        "title": "CatalogItemAdmin",
+        "type": "object"
+      },
+      "CatalogItemIn": {
+        "properties": {
+          "category": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Category",
+            "type": "string"
+          },
+          "field_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Field Ids",
+            "type": "array"
+          },
+          "instructions": {
+            "default": "",
+            "maxLength": 50000,
+            "title": "Instructions",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority",
+            "default": "normal"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Summary",
+            "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
+          "type_id": {
+            "format": "uuid",
+            "title": "Type Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type_id"
+        ],
+        "title": "CatalogItemIn",
+        "type": "object"
+      },
+      "CatalogItemOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "project",
+          "name",
+          "category",
+          "summary",
+          "instructions",
+          "fields"
+        ],
+        "title": "CatalogItemOut",
         "type": "object"
       },
       "CommentCreate": {
@@ -122,6 +580,128 @@
         ],
         "type": "string"
       },
+      "CustomFieldIn": {
+        "properties": {
+          "customer_visible": {
+            "default": false,
+            "title": "Customer Visible",
+            "type": "boolean"
+          },
+          "hint": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Hint",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "maxLength": 50,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "CustomFieldIn",
+        "type": "object"
+      },
+      "CustomFieldOut": {
+        "properties": {
+          "customer_visible": {
+            "title": "Customer Visible",
+            "type": "boolean"
+          },
+          "hint": {
+            "title": "Hint",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "hint",
+          "type",
+          "options",
+          "required",
+          "customer_visible"
+        ],
+        "title": "CustomFieldOut",
+        "type": "object"
+      },
+      "CustomFieldsIn": {
+        "description": "Replaces all custom fields. Leaving one out deletes it and hides its values.",
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldIn"
+            },
+            "maxItems": 50,
+            "title": "Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "title": "CustomFieldsIn",
+        "type": "object"
+      },
       "FieldChange": {
         "properties": {
           "field": {
@@ -158,6 +738,17 @@
         ],
         "title": "FieldChange",
         "type": "object"
+      },
+      "FieldType": {
+        "enum": [
+          "text",
+          "number",
+          "date",
+          "select",
+          "checkbox"
+        ],
+        "title": "FieldType",
+        "type": "string"
       },
       "HTTPValidationError": {
         "properties": {
@@ -204,6 +795,17 @@
         "title": "HistoryEntryOut",
         "type": "object"
       },
+      "JsonValue": {},
+      "Level": {
+        "description": "For impact and urgency, which together determine the priority.",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "Level",
+        "type": "string"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -224,6 +826,14 @@
         ],
         "title": "LoginIn",
         "type": "object"
+      },
+      "Metric": {
+        "enum": [
+          "first_response",
+          "resolution"
+        ],
+        "title": "Metric",
+        "type": "string"
       },
       "NameIn": {
         "properties": {
@@ -311,6 +921,66 @@
         ],
         "title": "Priority",
         "type": "string"
+      },
+      "ProjectAccess": {
+        "description": "Which projects a staff member works in.",
+        "properties": {
+          "all_projects": {
+            "title": "All Projects",
+            "type": "boolean"
+          },
+          "projects": {
+            "default": [],
+            "items": {
+              "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
+              "type": "string"
+            },
+            "title": "Projects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "all_projects"
+        ],
+        "title": "ProjectAccess",
+        "type": "object"
+      },
+      "ProjectConfig": {
+        "description": "What staff need to show and edit tickets.",
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "staff": {
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            },
+            "title": "Staff",
+            "type": "array"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            },
+            "title": "Types",
+            "type": "array"
+          },
+          "workflow": {
+            "$ref": "#/components/schemas/WorkflowOut"
+          }
+        },
+        "required": [
+          "workflow",
+          "types",
+          "fields",
+          "staff"
+        ],
+        "title": "ProjectConfig",
+        "type": "object"
       },
       "ProjectCreate": {
         "properties": {
@@ -427,6 +1097,88 @@
         "title": "Ref",
         "type": "object"
       },
+      "RequestIn": {
+        "properties": {
+          "custom_fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "default": {},
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Custom Fields",
+            "type": "object"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 50000,
+            "title": "Description",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "RequestIn",
+        "type": "object"
+      },
+      "RequestOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "RequestOut",
+        "type": "object"
+      },
+      "RevisionOut": {
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "author": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "title",
+          "body",
+          "audience",
+          "author",
+          "created_at"
+        ],
+        "title": "RevisionOut",
+        "type": "object"
+      },
       "Role": {
         "enum": [
           "customer",
@@ -457,8 +1209,97 @@
         "title": "SignInOptions",
         "type": "object"
       },
-      "Status": {
-        "description": "The fixed categories. Configurable statuses (M2) will each belong to one of them.",
+      "SlaPoliciesIn": {
+        "description": "Replaces all service levels of a project. Tickets that exist already keep the ones they\nhave until their priority changes.",
+        "properties": {
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/SlaPolicyIn"
+            },
+            "maxItems": 200,
+            "title": "Policies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "policies"
+        ],
+        "title": "SlaPoliciesIn",
+        "type": "object"
+      },
+      "SlaPolicyIn": {
+        "properties": {
+          "calendar_id": {
+            "format": "uuid",
+            "title": "Calendar Id",
+            "type": "string"
+          },
+          "customer_org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Org Id"
+          },
+          "targets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Targets"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Priority"
+            },
+            "title": "Targets",
+            "type": "object"
+          }
+        },
+        "required": [
+          "calendar_id",
+          "targets"
+        ],
+        "title": "SlaPolicyIn",
+        "type": "object"
+      },
+      "SlaPolicyOut": {
+        "properties": {
+          "calendar": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "customer_org": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Targets"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Priority"
+            },
+            "title": "Targets",
+            "type": "object"
+          }
+        },
+        "required": [
+          "customer_org",
+          "calendar",
+          "targets"
+        ],
+        "title": "SlaPolicyOut",
+        "type": "object"
+      },
+      "StatusCategory": {
+        "description": "What a status means, whatever a project calls it.",
         "enum": [
           "new",
           "open",
@@ -466,8 +1307,70 @@
           "resolved",
           "closed"
         ],
-        "title": "Status",
+        "title": "StatusCategory",
         "type": "string"
+      },
+      "StatusIn": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/StatusCategory"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "next": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Next",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "category"
+        ],
+        "title": "StatusIn",
+        "type": "object"
+      },
+      "StatusOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/StatusCategory"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category"
+        ],
+        "title": "StatusOut",
+        "type": "object"
       },
       "SystemStatus": {
         "properties": {
@@ -505,6 +1408,39 @@
           "worker_last_seen"
         ],
         "title": "SystemStatus",
+        "type": "object"
+      },
+      "Targets": {
+        "description": "Minutes of working time. Null means that there is no target.",
+        "properties": {
+          "first_response": {
+            "anyOf": [
+              {
+                "maximum": 527040.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Response"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "maximum": 527040.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution"
+          }
+        },
+        "title": "Targets",
         "type": "object"
       },
       "TeamOut": {
@@ -558,7 +1494,7 @@
         "type": "object"
       },
       "TicketCreate": {
-        "description": "Customers may only send project, title, description and type.",
+        "description": "Customers may only send project, title, description and custom_fields.",
         "properties": {
           "assignee_id": {
             "anyOf": [
@@ -572,11 +1508,32 @@
             ],
             "title": "Assignee Id"
           },
+          "custom_fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "default": {},
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Custom Fields",
+            "type": "object"
+          },
           "description": {
             "default": "",
             "maxLength": 50000,
             "title": "Description",
             "type": "string"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "priority": {
             "$ref": "#/components/schemas/Priority",
@@ -617,9 +1574,27 @@
             "title": "Title",
             "type": "string"
           },
-          "type": {
-            "$ref": "#/components/schemas/TicketType",
-            "default": "request"
+          "type_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type Id"
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -646,6 +1621,16 @@
             "title": "Created At",
             "type": "string"
           },
+          "custom_fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Custom Fields",
+            "type": "object"
+          },
           "customer_org": {
             "anyOf": [
               {
@@ -659,6 +1644,16 @@
           "description": {
             "title": "Description",
             "type": "string"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "key": {
             "title": "Key",
@@ -683,7 +1678,7 @@
             "title": "Resolved At"
           },
           "status": {
-            "$ref": "#/components/schemas/Status"
+            "$ref": "#/components/schemas/StatusOut"
           },
           "team": {
             "anyOf": [
@@ -695,17 +1690,34 @@
               }
             ]
           },
+          "timers": {
+            "items": {
+              "$ref": "#/components/schemas/TimerOut"
+            },
+            "title": "Timers",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
           },
           "type": {
-            "$ref": "#/components/schemas/TicketType"
+            "$ref": "#/components/schemas/Ref"
           },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "version": {
             "title": "Version",
@@ -724,7 +1736,11 @@
           "customer_org",
           "created_at",
           "updated_at",
+          "timers",
           "description",
+          "impact",
+          "urgency",
+          "custom_fields",
           "resolved_at",
           "version"
         ],
@@ -760,11 +1776,12 @@
         "type": "object"
       },
       "TicketSort": {
-        "description": "Newest or most urgent first.",
+        "description": "Newest, most urgent or due soonest first.",
         "enum": [
           "updated",
           "created",
-          "priority"
+          "priority",
+          "due"
         ],
         "title": "TicketSort",
         "type": "string"
@@ -807,7 +1824,7 @@
             "$ref": "#/components/schemas/Ref"
           },
           "status": {
-            "$ref": "#/components/schemas/Status"
+            "$ref": "#/components/schemas/StatusOut"
           },
           "team": {
             "anyOf": [
@@ -819,12 +1836,19 @@
               }
             ]
           },
+          "timers": {
+            "items": {
+              "$ref": "#/components/schemas/TimerOut"
+            },
+            "title": "Timers",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
           },
           "type": {
-            "$ref": "#/components/schemas/TicketType"
+            "$ref": "#/components/schemas/Ref"
           },
           "updated_at": {
             "format": "date-time",
@@ -843,18 +1867,57 @@
           "team",
           "customer_org",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "timers"
         ],
         "title": "TicketSummary",
         "type": "object"
       },
-      "TicketType": {
-        "enum": [
-          "incident",
-          "request"
+      "TicketTypeIn": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
-        "title": "TicketType",
-        "type": "string"
+        "title": "TicketTypeIn",
+        "type": "object"
+      },
+      "TicketTypesIn": {
+        "description": "Replaces all ticket types. The first one is the default.",
+        "properties": {
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/TicketTypeIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "types"
+        ],
+        "title": "TicketTypesIn",
+        "type": "object"
       },
       "TicketUpdate": {
         "description": "Only the fields that are sent are changed. Apart from null, defaults are never used.",
@@ -871,19 +1934,42 @@
             ],
             "title": "Assignee Id"
           },
+          "custom_fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "default": {},
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Custom Fields",
+            "type": "object"
+          },
           "description": {
             "default": "",
             "maxLength": 50000,
             "title": "Description",
             "type": "string"
           },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "priority": {
             "$ref": "#/components/schemas/Priority",
             "default": "normal"
           },
-          "status": {
-            "$ref": "#/components/schemas/Status",
-            "default": "new"
+          "status_id": {
+            "default": "00000000-0000-0000-0000-000000000000",
+            "format": "uuid",
+            "title": "Status Id",
+            "type": "string"
           },
           "team_id": {
             "anyOf": [
@@ -904,9 +1990,21 @@
             "title": "Title",
             "type": "string"
           },
-          "type": {
-            "$ref": "#/components/schemas/TicketType",
-            "default": "request"
+          "type_id": {
+            "default": "00000000-0000-0000-0000-000000000000",
+            "format": "uuid",
+            "title": "Type Id",
+            "type": "string"
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "version": {
             "title": "Version",
@@ -918,6 +2016,55 @@
         ],
         "title": "TicketUpdate",
         "type": "object"
+      },
+      "TimerOut": {
+        "properties": {
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "remaining_seconds": {
+            "title": "Remaining Seconds",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/TimerState"
+          },
+          "target_minutes": {
+            "title": "Target Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "metric",
+          "state",
+          "target_minutes",
+          "due_at",
+          "remaining_seconds"
+        ],
+        "title": "TimerOut",
+        "type": "object"
+      },
+      "TimerState": {
+        "enum": [
+          "running",
+          "paused",
+          "met",
+          "breached"
+        ],
+        "title": "TimerState",
+        "type": "string"
       },
       "UserCreate": {
         "properties": {
@@ -959,6 +2106,10 @@
       },
       "UserOut": {
         "properties": {
+          "all_projects": {
+            "title": "All Projects",
+            "type": "boolean"
+          },
           "customer_org": {
             "anyOf": [
               {
@@ -996,7 +2147,8 @@
           "name",
           "role",
           "is_active",
-          "customer_org"
+          "customer_org",
+          "all_projects"
         ],
         "title": "UserOut",
         "type": "object"
@@ -1090,6 +2242,109 @@
         ],
         "title": "Visibility",
         "type": "string"
+      },
+      "WorkPeriod": {
+        "properties": {
+          "end": {
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "title": "Start",
+            "type": "string"
+          },
+          "weekday": {
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "weekday",
+          "start",
+          "end"
+        ],
+        "title": "WorkPeriod",
+        "type": "object"
+      },
+      "WorkflowIn": {
+        "description": "Replaces the whole workflow. New tickets start in the first NEW status, and go to the\nfirst OPEN status when a customer replies to a waiting or resolved one.",
+        "properties": {
+          "restrict_transitions": {
+            "title": "Restrict Transitions",
+            "type": "boolean"
+          },
+          "statuses": {
+            "items": {
+              "$ref": "#/components/schemas/StatusIn"
+            },
+            "maxItems": 50,
+            "title": "Statuses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "restrict_transitions",
+          "statuses"
+        ],
+        "title": "WorkflowIn",
+        "type": "object"
+      },
+      "WorkflowOut": {
+        "properties": {
+          "restrict_transitions": {
+            "title": "Restrict Transitions",
+            "type": "boolean"
+          },
+          "statuses": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowStatusOut"
+            },
+            "title": "Statuses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "restrict_transitions",
+          "statuses"
+        ],
+        "title": "WorkflowOut",
+        "type": "object"
+      },
+      "WorkflowStatusOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/StatusCategory"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Next",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "next"
+        ],
+        "title": "WorkflowStatusOut",
+        "type": "object"
       }
     }
   },
@@ -1099,6 +2354,262 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/articles": {
+      "get": {
+        "operationId": "list_articles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "audience",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Audience"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Audience"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArticleSummary"
+                  },
+                  "title": "Response List Articles",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Articles",
+        "tags": [
+          "knowledge base"
+        ]
+      },
+      "post": {
+        "operationId": "create_article",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Article",
+        "tags": [
+          "knowledge base"
+        ]
+      }
+    },
+    "/api/v1/articles/{article_id}": {
+      "get": {
+        "operationId": "get_article",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "article_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Article Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Article",
+        "tags": [
+          "knowledge base"
+        ]
+      },
+      "put": {
+        "operationId": "update_article",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "article_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Article Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Article",
+        "tags": [
+          "knowledge base"
+        ]
+      }
+    },
+    "/api/v1/articles/{article_id}/revisions": {
+      "get": {
+        "operationId": "list_revisions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "article_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Article Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RevisionOut"
+                  },
+                  "title": "Response List Revisions",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Revisions",
+        "tags": [
+          "knowledge base"
+        ]
+      }
+    },
     "/api/v1/attachments/{attachment_id}/content": {
       "get": {
         "operationId": "download_attachment",
@@ -1402,6 +2913,326 @@
         ]
       }
     },
+    "/api/v1/calendars": {
+      "get": {
+        "operationId": "list_calendars",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarOut"
+                  },
+                  "title": "Response List Calendars",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Calendars",
+        "tags": [
+          "service levels"
+        ]
+      },
+      "post": {
+        "operationId": "create_calendar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Calendar",
+        "tags": [
+          "service levels"
+        ]
+      }
+    },
+    "/api/v1/calendars/{calendar_id}": {
+      "delete": {
+        "operationId": "delete_calendar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "calendar_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Calendar Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Calendar",
+        "tags": [
+          "service levels"
+        ]
+      },
+      "put": {
+        "description": "Also updates when existing tickets are due.",
+        "operationId": "replace_calendar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "calendar_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Calendar Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Calendar",
+        "tags": [
+          "service levels"
+        ]
+      }
+    },
+    "/api/v1/catalog": {
+      "get": {
+        "description": "What you can ask for, in all projects you can see.",
+        "operationId": "list_catalog",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogItemOut"
+                  },
+                  "title": "Response List Catalog",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Catalog",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
+    "/api/v1/catalog/{item_id}": {
+      "delete": {
+        "description": "Tickets that were created with it stay.",
+        "operationId": "delete_catalog_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Catalog Item",
+        "tags": [
+          "catalogue"
+        ]
+      },
+      "put": {
+        "operationId": "replace_catalog_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogItemAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Catalog Item",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
+    "/api/v1/catalog/{item_id}/requests": {
+      "post": {
+        "description": "Creates a ticket with you as its requester.",
+        "operationId": "submit_request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Request",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
     "/api/v1/customer-orgs": {
       "get": {
         "operationId": "list_customer_orgs",
@@ -1650,6 +3481,456 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/catalog": {
+      "get": {
+        "description": "Includes inactive items.",
+        "operationId": "list_catalog_items",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogItemAdmin"
+                  },
+                  "title": "Response List Catalog Items",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Catalog Items",
+        "tags": [
+          "catalogue"
+        ]
+      },
+      "post": {
+        "operationId": "create_catalog_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogItemAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Catalog Item",
+        "tags": [
+          "catalogue"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/config": {
+      "get": {
+        "operationId": "get_project_config",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project Config",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/customer-fields": {
+      "get": {
+        "description": "The custom fields that customers can see and fill in.",
+        "operationId": "list_customer_fields",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustomFieldOut"
+                  },
+                  "title": "Response List Customer Fields",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Customer Fields",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/fields": {
+      "put": {
+        "operationId": "replace_custom_fields",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomFieldsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustomFieldOut"
+                  },
+                  "title": "Response Replace Custom Fields",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Custom Fields",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/sla-policies": {
+      "get": {
+        "operationId": "list_sla_policies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SlaPolicyOut"
+                  },
+                  "title": "Response List Sla Policies",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Sla Policies",
+        "tags": [
+          "service levels"
+        ]
+      },
+      "put": {
+        "operationId": "replace_sla_policies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlaPoliciesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SlaPolicyOut"
+                  },
+                  "title": "Response Replace Sla Policies",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Sla Policies",
+        "tags": [
+          "service levels"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/types": {
+      "put": {
+        "operationId": "replace_ticket_types",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketTypesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Ref"
+                  },
+                  "title": "Response Replace Ticket Types",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Ticket Types",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/workflow": {
+      "put": {
+        "operationId": "replace_workflow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Workflow",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
     "/api/v1/system/status": {
       "get": {
         "operationId": "get_system_status",
@@ -1816,10 +4097,27 @@
             "schema": {
               "default": [],
               "items": {
-                "$ref": "#/components/schemas/Status"
+                "$ref": "#/components/schemas/StatusCategory"
               },
               "title": "Status",
               "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
             }
           },
           {
@@ -2547,6 +4845,101 @@
         "summary": "Create Password Link",
         "tags": [
           "people"
+        ]
+      }
+    },
+    "/api/v1/users/{user_id}/project-access": {
+      "get": {
+        "operationId": "get_project_access",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectAccess"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project Access",
+        "tags": [
+          "projects"
+        ]
+      },
+      "put": {
+        "description": "Has no effect on administrators, who always see every project.",
+        "operationId": "set_project_access",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectAccess"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectAccess"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Project Access",
+        "tags": [
+          "projects"
         ]
       }
     }

@@ -36,6 +36,8 @@ class UserOut(FromModel):
     role: Role
     is_active: bool
     customer_org: Ref | None
+    all_projects: bool
+    """Whether this staff member works in every project."""
 
 
 class UserCreate(BaseModel):

@@ -12,6 +12,7 @@ from sqlalchemy import (
     Table,
     UniqueConstraint,
     func,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -64,6 +65,9 @@ class User(Base):
     oidc_subject: Mapped[str | None]
     customer_org_id: Mapped[UUID | None] = mapped_column(ForeignKey("customer_org.id"), index=True)
     """Only set for customers."""
+    all_projects: Mapped[bool] = mapped_column(default=True, server_default=true())
+    """If false, staff work only in the projects listed for them. Ignored for administrators, who
+    see everything, and for customers."""
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     customer_org: Mapped[CustomerOrg | None] = relationship(lazy="joined")

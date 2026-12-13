@@ -106,9 +106,11 @@ async def test_customers_cannot_write_internal_notes_and_files(world: World) -> 
     assert (await upload(world["customer"], key, "internal")).status_code == 403
 
 
-@pytest.mark.parametrize("field", ["requester_id", "assignee_id", "priority", "team_id"])
+@pytest.mark.parametrize(
+    "field", ["requester_id", "assignee_id", "priority", "team_id", "type_id", "impact"]
+)
 async def test_customers_cannot_set_staff_fields(world: World, field: str) -> None:
-    value = "urgent" if field == "priority" else world.ids["agent"]
+    value = {"priority": "urgent", "impact": "high"}.get(field, world.ids["agent"])
     body = {"project": "SUP", "title": "x", field: value}
     assert (await world["customer"].post(TICKETS, json=body)).status_code == 403
 
@@ -125,11 +127,15 @@ async def test_tickets_get_consecutive_numbers_under_load(world: World) -> None:
 async def test_changes_are_applied_and_recorded(world: World) -> None:
     key = await world.ticket(title="Broken")
     agent, url = world["agent"], f"{TICKETS}/{key}"
-    changes = {"status": "resolved", "assignee_id": world.ids["agent2"], "title": "Broken"}
+    changes = {
+        "status_id": await world.status_id("Resolved"),
+        "assignee_id": world.ids["agent2"],
+        "title": "Broken",
+    }
 
     ticket = (await agent.patch(url, json={"version": 1, **changes})).json()
 
-    assert (ticket["status"], ticket["assignee"]["name"]) == ("resolved", "agent2")
+    assert (ticket["status"]["category"], ticket["assignee"]["name"]) == ("resolved", "agent2")
     assert ticket["resolved_at"] is not None
     assert ticket["version"] == 2
     created, changed = await get(agent, f"{url}/history")
@@ -137,10 +143,10 @@ async def test_changes_are_applied_and_recorded(world: World) -> None:
     assert changed["actor"]["name"] == "agent"
     assert sorted(changed["changes"], key=lambda change: str(change["field"])) == [
         {"field": "assignee", "old": None, "new": "agent2"},
-        {"field": "status", "old": "new", "new": "resolved"},
+        {"field": "status", "old": "New", "new": "Resolved"},
     ]
 
-    body = {"version": 2, "status": "open", "assignee_id": None}
+    body = {"version": 2, "status_id": await world.status_id("Open"), "assignee_id": None}
     ticket = (await agent.patch(url, json=body)).json()
     assert (ticket["resolved_at"], ticket["assignee"]) == (None, None)
 
@@ -156,7 +162,7 @@ async def test_an_edit_based_on_an_old_version_is_refused(world: World) -> None:
 
 async def test_saving_without_changes_records_nothing(world: World) -> None:
     url = f"{TICKETS}/{await world.ticket()}"
-    ticket = await world["agent"].patch(url, json={"version": 1, "status": "new"})
+    ticket = await world["agent"].patch(url, json={"version": 1, "priority": "normal"})
     assert ticket.json()["version"] == 1
     assert len(await get(world["agent"], f"{url}/history")) == 1
 
@@ -167,7 +173,7 @@ async def test_only_active_staff_can_be_assigned(world: World) -> None:
     await world["admin"].patch(f"/api/v1/users/{world.ids['agent2']}", json={"is_active": False})
 
     async def assign(key: str, name: str) -> int:
-        body = {"version": 1, "assignee_id": world.ids[name], "status": "open"}
+        body = {"version": 1, "assignee_id": world.ids[name], "priority": "high"}
         return (await world["agent"].patch(f"{TICKETS}/{key}", json=body)).status_code
 
     assert await assign(other, "customer") == 422
@@ -198,7 +204,7 @@ async def test_filters(world: World) -> None:
     mine = await world.ticket("agent", assignee_id=world.ids["agent"], priority="urgent")
     theirs = await world.ticket("agent", assignee_id=world.ids["agent2"])
     free = await world.ticket("agent", project="OPS")
-    await agent.patch(f"{TICKETS}/{theirs}", json={"version": 1, "status": "closed"})
+    await world.set_status(theirs, "Closed")
 
     assert await keys(agent, assignee="me") == [mine]
     assert await keys(agent, assignee=world.ids["agent2"]) == [theirs]

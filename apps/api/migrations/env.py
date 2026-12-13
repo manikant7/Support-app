@@ -2,10 +2,7 @@
 from alembic import context
 from sqlalchemy import create_engine, pool, text
 
-import supportapp.modules.identity.models
-import supportapp.modules.projects.models
-import supportapp.modules.system.models
-import supportapp.modules.tickets.models  # noqa: F401
+import supportapp.models  # noqa: F401
 from supportapp.core.config import get_settings
 from supportapp.core.db import Base
 

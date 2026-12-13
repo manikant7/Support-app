@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 from uuid import UUID, uuid7
@@ -7,13 +7,10 @@ from sqlalchemy import (
     BigInteger,
     Computed,
     DateTime,
-    Dialect,
     ForeignKey,
     Index,
-    SmallInteger,
     String,
     Text,
-    TypeDecorator,
     UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
@@ -21,37 +18,25 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from supportapp.core.db import Base, enum_column
 from supportapp.modules.identity.models import CustomerOrg, Team, User
-from supportapp.modules.projects.models import Project
+from supportapp.modules.projects.models import (
+    Priority,
+    PriorityColumn,
+    Project,
+    Status,
+    StatusCategory,
+    TicketType,
+)
+from supportapp.modules.sla.models import BusinessCalendar, SlaPolicy
 
 IMAGE_TYPES = {"image/png", "image/jpeg", "image/gif", "image/webp"}
 
 
-class TicketType(StrEnum):
-    INCIDENT = "incident"
-    REQUEST = "request"
-
-
-class Status(StrEnum):
-    """The fixed categories. Configurable statuses (M2) will each belong to one of them."""
-
-    NEW = "new"
-    OPEN = "open"
-    WAITING = "waiting"
-    RESOLVED = "resolved"
-    CLOSED = "closed"
-
-    @property
-    def is_done(self) -> bool:
-        return self in (Status.RESOLVED, Status.CLOSED)
-
-
-class Priority(StrEnum):
-    """From least to most urgent."""
+class Level(StrEnum):
+    """For impact and urgency, which together determine the priority."""
 
     LOW = "low"
-    NORMAL = "normal"
+    MEDIUM = "medium"
     HIGH = "high"
-    URGENT = "urgent"
 
 
 class Visibility(StrEnum):
@@ -60,21 +45,19 @@ class Visibility(StrEnum):
     """Staff only. Never shown to customers."""
 
 
-PRIORITY_RANKS = {priority: rank for rank, priority in enumerate(Priority, start=1)}
-PRIORITY_BY_RANK = {rank: priority for priority, rank in PRIORITY_RANKS.items()}
+class Metric(StrEnum):
+    FIRST_RESPONSE = "first_response"
+    """Until staff first answer the customer. Never pauses."""
+    RESOLUTION = "resolution"
+    """Until the ticket is resolved. Stands still while it is waiting."""
 
 
-class PriorityColumn(TypeDecorator[Priority]):
-    """Stores the rank, so that the database can sort by urgency."""
-
-    impl = SmallInteger
-    cache_ok = True
-
-    def process_bind_param(self, value: Priority | None, dialect: Dialect) -> int | None:
-        return None if value is None else PRIORITY_RANKS[value]
-
-    def process_result_value(self, value: Any | None, dialect: Dialect) -> Priority | None:
-        return None if value is None else PRIORITY_BY_RANK[value]
+class TimerState(StrEnum):
+    RUNNING = "running"
+    PAUSED = "paused"
+    MET = "met"
+    BREACHED = "breached"
+    """Took too long, whether it is finished or not."""
 
 
 class Ticket(Base):
@@ -87,6 +70,8 @@ class Ticket(Base):
         Index(None, "assignee_id", "updated_at"),
         Index(None, "team_id", "updated_at"),
         Index(None, "requester_id", "updated_at"),
+        Index(None, "project_id", "updated_at"),
+        Index(None, "next_due_at", "id"),
         Index(None, "customer_org_id", "updated_at"),
         Index(None, "search", postgresql_using="gin"),
         Index(
@@ -103,9 +88,16 @@ class Ticket(Base):
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text)
     """Markdown."""
-    type: Mapped[TicketType] = mapped_column(enum_column(TicketType))
-    status: Mapped[Status] = mapped_column(enum_column(Status))
+    type_id: Mapped[UUID] = mapped_column(ForeignKey("ticket_type.id"), index=True)
+    status_id: Mapped[UUID] = mapped_column(ForeignKey("status.id"), index=True)
+    status_category: Mapped[StatusCategory] = mapped_column(enum_column(StatusCategory))
+    """Copied from the status, for filtering."""
+    impact: Mapped[Level | None] = mapped_column(enum_column(Level))
+    urgency: Mapped[Level | None] = mapped_column(enum_column(Level))
     priority: Mapped[Priority] = mapped_column(PriorityColumn)
+    """Follows from impact and urgency if both are set."""
+    custom_fields: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    """Values by field ID. May still contain values of deleted fields."""
     requester_id: Mapped[UUID] = mapped_column(ForeignKey("user.id"))
     assignee_id: Mapped[UUID | None] = mapped_column(ForeignKey("user.id"))
     team_id: Mapped[UUID | None] = mapped_column(ForeignKey("team.id"))
@@ -116,6 +108,8 @@ class Ticket(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    next_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    """The earliest due time of its running timers, for sorting."""
     search: Mapped[Any] = mapped_column(
         TSVECTOR,
         Computed("to_tsvector('english'::regconfig, title || ' ' || description)", persisted=True),
@@ -124,14 +118,63 @@ class Ticket(Base):
     )
 
     project: Mapped[Project] = relationship(lazy="raise")
+    type: Mapped[TicketType] = relationship(lazy="raise")
+    status: Mapped[Status] = relationship(lazy="raise")
     requester: Mapped[User] = relationship(lazy="raise", foreign_keys=requester_id)
     assignee: Mapped[User | None] = relationship(lazy="raise", foreign_keys=assignee_id)
     team: Mapped[Team | None] = relationship(lazy="raise")
     customer_org: Mapped[CustomerOrg | None] = relationship(lazy="raise")
+    timers: Mapped[list[SlaTimer]] = relationship(lazy="raise", order_by="SlaTimer.metric")
 
     @property
     def key(self) -> str:
         return f"{self.project.key}-{self.number}"
+
+
+class SlaTimer(Base):
+    """Measures working time against a target. See `timers`.
+
+    Both metrics are measured whenever a policy applies, even without a target, because a change
+    of priority can bring one later.
+    """
+
+    __tablename__ = "sla_timer"
+    __table_args__ = (UniqueConstraint("ticket_id", "metric"),)
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
+    ticket_id: Mapped[UUID] = mapped_column(ForeignKey("ticket.id", ondelete="CASCADE"))
+    metric: Mapped[Metric] = mapped_column(enum_column(Metric))
+    policy_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("sla_policy.id", ondelete="SET NULL"), index=True
+    )
+    calendar_id: Mapped[UUID] = mapped_column(ForeignKey("business_calendar.id"), index=True)
+    target_minutes: Mapped[int | None]
+    consumed_seconds: Mapped[int] = mapped_column(default=0)
+    """Working time before `running_since`."""
+    running_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    """Only while running."""
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    policy: Mapped[SlaPolicy | None] = relationship(lazy="raise")
+    calendar: Mapped[BusinessCalendar] = relationship(lazy="raise")
+
+    @property
+    def remaining_seconds(self) -> int | None:
+        """Not counting the time since `running_since`."""
+        if self.target_minutes is None:
+            return None
+        return self.target_minutes * 60 - self.consumed_seconds
+
+    @property
+    def state(self) -> TimerState:
+        if self.due_at is not None and self.due_at < datetime.now(UTC):
+            return TimerState.BREACHED
+        if self.running_since is not None:
+            return TimerState.RUNNING
+        if self.remaining_seconds is not None and self.remaining_seconds < 0:
+            return TimerState.BREACHED
+        return TimerState.PAUSED if self.completed_at is None else TimerState.MET
 
 
 class Comment(Base):
@@ -187,8 +230,9 @@ class HistoryEntry(Base):
     ticket_id: Mapped[UUID] = mapped_column(ForeignKey("ticket.id", ondelete="CASCADE"))
     actor_id: Mapped[UUID] = mapped_column(ForeignKey("user.id"))
     changes: Mapped[list[dict[str, str | None]]] = mapped_column(JSONB)
-    """Each has field, old and new as shown at the time, and old_id and new_id for people
-    and teams. Empty when the ticket was created."""
+    """Each has field, old and new as shown at the time, and old_id and new_id for things that
+    can be renamed. The field is "custom:" and a name for custom fields. Empty when the ticket
+    was created."""
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     actor: Mapped[User] = relationship(lazy="raise")

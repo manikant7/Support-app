@@ -21,6 +21,11 @@ SearchText = Annotated[
     StringConstraints(strip_whitespace=True, max_length=200),
     AfterValidator(_no_null_characters),
 ]
+ShortText = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=200),
+    AfterValidator(_no_null_characters),
+]
 LongText = Annotated[str, StringConstraints(max_length=50_000), AfterValidator(_no_null_characters)]
 RequiredLongText = Annotated[
     str,

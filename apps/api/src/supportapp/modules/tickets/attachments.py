@@ -13,9 +13,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from supportapp.core.config import get_settings
 from supportapp.core.storage import get_store
 from supportapp.modules.identity.models import User
-from supportapp.modules.tickets.access import visible_entries, visible_tickets
+from supportapp.modules.tickets.access import get_ticket, visible_entries, visible_tickets
 from supportapp.modules.tickets.models import Attachment, Ticket, Visibility
-from supportapp.modules.tickets.service import check_visibility_allowed, publish_change
+from supportapp.modules.tickets.service import after_entry, check_entry_allowed
 
 log = structlog.stdlib.get_logger(__name__)
 
@@ -35,7 +35,8 @@ async def _read_chunks(file: UploadFile) -> AsyncGenerator[bytes]:
 async def add_attachment(
     session: AsyncSession, actor: User, ticket: Ticket, file: UploadFile, visibility: Visibility
 ) -> Attachment:
-    check_visibility_allowed(actor, visibility)
+    """`ticket` must not be locked, because an upload can take long."""
+    check_entry_allowed(actor, ticket, visibility)
     limit = get_settings().max_attachment_mb
     size = file.size or 0
     if size > limit * 1024 * 1024:
@@ -56,10 +57,11 @@ async def add_attachment(
         await get_store().put_async(attachment.storage_path, _read_chunks(file))
     else:
         await get_store().put_async(attachment.storage_path, b"")
+    ticket = await get_ticket(session, actor, ticket.key, lock=True)
+    check_entry_allowed(actor, ticket, visibility)
     session.add(attachment)
-    ticket.updated_at = now
     await session.flush()
-    await publish_change(session, ticket)
+    await after_entry(session, actor, ticket, visibility, now)
     return attachment
 
 

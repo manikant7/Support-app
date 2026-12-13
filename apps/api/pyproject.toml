@@ -67,10 +67,10 @@ root_package = "supportapp"
 name = "core never depends on feature modules or entry points"
 type = "forbidden"
 source_modules = ["supportapp.core"]
-forbidden_modules = ["supportapp.modules", "supportapp.main", "supportapp.worker", "supportapp.cli", "supportapp.demo"]
+forbidden_modules = ["supportapp.modules", "supportapp.main", "supportapp.worker", "supportapp.cli", "supportapp.demo", "supportapp.models"]
 
 [[tool.importlinter.contracts]]
 name = "feature modules depend only on the modules below them"
 type = "layers"
 containers = ["supportapp.modules"]
-layers = ["system | tickets", "projects", "identity"]
+layers = ["system | catalog | kb", "tickets", "sla", "projects", "identity"]

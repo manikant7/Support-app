@@ -5,12 +5,13 @@ from collections.abc import AsyncGenerator
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, Response
 from psycopg import sql
 from sqlalchemy import make_url, text
 
@@ -30,7 +31,8 @@ from supportapp.main import app  # noqa: E402
 from supportapp.modules.identity import auth  # noqa: E402
 from supportapp.modules.identity.access import session_cookie_name  # noqa: E402
 from supportapp.modules.identity.models import CustomerOrg, Role, User  # noqa: E402
-from supportapp.modules.projects.models import Project  # noqa: E402
+from supportapp.modules.projects.schemas import ProjectAccess, ProjectCreate  # noqa: E402
+from supportapp.modules.projects.service import create_project, set_access  # noqa: E402
 
 
 @dataclass
@@ -48,6 +50,23 @@ class World:
         assert response.status_code == 201, response.text
         key: str = response.json()["key"]
         return key
+
+    async def config(self, project: str = "SUP") -> dict[str, Any]:
+        response = await self["admin"].get(f"/api/v1/projects/{project}/config")
+        assert response.status_code == 200, response.text
+        config: dict[str, Any] = response.json()
+        return config
+
+    async def status_id(self, name: str, project: str = "SUP") -> str:
+        statuses = (await self.config(project))["workflow"]["statuses"]
+        ids: dict[str, str] = {status["name"]: status["id"] for status in statuses}
+        return ids[name]
+
+    async def set_status(self, key: str, name: str) -> Response:
+        url = f"/api/v1/tickets/{key}"
+        version = (await self["agent"].get(url)).json()["version"]
+        status_id = await self.status_id(name, key.split("-")[0])
+        return await self["agent"].patch(url, json={"version": version, "status_id": status_id})
 
 
 def new_client() -> AsyncClient:
@@ -92,6 +111,9 @@ async def world() -> AsyncGenerator[World]:
             "manager": User(role=Role.MANAGER),
             "agent": User(role=Role.AGENT),
             "agent2": User(role=Role.AGENT),
+            # These two only work in OPS.
+            "ops": User(role=Role.AGENT),
+            "ops_manager": User(role=Role.MANAGER),
             "customer": User(role=Role.CUSTOMER, customer_org=acme),
             "colleague": User(role=Role.CUSTOMER, customer_org=acme),
             "outsider": User(role=Role.CUSTOMER, customer_org=other),
@@ -101,9 +123,16 @@ async def world() -> AsyncGenerator[World]:
             user.name = name
             user.email = f"{name}@example.com"
         session.add_all(users.values())
-        session.add(Project(key="SUP", name="Support", customer_visible=True))
-        session.add(Project(key="OPS", name="Operations"))
         await session.flush()
+        for data in (
+            ProjectCreate(key="SUP", name="Support", customer_visible=True),
+            ProjectCreate(key="OPS", name="Operations"),
+        ):
+            await create_project(session, users["admin"], data)
+        for name in ("ops", "ops_manager"):
+            await set_access(
+                session, users[name], ProjectAccess(all_projects=False, projects=["OPS"])
+            )
         tokens = {name: auth.start_session(session, user.id) for name, user in users.items()}
         ids = {name: str(user.id) for name, user in users.items()}
 

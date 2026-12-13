@@ -8,10 +8,11 @@ import re
 from fastapi import HTTPException, status
 from sqlalchemy import ColumnElement, and_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import InstrumentedAttribute, joinedload
+from sqlalchemy.orm import InstrumentedAttribute, joinedload, selectinload
 from sqlalchemy.orm.interfaces import ORMOption
 
 from supportapp.modules.identity.models import User
+from supportapp.modules.projects.access import in_visible_project
 from supportapp.modules.projects.models import Project
 from supportapp.modules.tickets.models import Attachment, Comment, Ticket, Visibility
 
@@ -19,14 +20,15 @@ TICKET_KEY = re.compile(r"([A-Za-z][A-Za-z0-9]{1,9})-([1-9][0-9]{0,8})")
 
 
 def visible_tickets(user: User) -> ColumnElement[bool]:
-    """Staff see every ticket. Customers see their own and their organisation's, in projects
-    that are open to customers."""
+    """Staff see every ticket in their projects. Customers see their own and their
+    organisation's, in projects that are open to customers."""
+    in_project = in_visible_project(user, Ticket.project_id)
     if user.role.is_staff:
-        return true()
+        return in_project
     own = Ticket.requester_id == user.id
     if user.customer_org_id is not None:
         own = or_(own, Ticket.customer_org_id == user.customer_org_id)
-    return and_(Ticket.project.has(Project.customer_visible), own)
+    return and_(in_project, own)
 
 
 def visible_entries(user: User, model: type[Comment] | type[Attachment]) -> ColumnElement[bool]:
@@ -44,6 +46,9 @@ def load_person(
 def ticket_relations() -> list[ORMOption]:
     return [
         joinedload(Ticket.project),
+        joinedload(Ticket.type),
+        joinedload(Ticket.status),
+        selectinload(Ticket.timers),
         joinedload(Ticket.team),
         joinedload(Ticket.customer_org),
         load_person(Ticket.requester),
@@ -66,7 +71,10 @@ async def get_ticket(session: AsyncSession, user: User, key: str, *, lock: bool 
             .options(*ticket_relations())
         )
         if lock:
-            statement = statement.with_for_update(of=Ticket)
+            # Without populate_existing, a ticket that was read before would keep its old values.
+            statement = statement.with_for_update(of=Ticket).execution_options(
+                populate_existing=True
+            )
         ticket = await session.scalar(statement)
     if ticket is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such ticket")

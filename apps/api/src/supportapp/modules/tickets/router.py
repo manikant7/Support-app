@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections.abc import AsyncGenerator
 from typing import Annotated
 from uuid import UUID
@@ -9,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from supportapp.core.db import SessionDep
 from supportapp.core.events import bus
 from supportapp.modules.identity.access import CurrentUser, Staff
+from supportapp.modules.projects.access import visible_project_keys
 from supportapp.modules.tickets import attachments, service
 from supportapp.modules.tickets.access import get_ticket as get_visible_ticket
 from supportapp.modules.tickets.models import Visibility
@@ -22,7 +24,6 @@ from supportapp.modules.tickets.schemas import (
     TicketOut,
     TicketPage,
     TicketSort,
-    TicketSummary,
     TicketUpdate,
 )
 
@@ -47,18 +48,20 @@ async def list_tickets(
         session, user, query, query.sort, query.cursor, query.limit
     )
     return TicketPage(
-        items=[TicketSummary.model_validate(ticket) for ticket in tickets], next_cursor=next_cursor
+        items=[service.show_summary(user, ticket) for ticket in tickets], next_cursor=next_cursor
     )
 
 
 @router.post("/tickets", status_code=status.HTTP_201_CREATED)
 async def create_ticket(body: TicketCreate, user: CurrentUser, session: SessionDep) -> TicketOut:
-    return TicketOut.model_validate(await service.create_ticket(session, user, body))
+    ticket = await service.create_ticket(session, user, body)
+    return await service.show_ticket(session, user, ticket)
 
 
 @router.get("/tickets/{key}")
 async def get_ticket(key: str, user: CurrentUser, session: SessionDep) -> TicketOut:
-    return TicketOut.model_validate(await get_visible_ticket(session, user, key))
+    ticket = await get_visible_ticket(session, user, key)
+    return await service.show_ticket(session, user, ticket)
 
 
 @router.patch("/tickets/{key}")
@@ -67,7 +70,7 @@ async def update_ticket(
 ) -> TicketOut:
     ticket = await get_visible_ticket(session, user, key, lock=True)
     await service.update_ticket(session, user, ticket, body)
-    return TicketOut.model_validate(ticket)
+    return await service.show_ticket(session, user, ticket)
 
 
 @router.get("/tickets/{key}/comments")
@@ -122,7 +125,15 @@ async def get_history(key: str, user: Staff, session: SessionDep) -> list[Histor
     return [HistoryEntryOut.model_validate(entry) for entry in entries]
 
 
-async def event_stream() -> AsyncGenerator[str]:
+def _concerns(event: str, project_keys: set[str] | None) -> bool:
+    """Whether an event is about a ticket in one of these projects. None means all."""
+    if project_keys is None:
+        return True
+    key = json.loads(event).get("key", "")
+    return key.rpartition("-")[0] in project_keys
+
+
+async def event_stream(project_keys: set[str] | None) -> AsyncGenerator[str]:
     loop = asyncio.get_running_loop()
     ends_at = loop.time() + MAX_STREAM_SECONDS
     with bus.subscribe() as queue:
@@ -136,13 +147,18 @@ async def event_stream() -> AsyncGenerator[str]:
                 continue
             if event is None:
                 return
-            yield f"data: {event}\n\n"
+            # Something is sent in any case, or proxies would close a connection that only gets
+            # events about other projects.
+            yield f"data: {event}\n\n" if _concerns(event, project_keys) else ": other\n\n"
 
 
 @router.get("/events", response_class=StreamingResponse)
-async def stream_events(_: Staff) -> StreamingResponse:
+async def stream_events(user: Staff, session: SessionDep) -> StreamingResponse:
     """Server-sent events that say which ticket changed. After reconnecting, refetch what
     you show, because events sent in between are lost."""
+    project_keys = await visible_project_keys(session, user)
     # Stops nginx from holding events back.
     headers = {"X-Accel-Buffering": "no"}
-    return StreamingResponse(event_stream(), media_type="text/event-stream", headers=headers)
+    return StreamingResponse(
+        event_stream(project_keys), media_type="text/event-stream", headers=headers
+    )

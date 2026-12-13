@@ -3,19 +3,30 @@ from enum import StrEnum
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, JsonValue
 
 from supportapp.core.types import LongText, Name, RequiredLongText, SearchText
 from supportapp.modules.identity.schemas import FromModel, Ref
-from supportapp.modules.projects.schemas import ProjectKey
-from supportapp.modules.tickets.models import Priority, Status, TicketType, Visibility
+from supportapp.modules.projects.models import Priority, StatusCategory
+from supportapp.modules.projects.schemas import ProjectKey, StatusOut
+from supportapp.modules.tickets.models import Level, Metric, TimerState, Visibility
+
+
+class TimerOut(FromModel):
+    metric: Metric
+    state: TimerState
+    target_minutes: int
+    due_at: datetime | None
+    """Only while running."""
+    remaining_seconds: int
+    """Working time left when the timer last stopped. Negative if it took too long."""
 
 
 class TicketSummary(FromModel):
     key: str
     title: str
-    type: TicketType
-    status: Status
+    type: Ref
+    status: StatusOut
     priority: Priority
     requester: Ref
     assignee: Ref | None
@@ -23,10 +34,16 @@ class TicketSummary(FromModel):
     customer_org: Ref | None
     created_at: datetime
     updated_at: datetime
+    timers: list[TimerOut]
+    """Only those with a target. Always empty for customers."""
 
 
 class TicketOut(TicketSummary):
     description: str
+    impact: Level | None
+    urgency: Level | None
+    custom_fields: dict[UUID, JsonValue]
+    """Values by field ID. Customers only get the fields that are open to them."""
     resolved_at: datetime | None
     version: int
 
@@ -38,16 +55,18 @@ class TicketPage(BaseModel):
 
 
 class TicketSort(StrEnum):
-    """Newest or most urgent first."""
+    """Newest, most urgent or due soonest first."""
 
     UPDATED = "updated"
     CREATED = "created"
     PRIORITY = "priority"
+    DUE = "due"
 
 
 class TicketFilters(BaseModel):
     project: ProjectKey | None = None
-    status: list[Status] = []
+    status: list[StatusCategory] = []
+    type: UUID | None = None
     priority: list[Priority] = []
     assignee: Literal["me", "none"] | UUID | None = None
     team: UUID | None = None
@@ -55,13 +74,19 @@ class TicketFilters(BaseModel):
 
 
 class TicketCreate(BaseModel):
-    """Customers may only send project, title, description and type."""
+    """Customers may only send project, title, description and custom_fields."""
 
     project: ProjectKey
     title: Name
     description: LongText = ""
-    type: TicketType = TicketType.REQUEST
+    type_id: UUID | None = None
+    """Defaults to the project's first type."""
+    impact: Level | None = None
+    urgency: Level | None = None
     priority: Priority = Priority.NORMAL
+    """Ignored if both impact and urgency are given, because they determine it."""
+    custom_fields: dict[UUID, JsonValue] = {}
+    """Values by field ID. All required fields that you can see must be included."""
     requester_id: UUID | None = None
     """Defaults to you."""
     assignee_id: UUID | None = None
@@ -75,9 +100,14 @@ class TicketUpdate(BaseModel):
     """The version you are editing. If it is no longer current, the edit is refused."""
     title: Name = ""
     description: LongText = ""
-    type: TicketType = TicketType.REQUEST
-    status: Status = Status.NEW
+    type_id: UUID = UUID(int=0)
+    status_id: UUID = UUID(int=0)
+    impact: Level | None = None
+    urgency: Level | None = None
     priority: Priority = Priority.NORMAL
+    """Cannot be changed while impact and urgency are both set, because they determine it."""
+    custom_fields: dict[UUID, JsonValue] = {}
+    """Only the fields that are included are changed. Null empties one."""
     assignee_id: UUID | None = None
     team_id: UUID | None = None
 

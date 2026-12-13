@@ -16,13 +16,20 @@ job_app = App(connector=PsycopgConnector(conninfo=get_settings().libpq_url))
 
 
 async def enqueue(
-    session: AsyncSession, task: Task[Any, Any, Any], *, lock: str | None = None, **kwargs: Any
+    session: AsyncSession,
+    task: Task[Any, Any, Any] | str,
+    *,
+    lock: str | None = None,
+    **kwargs: Any,
 ) -> int:
-    """Queue `task` inside the session's transaction.
+    """Queue `task` inside the session's transaction. Give the name of a task that belongs to a
+    higher module, because that one cannot be imported.
 
     The job becomes visible to workers only if the transaction commits. Jobs sharing a
     `lock` never run at the same time.
     """
     connection = await session.connection()
     raw = await connection.get_raw_connection()
-    return await task.configure(connection=raw.driver_connection, lock=lock).defer_async(**kwargs)
+    name = task if isinstance(task, str) else task.name
+    deferrer = job_app.configure_task(name, connection=raw.driver_connection, lock=lock)
+    return await deferrer.defer_async(**kwargs)

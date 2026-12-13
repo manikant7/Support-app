@@ -3,14 +3,24 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from supportapp.modules.catalog.models import CatalogItem
+from supportapp.modules.catalog.schemas import CatalogItemIn
+from supportapp.modules.catalog.service import save_item
 from supportapp.modules.identity import auth
 from supportapp.modules.identity import service as identity
 from supportapp.modules.identity.models import Role, User
 from supportapp.modules.identity.schemas import TeamUpdate, UserCreate
-from supportapp.modules.projects.schemas import ProjectCreate
-from supportapp.modules.projects.service import create_project
+from supportapp.modules.kb.models import Audience
+from supportapp.modules.kb.schemas import ArticleIn
+from supportapp.modules.kb.service import create_article
+from supportapp.modules.projects.models import FieldType, Priority, StatusCategory
+from supportapp.modules.projects.schemas import CustomFieldIn, ProjectAccess, ProjectCreate
+from supportapp.modules.projects.service import create_project, set_access
+from supportapp.modules.projects.workflow import list_statuses, list_types, replace_fields
+from supportapp.modules.sla.schemas import CalendarIn, SlaPolicyIn, Targets, WorkPeriod
+from supportapp.modules.sla.service import replace_policies, save_calendar
 from supportapp.modules.tickets.access import get_ticket
-from supportapp.modules.tickets.models import Priority, Status, TicketType, Visibility
+from supportapp.modules.tickets.models import Visibility
 from supportapp.modules.tickets.schemas import CommentCreate, TicketCreate, TicketUpdate
 from supportapp.modules.tickets.service import add_comment, create_ticket, update_ticket
 
@@ -19,6 +29,8 @@ STAFF = [
     ("manager", "Tomás Vega", Role.MANAGER),
     ("agent", "Mina Park", Role.AGENT),
     ("agent2", "Jonas Weber", Role.AGENT),
+    # Only works in OPS.
+    ("ops", "Ines Duarte", Role.AGENT),
 ]
 CUSTOMERS = [
     ("lena", "Lena Fischer", "Northwind Foods"),
@@ -31,34 +43,59 @@ TICKETS = [
         "Checkout returns error 502 at busy times",
         "Since this morning about one payment in ten fails.\n\n"
         "1. Add any item to the basket\n2. Choose **Pay now**\n3. `502 Bad Gateway`",
-        TicketType.INCIDENT, Priority.URGENT, Status.OPEN, "lena", "agent",
+        "Incident", Priority.URGENT, StatusCategory.OPEN, "lena", "agent",
     ),
     (
         "Export of monthly invoices is missing March",
         "The CSV file goes straight from February to April.",
-        TicketType.INCIDENT, Priority.HIGH, Status.NEW, "omar", None,
+        "Incident", Priority.HIGH, StatusCategory.NEW, "omar", None,
     ),
     (
         "Add two colleagues to our account",
         "Please give both of them read access.",
-        TicketType.REQUEST, Priority.NORMAL, Status.WAITING, "lena", "agent2",
+        "Request", Priority.NORMAL, StatusCategory.WAITING, "lena", "agent2",
     ),
     (
         "Password reset email arrives after an hour",
         "Happens for company addresses. Private addresses are fine.",
-        TicketType.INCIDENT, Priority.NORMAL, Status.OPEN, "omar", "agent",
+        "Incident", Priority.NORMAL, StatusCategory.OPEN, "omar", "agent",
     ),
     (
         "Dark mode for the reports page",
         "It is very bright in the control room at night.",
-        TicketType.REQUEST, Priority.LOW, Status.NEW, "omar", None,
+        "Request", Priority.LOW, StatusCategory.NEW, "omar", None,
     ),
     (
         "Train arrivals show the wrong time zone",
         "Times are one hour early since the clocks changed.",
-        TicketType.INCIDENT, Priority.HIGH, Status.RESOLVED, "omar", "agent2",
+        "Incident", Priority.HIGH, StatusCategory.RESOLVED, "omar", "agent2",
     ),
 ]  # fmt: skip
+
+# title, body, audience
+ARTICLES = [
+    (
+        "Reset your web shop password",
+        "1. Open the sign-in page and choose **Forgot password**.\n"
+        "2. Enter the address you sign in with.\n"
+        "3. Open the link in the email. It works for one hour.\n\n"
+        "Nothing arrived? Check your spam folder first.",
+        Audience.CUSTOMERS,
+    ),
+    (
+        "Export invoices as a CSV file",
+        "Open **Reports → Invoices**, choose the months you need and select **Export**.\n\n"
+        "The file uses semicolons between the columns. In Excel, use **Data → From text**.",
+        Audience.CUSTOMERS,
+    ),
+    (
+        "Checkout errors: what to check first",
+        "- Is the payment pool exhausted? See the **payments** dashboard.\n"
+        "- Was there a release in the last hour?\n"
+        "- Does the payment provider report problems?",
+        Audience.STAFF,
+    ),
+]
 
 
 async def load_demo_data(session: AsyncSession, password: str) -> bool:
@@ -90,10 +127,76 @@ async def load_demo_data(session: AsyncSession, password: str) -> bool:
     await identity.update_team(
         session, team.id, TeamUpdate(member_ids=[people["agent"].id, people["agent2"].id])
     )
-    await create_project(
-        session, ProjectCreate(key="SUP", name="Customer support", customer_visible=True)
+    admin = people["admin"]
+    support = await create_project(
+        session, admin, ProjectCreate(key="SUP", name="Customer support", customer_visible=True)
     )
-    await create_project(session, ProjectCreate(key="OPS", name="Internal operations"))
+    await create_project(session, admin, ProjectCreate(key="OPS", name="Internal operations"))
+    await set_access(session, people["ops"], ProjectAccess(all_projects=False, projects=["OPS"]))
+
+    affected, system, _ = await replace_fields(
+        session,
+        support,
+        [
+            CustomFieldIn(
+                name="People affected",
+                type=FieldType.NUMBER,
+                hint="A rough number is fine.",
+                customer_visible=True,
+            ),
+            CustomFieldIn(
+                name="System",
+                type=FieldType.SELECT,
+                options=["Web shop", "Reports", "Mobile app"],
+                customer_visible=True,
+            ),
+            CustomFieldIn(name="Root cause", type=FieldType.TEXT),
+        ],
+    )
+    calendar = await save_calendar(
+        session,
+        CalendarIn(
+            name="Office hours",
+            timezone="Europe/Berlin",
+            periods=[WorkPeriod(weekday=day, start="08:00", end="18:00") for day in range(5)],
+        ),
+    )
+    targets = {
+        Priority.URGENT: Targets(first_response=30, resolution=4 * 60),
+        Priority.HIGH: Targets(first_response=2 * 60, resolution=10 * 60),
+        Priority.NORMAL: Targets(first_response=8 * 60, resolution=40 * 60),
+    }
+    await replace_policies(
+        session, support, [SlaPolicyIn(calendar_id=calendar.id, targets=targets)]
+    )
+
+    types = {row.name: row.id for row in await list_types(session, support.id)}
+    for item in [
+        CatalogItemIn(
+            name="Report a problem",
+            category="Help",
+            summary="Something does not work as it should",
+            instructions="Please describe what you did and what happened.",
+            field_ids=[system.id, affected.id],
+            type_id=types["Incident"],
+            priority=Priority.HIGH,
+            team_id=team.id,
+        ),
+        CatalogItemIn(
+            name="Add or remove a user",
+            category="Accounts",
+            summary="Give a colleague access, or take it away",
+            instructions="Include their **name**, **email address** and what they should see.",
+            type_id=types["Request"],
+            team_id=team.id,
+        ),
+    ]:
+        await save_item(session, CatalogItem(project_id=support.id), item)
+    for title, body, audience in ARTICLES:
+        await create_article(
+            session, admin, ArticleIn(title=title, body=body, audience=audience, project=None)
+        )
+    statuses = {row.category: row.id for row in await list_statuses(session, support.id)}
 
     agent = people["agent"]
     for title, description, kind, priority, status, requester, assignee in TICKETS:
@@ -104,7 +207,7 @@ async def load_demo_data(session: AsyncSession, password: str) -> bool:
                 project="SUP",
                 title=title,
                 description=description,
-                type=kind,
+                type_id=types[kind],
                 priority=priority,
                 requester_id=people[requester].id,
                 assignee_id=people[assignee].id if assignee else None,
@@ -112,7 +215,10 @@ async def load_demo_data(session: AsyncSession, password: str) -> bool:
             ),
         )
         await update_ticket(
-            session, people[assignee or "agent"], ticket, TicketUpdate(version=1, status=status)
+            session,
+            people[assignee or "agent"],
+            ticket,
+            TicketUpdate(version=1, status_id=statuses[status]),
         )
 
     ticket = await get_ticket(session, agent, "SUP-1")

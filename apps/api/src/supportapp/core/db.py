@@ -5,7 +5,7 @@ from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
-from psycopg.errors import UniqueViolation
+from psycopg.errors import ForeignKeyViolation, UniqueViolation
 from sqlalchemy import Enum, MetaData
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import (
@@ -86,5 +86,17 @@ async def conflict_if_duplicate(session: AsyncSession, message: str) -> AsyncGen
             yield
     except IntegrityError as error:
         if isinstance(error.orig, UniqueViolation):
+            raise HTTPException(status.HTTP_409_CONFLICT, message) from error
+        raise
+
+
+@asynccontextmanager
+async def conflict_if_in_use(session: AsyncSession, message: str) -> AsyncGenerator[None]:
+    """Turn the deletion of something that is still referred to into a 409 response."""
+    try:
+        async with session.begin_nested():
+            yield
+    except IntegrityError as error:
+        if isinstance(error.orig, ForeignKeyViolation):
             raise HTTPException(status.HTTP_409_CONFLICT, message) from error
         raise
