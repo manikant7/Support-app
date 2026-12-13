@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   activeStaffQuery,
@@ -13,12 +14,12 @@ import {
   type Schemas,
   type User,
 } from "../../api";
+import { FormDialog, List, ListPage, Row } from "../../components/lists";
 import {
   Button,
   CheckboxField,
   Dialog,
   ErrorAlert,
-  FormActions,
   Loaded,
   text,
   TextAreaField,
@@ -29,108 +30,6 @@ import { UserDialog } from "./UserDialog";
 type Team = Schemas["TeamOut"];
 type Org = Schemas["Ref"];
 type Project = Schemas["ProjectOut"];
-
-/** A page with a heading, a button that adds something, and a list. */
-function ListPage({
-  title,
-  hint,
-  add,
-  onAdd,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  add: string;
-  onAdd: () => void;
-  children: ReactNode;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="space-y-4">
-      <title>{`${title} · ${t("app.name")}`}</title>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <Button variant="primary" onClick={onAdd}>
-          {add}
-        </Button>
-      </div>
-      {hint && <p className="text-sm text-muted">{hint}</p>}
-      {children}
-    </div>
-  );
-}
-
-function List<T>({ items, children }: { items: T[]; children: (item: T) => ReactNode }) {
-  const { t } = useTranslation();
-  if (items.length === 0) return <p className="text-muted">{t("admin.empty")}</p>;
-  return (
-    <ul className="divide-y divide-line rounded border border-line bg-surface">
-      {items.map(children)}
-    </ul>
-  );
-}
-
-function Row({
-  title,
-  detail,
-  actions,
-}: {
-  title: ReactNode;
-  detail?: ReactNode;
-  actions: ReactNode;
-}) {
-  return (
-    <li className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <div className="mr-auto min-w-0 wrap-anywhere">
-        <p className="text-sm font-medium">{title}</p>
-        {detail && <p className="text-xs text-muted">{detail}</p>}
-      </div>
-      {actions}
-    </li>
-  );
-}
-
-/** A dialog with a form that saves one thing and then refreshes a list. */
-function FormDialog({
-  title,
-  refresh,
-  conflict,
-  save,
-  onClose,
-  children,
-}: {
-  title: string;
-  refresh: QueryKey;
-  /** Explains that the name or key is taken. */
-  conflict: string;
-  save: (form: FormData) => Promise<unknown>;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const client = useQueryClient();
-  const mutation = useMutation({
-    mutationFn: save,
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: refresh });
-      onClose();
-    },
-  });
-  return (
-    <Dialog title={title} onClose={onClose}>
-      <form
-        className="space-y-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          mutation.mutate(new FormData(event.currentTarget));
-        }}
-      >
-        <ErrorAlert error={mutation.error} messages={{ 409: conflict }} />
-        {children}
-        <FormActions pending={mutation.isPending} onCancel={onClose} />
-      </form>
-    </Dialog>
-  );
-}
 
 // People
 
@@ -219,6 +118,7 @@ export function PeoplePage() {
                     user.email,
                     t(`roles.${user.role}`),
                     user.customer_org?.name,
+                    !user.all_projects && t("admin.limited"),
                     !user.is_active && t("admin.deactivated"),
                   ]
                     .filter(Boolean)
@@ -234,7 +134,7 @@ export function PeoplePage() {
                         </Button>
                       )}
                       <Button
-                        aria-label={t("admin.editUser", { name: user.name })}
+                        aria-label={t("admin.editName", { name: user.name })}
                         onClick={() => setEditing(user)}
                       >
                         {t("common.edit")}
@@ -275,7 +175,7 @@ function TeamDialog({ team, onClose }: { team?: Team; onClose: () => void }) {
   ];
   return (
     <FormDialog
-      title={team ? t("admin.editTeam", { name: team.name }) : t("admin.addTeam")}
+      title={team ? t("admin.editName", { name: team.name }) : t("admin.addTeam")}
       refresh={teamsQuery.queryKey}
       conflict={t("errors.nameTaken")}
       onClose={onClose}
@@ -334,7 +234,7 @@ export function TeamsPage() {
                 }
                 actions={
                   <Button
-                    aria-label={t("admin.editTeam", { name: team.name })}
+                    aria-label={t("admin.editName", { name: team.name })}
                     onClick={() => setEditing(team)}
                   >
                     {t("common.edit")}
@@ -361,7 +261,7 @@ function CustomerDialog({ org, onClose }: { org?: Org; onClose: () => void }) {
   const { t } = useTranslation();
   return (
     <FormDialog
-      title={org ? t("admin.editCustomer", { name: org.name }) : t("admin.addCustomer")}
+      title={org ? t("admin.editName", { name: org.name }) : t("admin.addCustomer")}
       refresh={customerOrgsQuery.queryKey}
       conflict={t("errors.nameTaken")}
       onClose={onClose}
@@ -406,7 +306,7 @@ export function CustomersPage() {
                 title={org.name}
                 actions={
                   <Button
-                    aria-label={t("admin.editCustomer", { name: org.name })}
+                    aria-label={t("admin.editName", { name: org.name })}
                     onClick={() => setEditing(org)}
                   >
                     {t("common.edit")}
@@ -433,7 +333,7 @@ function ProjectDialog({ project, onClose }: { project?: Project; onClose: () =>
   const { t } = useTranslation();
   return (
     <FormDialog
-      title={project ? t("admin.editProject", { name: project.name }) : t("admin.addProject")}
+      title={project ? t("admin.editName", { name: project.name }) : t("admin.addProject")}
       refresh={projectsQuery.queryKey}
       conflict={t("errors.keyTaken")}
       onClose={onClose}
@@ -521,12 +421,22 @@ export function ProjectsPage() {
                   .filter(Boolean)
                   .join(" · ")}
                 actions={
-                  <Button
-                    aria-label={t("admin.editProject", { name: project.name })}
-                    onClick={() => setEditing(project)}
-                  >
-                    {t("common.edit")}
-                  </Button>
+                  <>
+                    <Link
+                      to="/admin/projects/$key"
+                      params={{ key: project.key }}
+                      aria-label={t("admin.projectSettings", { name: project.name })}
+                      className="rounded border border-line-strong px-3 py-1.5 text-sm font-medium hover:bg-canvas"
+                    >
+                      {t("settings.title")}
+                    </Link>
+                    <Button
+                      aria-label={t("admin.editName", { name: project.name })}
+                      onClick={() => setEditing(project)}
+                    >
+                      {t("common.edit")}
+                    </Button>
+                  </>
                 }
               />
             )}

@@ -2,6 +2,9 @@
 
 ## Set up
 
+The [developer guide](docs/developer-guide.md) explains the architecture, the code and how to add
+things. This page is the short version.
+
 You need Docker with Compose, and Python 3.10 or later to run the task script. On Windows, use
 `py` if `python` is not found.
 
@@ -27,8 +30,8 @@ For editor support, also install [uv](https://docs.astral.sh/uv/) and run
 - Queue jobs with `core.jobs.enqueue`, inside the transaction that makes them necessary. Tasks
   can run more than once, so they must be safe to repeat.
 - Every endpoint declares who may call it with `CurrentUser`, `Staff`, `Manager` or `Admin`. Read
-  tickets only through `tickets.access`, so customers never see other customers' tickets or
-  internal notes. Add new endpoints to `test_permissions.py`.
+  tickets only through `tickets.access`, and everything else in a project with
+  `projects.access.in_visible_project`, so that nobody sees what they should not. Add new endpoints to `test_permissions.py`.
 - Tests use a real PostgreSQL database, in `supportapp_test`.
 
 **Frontend**

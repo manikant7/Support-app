@@ -4,10 +4,13 @@ An open source service desk for software maintenance teams. It aims to combine f
 workflows, dependable service levels and a fast, friendly interface, and to work alongside
 Jira and ServiceNow through two-way sync. You run it yourself, in containers, on any cloud.
 
-> **Status: early development.** Agents can work on tickets together: sign-in, roles, projects,
-> replies and internal notes, attachments, history, search and live updates. The customer
-> portal, service levels, email and the Jira and ServiceNow connectors do not exist yet. See the
+> **Status: early development.** The service desk itself works: tickets with live updates, workflows
+> and fields for each project, service levels on working time, a customer portal with a catalogue, and
+> a knowledge base. Email and the Jira and ServiceNow connectors do not exist yet. See the
 > [roadmap](docs/roadmap.md).
+
+- **[User guide](docs/user-guide.md)** for customers, agents, managers and administrators
+- **[Developer guide](docs/developer-guide.md)** for changing, extending and operating it
 
 ## Run it
 
@@ -17,9 +20,15 @@ You need Docker with Compose. From the repository root:
 docker compose --profile demo up --build --wait
 ```
 
-This includes example tickets. Open http://localhost:8080 and sign in as `agent@example.com` or
-`admin@example.com` with the password `demo-password`. To see live updates, sign in as
-`agent2@example.com` in a private window and open the same ticket.
+This includes example data. Open http://localhost:8080 and sign in with the password `demo-password`:
+
+| Account | What you see |
+|---|---|
+| `lena@example.com` | The customer portal |
+| `agent@example.com` | Tickets. For live updates, open the same one as `agent2@example.com` in a private window |
+| `ops@example.com` | An agent who is limited to one project |
+| `manager@example.com` | Also the settings of projects |
+| `admin@example.com` | Everything |
 
 | Address | What it is |
 |---|---|

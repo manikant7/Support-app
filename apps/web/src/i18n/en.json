@@ -1,5 +1,8 @@
 {
-  "app": { "name": "support-app", "skipToContent": "Skip to content" },
+  "app": {
+    "name": "support-app",
+    "skipToContent": "Skip to content"
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -11,7 +14,17 @@
     "none": "None",
     "name": "Name",
     "email": "Email",
-    "optional": "optional"
+    "optional": "optional",
+    "search": "Search",
+    "choose": "Choose…",
+    "notSet": "Not set",
+    "yes": "Yes",
+    "no": "No",
+    "remove": "Remove",
+    "delete": "Delete",
+    "deleteName": "Delete {{name}}",
+    "deleteWarning": "This cannot be undone.",
+    "newTab": "(opens in a new tab)"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -25,11 +38,16 @@
   "nav": {
     "label": "Main",
     "agent": "Tickets",
-    "portal": "Customer portal",
     "admin": "Administration",
-    "account": "{{name}}, your account"
+    "account": "{{name}}, your account",
+    "home": "Home"
   },
-  "theme": { "label": "Theme", "system": "System", "light": "Light", "dark": "Dark" },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "login": {
     "title": "Sign in",
     "password": "Password",
@@ -54,7 +72,10 @@
     "change": "Change password",
     "changed": "Your password is changed. Other devices are signed out."
   },
-  "account": { "title": "Your account", "signOut": "Sign out" },
+  "account": {
+    "title": "Your account",
+    "signOut": "Sign out"
+  },
   "roles": {
     "customer": "Customer",
     "agent": "Agent",
@@ -62,8 +83,38 @@
     "admin": "Administrator"
   },
   "portal": {
-    "title": "Customer portal",
-    "empty": "You will be able to submit and follow requests here soon. Until then, please contact your support team directly."
+    "title": "How can we help?",
+    "askFor": "Ask for something",
+    "openRequests": "Open requests",
+    "requests": "My requests",
+    "newRequest": "New request",
+    "views": {
+      "open": "Open",
+      "done": "Resolved and closed",
+      "all": "All"
+    },
+    "noRequests": "No requests here.",
+    "updated": "updated",
+    "other": "Something else",
+    "otherHint": "Not in the list?",
+    "nowhere": "You cannot send requests at the moment. Please contact your support team directly.",
+    "area": "What is it about?",
+    "subject": "Subject",
+    "subjectHint": "One line that says what you need.",
+    "send": "Send request",
+    "sentWithoutFiles": "Your request was sent, but not all files could be added.",
+    "openRequest": "Open {{key}} to try again",
+    "sentBy": "Sent by {{name}}",
+    "messages": "Messages",
+    "notFound": "This request does not exist.",
+    "closed": "This request is closed. Please send a new one.",
+    "states": {
+      "new": "We have received your request.",
+      "open": "We are working on it.",
+      "waiting": "We are waiting for an answer. Reply below to continue.",
+      "resolved": "We think this is solved. If it is not, reply below to open it again.",
+      "closed": "This request is closed. If you still need help, please send a new one."
+    }
   },
   "inbox": {
     "title": "Tickets",
@@ -83,7 +134,12 @@
     "newTicket": "New ticket",
     "empty": "No tickets match.",
     "more": "Show more",
-    "sorts": { "updated": "Last updated", "created": "Newest", "priority": "Most urgent" }
+    "sorts": {
+      "updated": "Last updated",
+      "created": "Newest",
+      "priority": "Most urgent",
+      "due": "Due soonest"
+    }
   },
   "ticket": {
     "key": "Key",
@@ -116,17 +172,18 @@
     "requesterHint": "Type a name or email. Leave empty if it is for you.",
     "requesterUnknown": "Choose a person from the list.",
     "addCustomer": "Add a customer",
-    "noProjects": "There are no projects yet. A manager needs to create one first."
+    "noProjects": "There are no projects yet. A manager needs to create one first.",
+    "impact": "Impact",
+    "urgency": "Urgency",
+    "calculated": "Follows from impact and urgency.",
+    "editFields": "Edit fields"
   },
-  "types": { "incident": "Incident", "request": "Request" },
-  "statuses": {
-    "new": "New",
-    "open": "Open",
-    "waiting": "Waiting",
-    "resolved": "Resolved",
-    "closed": "Closed"
+  "priorities": {
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High",
+    "urgent": "Urgent"
   },
-  "priorities": { "low": "Low", "normal": "Normal", "high": "High", "urgent": "Urgent" },
   "timeline": {
     "created": "created the ticket",
     "attached": "attached a file",
@@ -146,7 +203,8 @@
     "sendPublic": "Send reply",
     "sendInternal": "Add note",
     "tooLarge": "{{name}} is too large.",
-    "uploadFailed": "{{name}} could not be uploaded."
+    "uploadFailed": "{{name}} could not be uploaded.",
+    "customerLabel": "Your message"
   },
   "admin": {
     "title": "Administration",
@@ -157,7 +215,6 @@
     "projects": "Projects",
     "status": "System status",
     "addUser": "Add a person",
-    "editUser": "Edit {{name}}",
     "searchUsers": "Search people",
     "role": "Role",
     "active": "Can sign in",
@@ -169,14 +226,11 @@
     "copied": "Copied",
     "userLimit": "Only the first {{count}} people are shown. Search to find others.",
     "addTeam": "Add a team",
-    "editTeam": "Edit {{name}}",
     "members": "Members",
     "noMembers": "No members",
     "addCustomer": "Add a customer organisation",
     "customersHint": "People in the same customer organisation can see each other's tickets.",
-    "editCustomer": "Edit {{name}}",
     "addProject": "Add a project",
-    "editProject": "Edit {{name}}",
     "projectKey": "Key",
     "projectKeyHint": "2 to 10 letters and digits, such as OPS. Ticket keys start with it, so it can never change.",
     "projectDescription": "Description",
@@ -185,7 +239,28 @@
     "archived": "Archived",
     "archivedHint": "No new tickets can be created. Existing ones stay.",
     "internalOnly": "Staff only",
-    "empty": "Nothing here yet."
+    "empty": "Nothing here yet.",
+    "editName": "Edit {{name}}",
+    "allProjects": "All projects, including new ones",
+    "someProjects": "Only these",
+    "limited": "Some projects only",
+    "projectSettings": "Settings of {{name}}",
+    "calendars": "Calendars",
+    "calendarsHint": "Service levels only count working time. A calendar says when that is.",
+    "addCalendar": "Add a calendar",
+    "calendarInvalid": "Please check the working hours. There must be some, each period must end after it starts, and periods must not overlap.",
+    "calendarInUse": "A project or ticket still uses this calendar.",
+    "timezone": "Time zone",
+    "workingHours": "Working hours",
+    "workingHoursHint": "For a break, add a second period. A period that ends at 00:00 lasts until midnight.",
+    "start": "from",
+    "end": "to",
+    "dayOff": "Not a working day",
+    "addHours": "Add hours on {{name}}",
+    "holidays": "Holidays",
+    "holiday": "Date",
+    "holidayCount_one": "{{count}} holiday",
+    "holidayCount_other": "{{count}} holidays"
   },
   "status": {
     "title": "System status",
@@ -196,7 +271,134 @@
       "storage": "File storage",
       "worker": "Background worker"
     },
-    "states": { "ok": "Working", "unavailable": "Unavailable" }
+    "states": {
+      "ok": "Working",
+      "unavailable": "Unavailable"
+    }
   },
-  "notFound": { "title": "Page not found", "home": "Go to the start page" }
+  "notFound": {
+    "title": "Page not found",
+    "home": "Go to the start page"
+  },
+  "catalog": {
+    "title": "Catalogue",
+    "choose": "Choose what you need",
+    "empty": "There is nothing in the catalogue yet.",
+    "noCategory": "General",
+    "notFound": "This is no longer offered."
+  },
+  "articles": {
+    "title": "Knowledge base",
+    "search": "Search the knowledge base",
+    "suggested": "These articles may help",
+    "empty": "No articles match.",
+    "add": "Write an article",
+    "text": "Text",
+    "audience": "Who can read it",
+    "audiences": {
+      "draft": "Draft, only for staff",
+      "staff": "Staff",
+      "customers": "Staff and customers"
+    },
+    "projectHint": "Only people who can open the project can read the article.",
+    "everywhere": "No particular project",
+    "versions": "Versions",
+    "version": "Version {{version}} by {{name}},",
+    "notFound": "This article does not exist.",
+    "conflict": "Someone else changed this article while you were editing. Copy anything you want to keep, then cancel and start again."
+  },
+  "categories": {
+    "new": "New",
+    "open": "In progress",
+    "waiting": "Waiting (time stands still)",
+    "resolved": "Resolved",
+    "closed": "Closed (no more replies)"
+  },
+  "levels": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "duration": {
+    "hours": "{{value}}h",
+    "minutes": "{{value}}m"
+  },
+  "timer": {
+    "heading": "Due",
+    "metrics": {
+      "first_response": "First response",
+      "resolution": "Resolution"
+    },
+    "due": "Due",
+    "overdue": "Overdue since",
+    "overdueShort": "Overdue,",
+    "paused": "Paused with {{left}} left",
+    "pausedShort": "Paused",
+    "met": "Met",
+    "missed": "Missed"
+  },
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "workflow": "Workflow",
+      "types": "Ticket types",
+      "fields": "Fields",
+      "sla": "Service levels",
+      "catalog": "Catalogue"
+    },
+    "notFound": "This project does not exist.",
+    "saved": "Saved.",
+    "inUse": "There are still tickets or catalogue entries that use something you removed. Change them first.",
+    "duplicate": "Every name can only be used once.",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "unnamed": "Unnamed",
+    "workflowHint": "The statuses a ticket can have, in order. New tickets get the first status that means “New”. When a customer replies to a waiting or resolved ticket, it goes to the first one that means “In progress”.",
+    "meaning": "Meaning",
+    "missingCategory": "There must be a status for new tickets, one for tickets in progress, and one for resolved or closed tickets.",
+    "next": "From {{name}}, tickets can go to",
+    "addStatus": "Add a status",
+    "restrict": "Only allow certain changes of status",
+    "restrictHint": "Otherwise, tickets can go from any status to any other.",
+    "typesHint": "The first type is the default.",
+    "noTypes": "There must be at least one type.",
+    "addType": "Add a type",
+    "fieldsHint": "Extra information to keep with every ticket. Removing a field hides what was entered.",
+    "noFields": "This project has no fields of its own.",
+    "addField": "Add a field",
+    "kind": "Kind",
+    "kinds": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "select": "List of choices",
+      "checkbox": "Yes or no"
+    },
+    "fieldHint": "Explanation",
+    "options": "Choices, one per line",
+    "required": "Must be filled in",
+    "customerVisible": "Open to customers",
+    "slaHint": "How much working time a first response and a resolution may take, such as 30m, 4h or 1h 30m. Changes apply to new tickets. Existing ones keep their targets until their priority changes or they are reopened.",
+    "noPolicies": "Nothing is due in this project.",
+    "addPolicy": "Add service levels",
+    "appliesTo": "For",
+    "everyone": "Everyone else",
+    "calendar": "Calendar",
+    "noTarget": "No target",
+    "noCalendars": "First, add a calendar with your working hours:",
+    "duplicatePolicy": "Each customer can only have one set of service levels.",
+    "badDuration": "“{{value}}” is not a duration. Write it like 30m, 4h or 1h 30m.",
+    "catalogHint": "What people can ask for with a form of its own. If the project is open to customers, they see these on their start page.",
+    "addItem": "Add to the catalogue",
+    "category": "Category",
+    "categoryHint": "Entries of the same category are shown together.",
+    "summary": "Summary",
+    "instructions": "Instructions",
+    "instructionsHint": "Shown above the form. You can use Markdown.",
+    "askFor": "Fields to ask for",
+    "newTicketsGet": "The new tickets get",
+    "offered": "Offered at the moment",
+    "notOffered": "Not offered"
+  }
 }

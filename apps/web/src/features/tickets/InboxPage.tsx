@@ -2,25 +2,44 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { api, projectsQuery, teamsQuery, unwrap, type Schemas } from "../../api";
+import {
+  api,
+  projectConfigQuery,
+  projectsQuery,
+  teamsQuery,
+  unwrap,
+  type Schemas,
+} from "../../api";
 import { Time } from "../../components/Time";
-import { Button, Loaded, SelectField } from "../../components/ui";
-import { priorities, PriorityLabel, StatusLabel, type Priority, type Status } from "./shared";
+import { Button, Loaded, primaryLink, SelectField, tabLink } from "../../components/ui";
+import {
+  NextDue,
+  priorities,
+  PriorityLabel,
+  StatusLabel,
+  type Priority,
+  type StatusCategory,
+} from "./shared";
 
 export const views = ["mine", "unassigned", "open", "done", "all"] as const;
-export const sorts = ["updated", "created", "priority"] as const;
+export const sorts = ["updated", "created", "priority", "due"] as const;
 
 export interface InboxSearch {
   view?: (typeof views)[number];
   sort?: (typeof sorts)[number];
   project?: string;
+  /** A type of `project`. */
+  type?: string;
   team?: string;
   priority?: Priority;
   q?: string;
 }
 
-const OPEN: Status[] = ["new", "open", "waiting"];
-const viewFilters: Record<(typeof views)[number], { status?: Status[]; assignee?: string }> = {
+const OPEN: StatusCategory[] = ["new", "open", "waiting"];
+const viewFilters: Record<
+  (typeof views)[number],
+  { status?: StatusCategory[]; assignee?: string }
+> = {
   mine: { status: OPEN, assignee: "me" },
   unassigned: { status: OPEN, assignee: "none" },
   open: { status: OPEN },
@@ -73,15 +92,19 @@ function Filters() {
   const navigate = route.useNavigate();
   const projects = useQuery(projectsQuery).data ?? [];
   const teams = useQuery(teamsQuery).data ?? [];
+  const config = useQuery({
+    ...projectConfigQuery(search.project ?? ""),
+    enabled: search.project !== undefined,
+  }).data;
   const set = (change: InboxSearch) =>
     void navigate({ search: (previous) => ({ ...previous, ...change }) });
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
       <SelectField
         label={t("inbox.project")}
         value={search.project ?? ""}
-        onChange={(event) => set({ project: event.target.value || undefined })}
+        onChange={(event) => set({ project: event.target.value || undefined, type: undefined })}
       >
         <option value="">{t("inbox.any")}</option>
         {projects.map((project) => (
@@ -90,6 +113,20 @@ function Filters() {
           </option>
         ))}
       </SelectField>
+      {config && (
+        <SelectField
+          label={t("ticket.type")}
+          value={search.type ?? ""}
+          onChange={(event) => set({ type: event.target.value || undefined })}
+        >
+          <option value="">{t("inbox.any")}</option>
+          {config.types.map((type) => (
+            <option key={type.id} value={type.id}>
+              {type.name}
+            </option>
+          ))}
+        </SelectField>
+      )}
       <SelectField
         label={t("inbox.priority")}
         value={search.priority ?? ""}
@@ -140,10 +177,11 @@ function TicketTable({ tickets }: { tickets: Schemas["TicketSummary"][] }) {
           <tr>
             <th className={`${heading} hidden w-24 sm:table-cell`}>{t("ticket.key")}</th>
             <th className={heading}>{t("ticket.title")}</th>
-            <th className={`${heading} w-28`}>{t("ticket.status")}</th>
+            <th className={`${heading} w-28 md:w-32`}>{t("ticket.status")}</th>
             <th className={`${heading} hidden w-24 sm:table-cell`}>{t("ticket.priority")}</th>
-            <th className={`${heading} hidden w-40 md:table-cell`}>{t("ticket.assignee")}</th>
-            <th className={`${heading} hidden w-36 md:table-cell`}>{t("ticket.updated")}</th>
+            <th className={`${heading} hidden w-32 md:table-cell`}>{t("timer.heading")}</th>
+            <th className={`${heading} hidden w-36 md:table-cell`}>{t("ticket.assignee")}</th>
+            <th className={`${heading} hidden w-32 lg:table-cell`}>{t("ticket.updated")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
@@ -171,12 +209,15 @@ function TicketTable({ tickets }: { tickets: Schemas["TicketSummary"][] }) {
               <td className="hidden px-3 py-2.5 sm:table-cell">
                 <PriorityLabel priority={ticket.priority} />
               </td>
+              <td className="hidden px-3 py-2.5 md:table-cell">
+                <NextDue timers={ticket.timers} />
+              </td>
               <td className="hidden truncate px-3 py-2.5 md:table-cell">
                 {ticket.assignee?.name ?? (
                   <span className="text-muted">{t("ticket.unassigned")}</span>
                 )}
               </td>
-              <td className="hidden px-3 py-2.5 text-muted md:table-cell">
+              <td className="hidden px-3 py-2.5 text-muted lg:table-cell">
                 <Time value={ticket.updated_at} />
               </td>
             </tr>
@@ -210,10 +251,7 @@ export function InboxPage() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-2xl font-semibold">{t("inbox.title")}</h1>
         <SearchBox />
-        <Link
-          to="/agent/new"
-          className="rounded border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-on-accent hover:opacity-90"
-        >
+        <Link to="/agent/new" className={primaryLink}>
           {t("inbox.newTicket")}
         </Link>
       </div>
@@ -227,11 +265,7 @@ export function InboxPage() {
             to="/agent"
             search={(previous) => ({ ...previous, view: option })}
             aria-current={option === view ? "page" : undefined}
-            className={`-mb-px border-b-2 py-2 text-sm ${
-              option === view
-                ? "border-accent font-medium text-accent"
-                : "border-transparent text-muted hover:text-ink"
-            }`}
+            className={tabLink(option === view)}
           >
             {t(`inbox.${option}`)}
           </Link>

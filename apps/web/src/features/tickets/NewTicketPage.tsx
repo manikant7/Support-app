@@ -3,8 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  activeStaffQuery,
   api,
+  projectConfigQuery,
   projectsQuery,
   teamsQuery,
   unwrap,
@@ -12,6 +12,7 @@ import {
   type Schemas,
   type User,
 } from "../../api";
+import { CustomFieldInputs, readCustomFields } from "../../components/CustomFields";
 import {
   Alert,
   Button,
@@ -23,7 +24,7 @@ import {
   TextField,
 } from "../../components/ui";
 import { UserDialog } from "../admin/UserDialog";
-import { priorities, types, type Priority, type TicketType } from "./shared";
+import { levels, priorities, type Level, type Priority } from "./shared";
 
 const describe = (user: User) => `${user.name} <${user.email}>`;
 
@@ -69,7 +70,10 @@ function NewTicketForm({ projects }: { projects: Schemas["ProjectOut"][] }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const client = useQueryClient();
-  const staff = useQuery(activeStaffQuery).data ?? [];
+  const [project, setProject] = useState(projects[0]?.key ?? "");
+  const config = useQuery(projectConfigQuery(project));
+  const [impact, setImpact] = useState("");
+  const [urgency, setUrgency] = useState("");
   const teams = useQuery(teamsQuery).data ?? [];
   const [requester, setRequester] = useState<{ text: string; user?: User }>({ text: "" });
   const [requesterError, setRequesterError] = useState(false);
@@ -92,34 +96,42 @@ function NewTicketForm({ projects }: { projects: Schemas["ProjectOut"][] }) {
           event.preventDefault();
           const unknown = requester.text.trim() !== "" && !requester.user;
           setRequesterError(unknown);
-          if (unknown) return;
+          if (unknown || !config.data) return;
           const form = new FormData(event.currentTarget);
           create.mutate({
-            project: text(form, "project"),
+            project,
             title: text(form, "title"),
             description: text(form, "description"),
-            type: text(form, "type") as TicketType,
-            priority: text(form, "priority") as Priority,
+            type_id: text(form, "type"),
+            impact: (impact || null) as Level | null,
+            urgency: (urgency || null) as Level | null,
+            // Not part of the form if it follows from the other two.
+            priority: (text(form, "priority") || undefined) as Priority | undefined,
+            custom_fields: readCustomFields(form, config.data.fields),
             requester_id: requester.user?.id,
             assignee_id: text(form, "assignee") || null,
             team_id: text(form, "team") || null,
           });
         }}
       >
-        <ErrorAlert error={create.error} />
+        <ErrorAlert error={create.error ?? config.error} />
         {requesterError && <Alert>{t("ticket.requesterUnknown")}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField label={t("ticket.project")} name="project" required>
+          <SelectField
+            label={t("ticket.project")}
+            value={project}
+            onChange={(event) => setProject(event.target.value)}
+          >
             {projects.map((project) => (
               <option key={project.key} value={project.key}>
                 {project.name}
               </option>
             ))}
           </SelectField>
-          <SelectField label={t("ticket.type")} name="type" defaultValue="request">
-            {types.map((type) => (
-              <option key={type} value={type}>
-                {t(`types.${type}`)}
+          <SelectField label={t("ticket.type")} name="type">
+            {config.data?.types.map((type) => (
+              <option key={type.id} value={type.id}>
+                {type.name}
               </option>
             ))}
           </SelectField>
@@ -144,17 +156,50 @@ function NewTicketForm({ projects }: { projects: Schemas["ProjectOut"][] }) {
           name="description"
           maxLength={50_000}
         />
+        {config.data && <CustomFieldInputs key={project} fields={config.data.fields} />}
         <div className="grid gap-4 sm:grid-cols-3">
-          <SelectField label={t("ticket.priority")} name="priority" defaultValue="normal">
+          <SelectField
+            label={t("ticket.impact")}
+            value={impact}
+            onChange={(event) => setImpact(event.target.value)}
+          >
+            <option value="">{t("common.notSet")}</option>
+            {levels.map((level) => (
+              <option key={level} value={level}>
+                {t(`levels.${level}`)}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label={t("ticket.urgency")}
+            value={urgency}
+            onChange={(event) => setUrgency(event.target.value)}
+          >
+            <option value="">{t("common.notSet")}</option>
+            {levels.map((level) => (
+              <option key={level} value={level}>
+                {t(`levels.${level}`)}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label={t("ticket.priority")}
+            hint={impact && urgency ? t("ticket.calculated") : undefined}
+            name="priority"
+            defaultValue="normal"
+            disabled={impact !== "" && urgency !== ""}
+          >
             {priorities.map((priority) => (
               <option key={priority} value={priority}>
                 {t(`priorities.${priority}`)}
               </option>
             ))}
           </SelectField>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
           <SelectField label={t("ticket.assignee")} name="assignee">
             <option value="">{t("ticket.unassigned")}</option>
-            {staff.map((user) => (
+            {config.data?.staff.map((user) => (
               <option key={user.id} value={user.id}>
                 {user.name}
               </option>
@@ -169,7 +214,7 @@ function NewTicketForm({ projects }: { projects: Schemas["ProjectOut"][] }) {
             ))}
           </SelectField>
         </div>
-        <Button type="submit" variant="primary" disabled={create.isPending}>
+        <Button type="submit" variant="primary" disabled={create.isPending || !config.data}>
           {t("ticket.create")}
         </Button>
       </form>

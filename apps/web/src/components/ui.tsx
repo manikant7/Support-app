@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "r
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../api";
 
-const control =
+export const control =
   "w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-ink disabled:opacity-60";
 
 export function Button({
@@ -112,6 +112,20 @@ export function CheckboxField({
   );
 }
 
+const solid =
+  "rounded border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-on-accent hover:opacity-90";
+
+/** For router links that look like the main button. */
+export const primaryLink = `inline-block ${solid}`;
+
+/** One of several pages or views, as a link in a row of them. */
+export const tabLink = (active: boolean) =>
+  `-mb-px border-b-2 py-2 text-sm ${
+    active
+      ? "border-accent font-medium text-accent"
+      : "border-transparent text-muted hover:text-ink"
+  }`;
+
 export function Alert({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="rounded border border-danger px-3 py-2 text-sm text-danger">
@@ -126,13 +140,13 @@ export function ErrorAlert({
   messages = {},
 }: {
   error: Error | null;
-  messages?: Record<number, string>;
+  messages?: Partial<Record<number, string>>;
 }) {
   const { t } = useTranslation();
   if (!error) return null;
   let text = t("errors.generic");
   if (error instanceof ApiError) {
-    const known: Record<number, string> = {
+    const known: Partial<Record<number, string>> = {
       403: t("errors.notAllowed"),
       422: t("errors.invalid"),
       ...messages,
@@ -151,7 +165,7 @@ export function Loaded<T>({
   children,
 }: {
   query: { data: T | undefined; error: Error | null; refetch: () => unknown };
-  messages?: Record<number, string>;
+  messages?: Partial<Record<number, string>>;
   children: (data: T) => ReactNode;
 }) {
   const { t } = useTranslation();

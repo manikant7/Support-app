@@ -43,5 +43,6 @@ normally do not. `OIDC_TRUST_EMAIL=true` accepts such addresses.
 choose their own address there, they could take over a colleague's account here. Never combine it
 with a multi-tenant issuer such as `.../common/v2.0`.
 
-With `OIDC_DEFAULT_ROLE=agent`, everyone your provider lets in can read every ticket. With a public
+With `OIDC_DEFAULT_ROLE=agent`, everyone your provider lets in can read every ticket until
+an administrator limits them to certain projects. With a public
 provider such as Google, that is anyone at all, so keep `none` there.

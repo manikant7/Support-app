@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { expect, test } from "vitest";
 import { describeChange, mergeTimeline } from "../features/tickets/Timeline";
+import type { CustomField } from "../api";
+import { CustomFieldInputs, formatCustomField, readCustomFields } from "./CustomFields";
+import { formatMinutes, parseMinutes } from "./duration";
 import { Markdown } from "./Markdown";
 import { formatTime } from "./Time";
 
@@ -43,7 +46,73 @@ test("the timeline is in order of time, whatever the kind and precision", () => 
 test("changes are described in words", () => {
   const describe = (field: string, old: string | null, next: string | null) =>
     describeChange(i18next.t, { field, old, new: next });
-  expect(describe("status", "new", "waiting")).toBe("changed status from New to Waiting");
+  expect(describe("status", "New", "With supplier")).toBe(
+    "changed status from New to With supplier",
+  );
+  expect(describe("impact", null, "high")).toBe("changed impact from nothing to High");
+  expect(describe("custom:Root cause", null, "DNS")).toBe("changed Root cause from nothing to DNS");
   expect(describe("assignee", null, "Mina")).toBe("changed assignee from nothing to Mina");
   expect(describe("description", "a", "b")).toBe("edited the description");
+});
+
+test.each([
+  ["30m", 30],
+  ["30", 30],
+  [" 4h ", 240],
+  ["1h 30m", 90],
+  ["1h30", 90],
+  ["2.5H", 150],
+  ["1,5h", 90],
+  ["0", null],
+  ["", null],
+  ["2d", null],
+  ["-5m", null],
+])("the duration %j is %j minutes", (value, minutes) => {
+  expect(parseMinutes(value)).toBe(minutes);
+});
+
+test("durations can be read back", () => {
+  for (const minutes of [1, 59, 60, 61, 600]) {
+    expect(parseMinutes(formatMinutes(i18next.t, minutes))).toBe(minutes);
+  }
+});
+
+test("custom fields keep their values", () => {
+  const field = (id: string, type: CustomField["type"]): CustomField => ({
+    id,
+    name: id,
+    type,
+    hint: "",
+    options: type === "select" ? ["A"] : [],
+    required: false,
+    customer_visible: false,
+  });
+  const fields = [
+    field("text", "text"),
+    field("number", "number"),
+    field("date", "date"),
+    field("select", "select"),
+    field("checkbox", "checkbox"),
+    field("empty", "number"),
+  ];
+  const values = {
+    text: "x",
+    number: 0,
+    date: "2026-03-01",
+    // No longer one of the options.
+    select: "B",
+    checkbox: true,
+    empty: null,
+  };
+  const { container } = render(
+    <form>
+      <CustomFieldInputs fields={fields} values={values} />
+    </form>,
+  );
+  const form = new FormData(container.querySelector("form")!);
+  expect(readCustomFields(form, fields)).toEqual(values);
+  const shown = fields.map((f) =>
+    formatCustomField(i18next.t, "en", f, values[f.id as keyof typeof values]),
+  );
+  expect(shown).toEqual(["x", "0", "Mar 1, 2026", "B", "Yes", null]);
 });

@@ -7,6 +7,19 @@ import { ThemeSelect } from "./ThemeSelect";
 import { Button } from "./ui";
 
 const tab = "border-b-2 py-1 text-sm";
+const mainLinks = {
+  customer: [
+    { to: "/portal", label: "nav.home", exact: true },
+    { to: "/portal/requests", label: "portal.requests", exact: false },
+    { to: "/articles", label: "articles.title", exact: false },
+  ],
+  staff: [
+    { to: "/agent", label: "nav.agent", exact: false },
+    { to: "/catalog", label: "catalog.title", exact: false },
+    { to: "/articles", label: "articles.title", exact: false },
+  ],
+} as const;
+
 const activeProps = { className: "border-accent text-accent" };
 const inactiveProps = { className: "border-transparent text-muted hover:text-ink" };
 
@@ -38,14 +51,18 @@ export function AppShell() {
           {t("app.name")}
         </Link>
         <nav aria-label={t("nav.label")} className="flex flex-wrap gap-x-4 gap-y-1">
-          <Link
-            to={isStaff ? "/agent" : "/portal"}
-            className={tab}
-            activeProps={activeProps}
-            inactiveProps={inactiveProps}
-          >
-            {t(isStaff ? "nav.agent" : "nav.portal")}
-          </Link>
+          {mainLinks[isStaff ? "staff" : "customer"].map(({ to, label, exact }) => (
+            <Link
+              key={to}
+              to={to}
+              activeOptions={{ exact, includeSearch: false }}
+              className={tab}
+              activeProps={activeProps}
+              inactiveProps={inactiveProps}
+            >
+              {t(label)}
+            </Link>
+          ))}
           {(me?.role === "manager" || me?.role === "admin") && (
             <Link
               to="/admin"
@@ -88,6 +105,7 @@ export function StaffArea() {
 
 const adminLinks = [
   { to: "/admin/projects", label: "admin.projects", adminOnly: false },
+  { to: "/admin/calendars", label: "admin.calendars", adminOnly: false },
   { to: "/admin/teams", label: "admin.teams", adminOnly: false },
   { to: "/admin/customers", label: "admin.customers", adminOnly: false },
   { to: "/admin/people", label: "admin.people", adminOnly: true },

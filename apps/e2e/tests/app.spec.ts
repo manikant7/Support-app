@@ -57,13 +57,222 @@ test("two agents see each other's work without reloading", async ({ page, browse
 
   await other.getByLabel("Status").selectOption("Waiting");
   await expect(page.getByText("changed status from New to Waiting")).toBeVisible();
-  await expect(page.getByLabel("Status")).toHaveValue("waiting");
+  await expect(page.getByLabel("Status").locator("option:checked")).toHaveText("Waiting");
 
   await page.goto("/agent?view=unassigned");
   const row = page.getByRole("row", { name: /Live updates/ });
   await expect(row).toBeVisible();
   await other.getByRole("button", { name: "Assign to me" }).click();
   await expect(row).toBeHidden();
+});
+
+test("a customer's request pauses while waiting and resumes when they reply", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page, "lena");
+  await page.getByRole("link", { name: "Report a problem" }).click();
+  await page.getByLabel("Subject").fill("The invoice export is empty");
+  await expect(page.getByRole("link", { name: /Export invoices as a CSV file/ })).toBeVisible();
+  await expect(page.getByText("Checkout errors")).toBeHidden(); // only for staff
+  await page.getByLabel("System (optional)").selectOption("Reports");
+  await page.getByLabel("People affected").fill("12");
+  await page.getByLabel("Attach files").setInputFiles({
+    name: "export.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("a;b"),
+  });
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("We have received your request.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /export.csv/ })).toBeVisible();
+  const key = new URL(page.url()).pathname.split("/").at(-1);
+
+  const agent = await secondUser(browser, "agent");
+  await agent.goto(`/agent/tickets/${key}`);
+  const details = agent.getByLabel("Details");
+  await expect(details.getByText("Reports")).toBeVisible();
+  const timer = (name: string) =>
+    details
+      .locator("div")
+      .filter({ has: agent.getByText(name, { exact: true }) })
+      .locator("dd");
+  await expect(timer("Resolution").last()).toHaveText(/^Due /);
+  await agent.getByLabel("Internal note").check();
+  await agent.getByLabel(/Note for your colleagues/).fill("Looks like a user error");
+  await agent.getByRole("button", { name: "Add note" }).click();
+  await expect(agent.getByText("Looks like a user error")).toBeVisible();
+  await expect(timer("First response").last()).toHaveText(/^Due /);
+  await agent.getByRole("radio", { name: "Reply" }).check();
+  await agent.getByLabel("Reply to the customer").fill("Which months did you choose?");
+  await agent.getByRole("button", { name: "Send reply" }).click();
+  await expect(timer("First response").last()).toHaveText("Met");
+  await agent.getByLabel("Status").selectOption("Waiting");
+  await expect(timer("Resolution").last()).toHaveText(/^Paused with .* left$/);
+
+  await page.reload();
+  await expect(page.getByText("We are waiting for an answer.")).toBeVisible();
+  await expect(page.getByText("Looks like a user error")).toBeHidden();
+  await page.getByLabel("Your message").fill("January to March");
+  await page.getByRole("button", { name: "Send reply" }).click();
+  await expect(page.getByText("We are working on it.")).toBeVisible();
+
+  await expect(agent.getByText("January to March")).toBeVisible();
+  await expect(agent.getByLabel("Status").locator("option:checked")).toHaveText("Open");
+  await expect(timer("Resolution").last()).toHaveText(/^Due /);
+
+  await agent.getByLabel("Status").selectOption("Closed");
+  await page.getByRole("link", { name: "My requests" }).first().click();
+  await page.getByRole("link", { name: "Resolved and closed" }).click();
+  await page.getByRole("link", { name: "The invoice export is empty" }).click();
+  await expect(page.getByText("This request is closed.")).toBeVisible();
+  await expect(page.getByLabel("Your message")).toBeHidden();
+});
+
+test("a manager shapes a project, and staff use it", async ({ page, browser }) => {
+  await signIn(page, "manager");
+  await page.getByRole("link", { name: "Administration" }).click();
+  await page.getByRole("button", { name: "Add a project" }).click();
+  await page.getByLabel("Name").fill("Facilities");
+  await page.getByLabel("Key", { exact: true }).fill("fac");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("link", { name: "Settings of Facilities" }).click();
+  const save = async () => {
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Saved.")).toBeVisible();
+  };
+
+  await page.getByRole("button", { name: "Add a status" }).click();
+  await page.getByLabel("Name").last().fill("With supplier");
+  await page.getByLabel("Meaning").last().selectOption({ label: "Waiting (time stands still)" });
+  await page.getByLabel("Only allow certain changes of status").check();
+  const next = page.getByRole("group", { name: "From New, tickets can go to" });
+  await next.getByLabel("With supplier").check();
+  await save();
+
+  await page.getByRole("link", { name: "Fields" }).click();
+  await page.getByRole("button", { name: "Add a field" }).click();
+  await page.getByLabel("Name").fill("Building");
+  await page.getByLabel("Kind").selectOption("List of choices");
+  await page.getByLabel("Choices, one per line").fill("North\nSouth");
+  await page.getByLabel("Must be filled in").check();
+  await save();
+
+  await page.getByRole("link", { name: "Calendars" }).click();
+  await page.getByRole("button", { name: "Add a calendar" }).click();
+  await page.getByLabel("Name").fill("Always");
+  await page.getByLabel("Time zone").selectOption("Asia/Tokyo");
+  for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
+    await page.getByLabel(`${day}: from`).fill("00:00");
+    await page.getByLabel(`${day}: to`).fill("00:00");
+  }
+  for (const day of ["Saturday", "Sunday"]) {
+    await page.getByRole("button", { name: `Add hours on ${day}` }).click();
+    await page.getByLabel(`${day}: from`).fill("00:00");
+    await page.getByLabel(`${day}: to`).fill("00:00");
+  }
+  await page.getByLabel("Date").fill("2031-01-01");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Asia/Tokyo · 1 holiday")).toBeVisible();
+
+  await page.getByRole("link", { name: "Projects" }).click();
+  await page.getByRole("link", { name: "Settings of Facilities" }).click();
+  await page.getByRole("link", { name: "Service levels" }).click();
+  await page.getByRole("button", { name: "Add service levels" }).click();
+  await page.getByLabel("Calendar", { exact: true }).selectOption("Always");
+  await page.getByLabel("High: Resolution").fill("soon");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("alert")).toContainText("“soon” is not a duration");
+  await page.getByLabel("High: Resolution").fill("90m");
+  await save();
+  await expect(page.getByLabel("High: Resolution")).toHaveValue("1h 30m");
+
+  await page.getByRole("link", { name: "Catalogue" }).last().click();
+  await page.getByRole("button", { name: "Add to the catalogue" }).click();
+  await page.getByLabel("Name").fill("Repair something");
+  await page.getByRole("checkbox", { name: "Building" }).check();
+  await page.getByLabel("Priority").selectOption("High");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Repair something")).toBeVisible();
+
+  const agent = await secondUser(browser, "agent2");
+  await agent.getByRole("link", { name: "Catalogue" }).click();
+  await agent.getByRole("link", { name: "Repair something" }).click();
+  await agent.getByLabel("Subject").fill("The door squeaks");
+  await agent.getByLabel("Building").selectOption("South");
+  await agent.getByRole("button", { name: "Send request" }).click();
+  await expect(agent.getByText(/^Due in 1 hour$/)).toBeVisible();
+  await expect(agent.getByLabel("Status").locator("option")).toHaveText(["New", "With supplier"]);
+  await agent.getByLabel("Status").selectOption("With supplier");
+  await expect(agent.getByText(/^Paused with 1h (30|29)m left$/)).toBeVisible();
+  await agent.getByLabel("Impact").selectOption("Low");
+  await agent.getByLabel("Urgency").selectOption("Low");
+  await expect(agent.getByLabel("Priority")).toBeDisabled();
+  await expect(agent.getByLabel("Priority")).toHaveValue("low");
+  await agent.getByRole("button", { name: "Edit fields" }).click();
+  await agent.getByLabel("Building").selectOption("North");
+  await agent.getByRole("button", { name: "Save" }).click();
+  await expect(agent.getByText("changed Building from South to North")).toBeVisible();
+});
+
+test("staff can be limited to some projects", async ({ page, browser }) => {
+  await signIn(page, "ops");
+  await page.getByRole("link", { name: "All tickets" }).click();
+  await expect(page.getByLabel("Project").locator("option")).toHaveText([
+    "Any",
+    "Internal operations",
+  ]);
+  await expect(page.getByText("Checkout returns error 502")).toBeHidden();
+  await page.goto("/agent/tickets/SUP-1");
+  await expect(page.getByText("This ticket does not exist.")).toBeVisible();
+
+  const admin = await secondUser(browser, "admin");
+  await admin.goto("/admin/people");
+  await admin.getByRole("button", { name: "Edit Ines Duarte" }).click();
+  await expect(admin.getByRole("radio", { name: "Only these" })).toBeChecked();
+  await expect(admin.getByRole("checkbox", { name: /OPS/ })).toBeChecked();
+  await admin.getByRole("checkbox", { name: /SUP/ }).check();
+  await admin.getByRole("button", { name: "Save" }).click();
+  await expect(admin.getByRole("dialog")).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /Checkout returns/ })).toBeVisible();
+
+  await admin.getByRole("button", { name: "Edit Ines Duarte" }).click();
+  await admin.getByRole("checkbox", { name: /SUP/ }).uncheck();
+  await admin.getByRole("button", { name: "Save" }).click();
+  await expect(admin.getByRole("dialog")).toBeHidden();
+});
+
+test("an article goes from draft to customers", async ({ page, browser }) => {
+  await signIn(page, "agent");
+  await page.getByRole("link", { name: "Knowledge base" }).click();
+  await page.getByRole("link", { name: "Write an article" }).click();
+  await page.getByLabel("Title").fill("Connect a label printer");
+  await page.getByLabel("Text").fill("1. Plug it in.");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Connect a label printer" })).toBeVisible();
+  const url = page.url();
+
+  const customer = await secondUser(browser, "omar");
+  await customer.goto(url);
+  await expect(customer.getByText("This article does not exist.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit" }).click();
+  await page.getByLabel("Text").fill("1. Plug it in.\n2. Print a test page.");
+  await page.getByLabel("Who can read it").selectOption("Staff and customers");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Print a test page.")).toBeVisible();
+  await page.getByRole("button", { name: "Versions" }).click();
+  await expect(page.getByText(/Version \d by Mina Park/)).toHaveCount(2);
+
+  await customer.goto("/portal");
+  await customer.getByRole("searchbox").fill("printers");
+  await customer.getByRole("button", { name: "Search" }).click();
+  await customer.getByRole("link", { name: "Connect a label printer" }).click();
+  await expect(customer.getByText("Print a test page.")).toBeVisible();
+  await expect(customer.getByRole("button", { name: "Edit" })).toBeHidden();
+  await customer.goBack();
+  await expect(customer.getByRole("searchbox")).toHaveValue("printers");
 });
 
 test("editing at the same time never overwrites a colleague", async ({ page, browser }) => {
@@ -199,25 +408,30 @@ test("signing out, and a session that ended elsewhere", async ({ page }) => {
 for (const colorScheme of ["light", "dark"] as const) {
   test(`pages are accessible and fit a phone (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    const check = async (path: string, heading: string | RegExp) => {
-      await page.goto(path);
+    /** Opens a page, or checks what is on the screen already if `path` is null. */
+    const check = async (path: string | null, heading: string | RegExp, label = path) => {
+      if (path) await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       // Wait for the content, not just the heading.
       await expect(page.getByRole("status")).toHaveCount(0);
       for (const width of [1280, 375]) {
         await page.setViewportSize({ width, height: 800 });
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
+        const overflow = await page.evaluate(() =>
+          Math.max(
+            ...[document.documentElement, ...Array.from(document.querySelectorAll("dialog"))].map(
+              (element) => element.scrollWidth - element.clientWidth,
+            ),
+          ),
         );
-        expect(overflow, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+        expect(overflow, `${label} at ${width}px`).toBeLessThanOrEqual(0);
         const { violations } = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .analyze();
         expect(
           violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)]),
-          `${path} at ${width}px`,
+          `${label} at ${width}px`,
         ).toEqual([]);
-        const name = `${path.replaceAll("/", "_")}-${width}-${colorScheme}`;
+        const name = `${(label ?? "").replaceAll(/[/?=]/g, "_")}-${width}-${colorScheme}`;
         await page.screenshot({ path: `results/screens/${name}.png`, fullPage: true });
       }
     };
@@ -231,6 +445,35 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check("/account", "Your account");
     await check("/admin/people", "People");
     await check("/admin/projects", "Projects");
+    for (const tab of ["workflow", "types", "fields", "sla", "catalog"]) {
+      await check(`/admin/projects/SUP?tab=${tab}`, "Customer support");
+    }
+    await check("/admin/calendars", "Calendars");
+    await page.getByRole("button", { name: "Edit Office hours" }).click();
+    await check(null, "Calendars", "calendar-dialog");
+    await page.goto("/admin/projects/SUP?tab=catalog");
+    await page.getByRole("button", { name: "Edit Report a problem" }).click();
+    await check(null, "Customer support", "catalog-dialog");
+    await page.goto("/admin/people");
+    await page.getByRole("button", { name: "Edit Ines Duarte" }).click();
+    await check(null, "People", "person-dialog");
     await check("/admin/status", "System status");
+    await check("/articles/new", "Write an article");
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await signIn(page, "lena");
+    await check("/portal", "How can we help?");
+    await check("/portal/requests", "My requests");
+    await check("/portal/requests/SUP-1", /Checkout/);
+    await check("/portal/new", "Something else");
+    await check("/articles", "Knowledge base");
+    await page.getByRole("link", { name: "Reset your web shop password" }).click();
+    await check(new URL(page.url()).pathname, /Reset/);
+    await page.goto("/portal");
+    await page.getByRole("link", { name: "Report a problem" }).click();
+    await expect(page.getByLabel("Subject")).toBeVisible();
+    await check(new URL(page.url()).pathname, "Report a problem");
   });
 }

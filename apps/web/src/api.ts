@@ -6,6 +6,10 @@ export { api, type Schemas };
 export type User = Schemas["UserOut"];
 export type Role = Schemas["Role"];
 export type Ticket = Schemas["TicketOut"];
+export type Ref = Schemas["Ref"];
+export type Project = Schemas["ProjectOut"];
+export type ProjectConfig = Schemas["ProjectConfig"];
+export type CustomField = Schemas["CustomFieldOut"];
 
 /** The server answered with an error. Network failures are TypeErrors instead. */
 export class ApiError extends Error {
@@ -42,6 +46,51 @@ export const projectsQuery = queryOptions({
   queryKey: ["projects"],
   queryFn: () => unwrap(api.GET("/api/v1/projects")),
 });
+
+/** Workflow, types, custom fields and staff of a project. Only for staff. */
+export const projectConfigQuery = (key: string) =>
+  queryOptions({
+    queryKey: ["projects", key, "config"],
+    queryFn: () => unwrap(api.GET("/api/v1/projects/{key}/config", { params: { path: { key } } })),
+  });
+
+/** The custom fields that customers can see and fill in. */
+export const customerFieldsQuery = (key: string) =>
+  queryOptions({
+    queryKey: ["projects", key, "customer-fields"],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/projects/{key}/customer-fields", { params: { path: { key } } })),
+  });
+
+export const catalogQuery = queryOptions({
+  queryKey: ["catalog"],
+  queryFn: () => unwrap(api.GET("/api/v1/catalog")),
+});
+
+export const articlesQuery = (q: string, limit: number) =>
+  queryOptions({
+    queryKey: ["articles", "search", q, limit],
+    queryFn: () => unwrap(api.GET("/api/v1/articles", { params: { query: { q, limit } } })),
+    placeholderData: (previous) => previous,
+  });
+
+export const articleQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["articles", id],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/articles/{article_id}", { params: { path: { article_id: id } } })),
+  });
+
+export const calendarsQuery = queryOptions({
+  queryKey: ["calendars"],
+  queryFn: () => unwrap(api.GET("/api/v1/calendars")),
+});
+
+export const ticketQuery = (key: string) =>
+  queryOptions({
+    queryKey: ["ticket", key, "detail"],
+    queryFn: () => unwrap(api.GET("/api/v1/tickets/{key}", { params: { path: { key } } })),
+  });
 
 export const teamsQuery = queryOptions({
   queryKey: ["teams"],

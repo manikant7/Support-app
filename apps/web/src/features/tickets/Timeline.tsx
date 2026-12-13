@@ -6,12 +6,15 @@ import { api, unwrap, type Schemas } from "../../api";
 import { Markdown } from "../../components/Markdown";
 import { Time } from "../../components/Time";
 import { Loaded } from "../../components/ui";
-import { priorities, statuses, types } from "./shared";
+import { levels, priorities } from "./shared";
 
 type Comment = Schemas["CommentOut"];
 type Attachment = Schemas["AttachmentOut"];
 type HistoryEntry = Schemas["HistoryEntryOut"];
 type FieldChange = Schemas["FieldChange"];
+
+/** Customers have no live updates. Their pages look for news when opened and regularly. */
+export const customerRefresh = { staleTime: 0, refetchInterval: 30_000 };
 
 export type TimelineItem =
   | { kind: "comment"; entry: Comment }
@@ -38,25 +41,27 @@ const fieldLabels = {
   type: "ticket.type",
   status: "ticket.status",
   priority: "ticket.priority",
+  impact: "ticket.impact",
+  urgency: "ticket.urgency",
   assignee: "ticket.assignee",
   team: "ticket.team",
 } as const;
 
 function describeValue(t: TFunction, field: string, value: string | null): string {
   if (value === null) return t("timeline.nothing");
-  const status = field === "status" && statuses.find((option) => option === value);
-  if (status) return t(`statuses.${status}`);
   const priority = field === "priority" && priorities.find((option) => option === value);
   if (priority) return t(`priorities.${priority}`);
-  const type = field === "type" && types.find((option) => option === value);
-  if (type) return t(`types.${type}`);
+  const level =
+    (field === "impact" || field === "urgency") && levels.find((option) => option === value);
+  if (level) return t(`levels.${level}`);
   return value;
 }
 
 export function describeChange(t: TFunction, { field, old, new: next }: FieldChange): string {
-  const name = (
-    field in fieldLabels ? t(fieldLabels[field as keyof typeof fieldLabels]) : field
-  ).toLocaleLowerCase();
+  const name =
+    field in fieldLabels
+      ? t(fieldLabels[field as keyof typeof fieldLabels]).toLocaleLowerCase()
+      : field.replace(/^custom:/, "");
   if (field === "title" || field === "description") return t("timeline.edited", { field: name });
   return t("timeline.changed", {
     field: name,
@@ -119,7 +124,8 @@ function AttachmentLink({ file }: { file: Attachment }) {
   );
 }
 
-export function Timeline({ ticketKey: key }: { ticketKey: string }) {
+/** For customers it has no changes, and is refreshed regularly instead of live. */
+export function Timeline({ ticketKey: key, isStaff }: { ticketKey: string; isStaff: boolean }) {
   const { t } = useTranslation();
   const timeline = useQuery({
     queryKey: ["ticket", key, "timeline"],
@@ -129,10 +135,11 @@ export function Timeline({ ticketKey: key }: { ticketKey: string }) {
         ...(await Promise.all([
           unwrap(api.GET("/api/v1/tickets/{key}/comments", options)),
           unwrap(api.GET("/api/v1/tickets/{key}/attachments", options)),
-          unwrap(api.GET("/api/v1/tickets/{key}/history", options)),
+          isStaff ? unwrap(api.GET("/api/v1/tickets/{key}/history", options)) : [],
         ])),
       );
     },
+    ...(isStaff ? {} : customerRefresh),
   });
 
   return (

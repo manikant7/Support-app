@@ -6,7 +6,7 @@ import type { Role, User } from "./api";
 import { makeApp } from "./app";
 
 /** Answers for "METHOD /path". Everything else is an empty list. */
-let answers: Record<string, () => Response>;
+let answers: Record<string, (request: Request) => Response>;
 
 const user = (role: Role): User => ({
   id: "1",
@@ -14,6 +14,7 @@ const user = (role: Role): User => ({
   name: "Mina",
   role,
   is_active: true,
+  all_projects: true,
   customer_org: null,
 });
 
@@ -25,7 +26,7 @@ beforeEach(() => {
   };
   vi.stubGlobal("fetch", (request: Request) => {
     const answer = answers[`${request.method} ${new URL(request.url).pathname}`];
-    return Promise.resolve(answer ? answer() : Response.json([]));
+    return Promise.resolve(answer ? answer(request) : Response.json([]));
   });
   vi.stubGlobal(
     "EventSource",
@@ -66,8 +67,10 @@ test("a wrong password is explained", async () => {
 });
 
 test.each([
-  ["customer", "/", "Customer portal"],
-  ["customer", "/agent", "Customer portal"],
+  ["customer", "/", "How can we help?"],
+  ["customer", "/agent", "How can we help?"],
+  ["customer", "/articles/new", "How can we help?"],
+  ["agent", "/portal/requests", "Tickets"],
   ["agent", "/", "Tickets"],
   ["agent", "/admin", "Tickets"],
   ["manager", "/admin", "Projects"],
@@ -95,6 +98,62 @@ test("a server error is shown and can be retried", async () => {
   answers["GET /api/v1/teams"] = () => Response.json([{ id: "1", name: "Core", members: [] }]);
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Core")).toBeVisible();
+});
+
+test("unsaved settings survive refetching, and are then sent as a whole", async () => {
+  signInAs("manager");
+  const statuses = [
+    { id: "n", name: "New", category: "new", next: ["o"] },
+    { id: "o", name: "Open", category: "open", next: ["d"] },
+    { id: "d", name: "Done", category: "resolved", next: [] },
+  ];
+  answers["GET /api/v1/projects/SUP/config"] = () =>
+    Response.json({
+      workflow: { restrict_transitions: true, statuses },
+      types: [],
+      fields: [],
+      staff: [],
+    });
+  let sent: unknown;
+  answers["PUT /api/v1/projects/SUP/workflow"] = (request) => {
+    sent = request.json();
+    return Response.json({});
+  };
+  open("/admin/projects/SUP");
+
+  await userEvent.click(await screen.findByRole("button", { name: "Move Done up" }));
+  await userEvent.click(screen.getByRole("button", { name: "Add a status" }));
+  const names = screen.getAllByLabelText("Name");
+  await userEvent.type(names.at(-1)!, "open");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Every name can only be used once.");
+
+  await userEvent.clear(names.at(-1)!);
+  await userEvent.type(names.at(-1)!, "Triage");
+  window.dispatchEvent(new Event("visibilitychange")); // refetches
+  expect(screen.getAllByLabelText("Name").at(-1)).toHaveValue("Triage");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("Saved.")).toBeVisible();
+  expect(await sent).toEqual({
+    restrict_transitions: true,
+    statuses: [
+      { id: "n", name: "New", category: "new", next: [2] },
+      { id: "d", name: "Done", category: "resolved", next: [] },
+      { id: "o", name: "Open", category: "open", next: [1] },
+      { id: null, name: "Triage", category: "open", next: [] },
+    ],
+  });
+});
+
+test("a person cannot be saved while their project access is unknown", async () => {
+  signInAs("admin");
+  answers["GET /api/v1/users"] = () => Response.json([{ ...user("agent"), id: "2", name: "Ines" }]);
+  answers["GET /api/v1/users/2/project-access"] = () => Response.json({}, { status: 400 });
+  open("/admin/people");
+  await userEvent.click(await screen.findByRole("button", { name: "Edit Ines" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong.");
+  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 });
 
 test("unknown addresses show a not found page", async () => {

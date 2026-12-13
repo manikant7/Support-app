@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -20,9 +21,21 @@ export function formatTime(value: string, locale: string, now = Date.now()): str
   return format.format(0, "second");
 }
 
+/** The current time, updated once a minute. */
+export function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
 /** "5 minutes ago", with the exact time as a tooltip. */
 export function Time({ value }: { value: string }) {
   const { i18n } = useTranslation();
+  // A value that arrived since the last tick must not seem to be in the future.
+  useNow();
   return (
     <time dateTime={value} title={new Date(value).toLocaleString(i18n.language)}>
       {formatTime(value, i18n.language)}

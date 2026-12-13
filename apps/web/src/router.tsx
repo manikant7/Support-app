@@ -20,7 +20,28 @@ import {
   StatusPage,
   TeamsPage,
 } from "./features/admin/pages";
+import {
+  ProjectSettingsPage,
+  settingsTabs,
+  type SettingsSearch,
+} from "./features/admin/ProjectSettingsPage";
+import { CalendarsPage } from "./features/admin/sla";
+import {
+  ArticlePage,
+  ArticlesPage,
+  NewArticlePage,
+  type ArticlesSearch,
+} from "./features/articles/pages";
 import { AccountPage, LoginPage, SetPasswordPage, type LoginSearch } from "./features/auth/pages";
+import {
+  CatalogPage,
+  PortalPage,
+  RequestPage,
+  RequestsPage,
+  requestViews,
+  type RequestsSearch,
+} from "./features/portal/pages";
+import { CatalogItemPage, NewRequestPage } from "./features/portal/RequestForm";
 import { InboxPage, sorts, views, type InboxSearch } from "./features/tickets/InboxPage";
 import { NewTicketPage } from "./features/tickets/NewTicketPage";
 import { priorities } from "./features/tickets/shared";
@@ -28,16 +49,6 @@ import { TicketPage } from "./features/tickets/TicketPage";
 
 /* TanStack Router's redirects are thrown values, not Errors. */
 /* eslint-disable @typescript-eslint/only-throw-error */
-
-function PortalPage() {
-  const { t } = useTranslation();
-  return (
-    <>
-      <h1 className="text-2xl font-semibold">{t("portal.title")}</h1>
-      <p className="mt-3 text-muted">{t("portal.empty")}</p>
-    </>
-  );
-}
 
 function NotFoundPage() {
   const { t } = useTranslation();
@@ -110,6 +121,8 @@ const signedIn = createRoute({
   },
 });
 
+const staffRoles: Role[] = ["agent", "manager", "admin"];
+
 const allow = (roles: Role[], role: Role) => {
   if (!roles.includes(role)) throw redirect({ to: "/" });
 };
@@ -129,6 +142,64 @@ const portal = createRoute({
   beforeLoad: ({ context }) => allow(["customer"], context.me.role),
 });
 
+const requests = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/portal/requests",
+  component: RequestsPage,
+  validateSearch: (search: Record<string, unknown>): RequestsSearch => ({
+    view: oneOf(requestViews, search.view),
+  }),
+  beforeLoad: ({ context }) => allow(["customer"], context.me.role),
+});
+
+const request = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/portal/requests/$key",
+  component: RequestPage,
+  beforeLoad: ({ context }) => allow(["customer"], context.me.role),
+});
+
+const newRequest = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/portal/new",
+  component: NewRequestPage,
+  beforeLoad: ({ context }) => allow(["customer"], context.me.role),
+});
+
+const catalog = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/catalog",
+  component: CatalogPage,
+});
+
+const catalogItem = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/catalog/$id",
+  component: CatalogItemPage,
+});
+
+const articles = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/articles",
+  component: ArticlesPage,
+  validateSearch: (search: Record<string, unknown>): ArticlesSearch => ({
+    q: shortText(search.q),
+  }),
+});
+
+const newArticle = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/articles/new",
+  component: NewArticlePage,
+  beforeLoad: ({ context }) => allow(staffRoles, context.me.role),
+});
+
+const article = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/articles/$id",
+  component: ArticlePage,
+});
+
 const account = createRoute({
   getParentRoute: () => signedIn,
   path: "/account",
@@ -139,7 +210,7 @@ const staff = createRoute({
   getParentRoute: () => signedIn,
   id: "staff",
   component: StaffArea,
-  beforeLoad: ({ context }) => allow(["agent", "manager", "admin"], context.me.role),
+  beforeLoad: ({ context }) => allow(staffRoles, context.me.role),
 });
 
 const inbox = createRoute({
@@ -151,6 +222,7 @@ const inbox = createRoute({
     sort: oneOf(sorts, search.sort),
     priority: oneOf(priorities, search.priority),
     project: shortText(search.project),
+    type: shortText(search.type),
     team: shortText(search.team),
     q: shortText(search.q),
   }),
@@ -189,6 +261,21 @@ const projects = createRoute({
   component: ProjectsPage,
 });
 
+const projectSettings = createRoute({
+  getParentRoute: () => admin,
+  path: "/projects/$key",
+  component: ProjectSettingsPage,
+  validateSearch: (search: Record<string, unknown>): SettingsSearch => ({
+    tab: oneOf(settingsTabs, search.tab),
+  }),
+});
+
+const calendars = createRoute({
+  getParentRoute: () => admin,
+  path: "/calendars",
+  component: CalendarsPage,
+});
+
 const teams = createRoute({ getParentRoute: () => admin, path: "/teams", component: TeamsPage });
 
 const customers = createRoute({
@@ -217,12 +304,29 @@ const routeTree = root.addChildren([
   signedIn.addChildren([
     home,
     portal,
+    requests,
+    request,
+    newRequest,
+    catalog,
+    catalogItem,
+    articles,
+    newArticle,
+    article,
     account,
     staff.addChildren([
       inbox,
       newTicket,
       ticket,
-      admin.addChildren([adminHome, projects, teams, customers, people, status]),
+      admin.addChildren([
+        adminHome,
+        projects,
+        projectSettings,
+        calendars,
+        teams,
+        customers,
+        people,
+        status,
+      ]),
     ]),
   ]),
 ]);

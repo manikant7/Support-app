@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { TFunction } from "i18next";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, unwrap, type Schemas } from "../../api";
@@ -15,8 +16,27 @@ async function uploadFile(key: string, file: File, visibility: Visibility): Prom
   if (!response.ok) throw new ApiError(response.status);
 }
 
-/** Writes replies and internal notes, with files. */
-export function Composer({ ticketKey: key }: { ticketKey: string }) {
+/** Uploads files one after the other. Returns a message for each one that failed. */
+export async function uploadFiles(
+  t: TFunction,
+  key: string,
+  files: Iterable<File>,
+  visibility: Visibility,
+): Promise<string[]> {
+  const failed: string[] = [];
+  for (const file of files) {
+    try {
+      await uploadFile(key, file, visibility);
+    } catch (error) {
+      const tooLarge = error instanceof ApiError && error.status === 413;
+      failed.push(t(tooLarge ? "composer.tooLarge" : "composer.uploadFailed", { name: file.name }));
+    }
+  }
+  return failed;
+}
+
+/** Writes replies, with files. Staff can also write internal notes. */
+export function Composer({ ticketKey: key, isStaff }: { ticketKey: string; isStaff: boolean }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [visibility, setVisibility] = useState<Visibility>("public");
@@ -36,23 +56,18 @@ export function Composer({ ticketKey: key }: { ticketKey: string }) {
         // Cleared now, so that a failing file cannot cause the text to be sent twice.
         setBody("");
       }
-      const failed: string[] = [];
-      for (const file of files.current?.files ?? []) {
-        try {
-          await uploadFile(key, file, visibility);
-        } catch (error) {
-          const tooLarge = error instanceof ApiError && error.status === 413;
-          failed.push(
-            t(tooLarge ? "composer.tooLarge" : "composer.uploadFailed", { name: file.name }),
-          );
-        }
-      }
+      const failed = await uploadFiles(t, key, files.current?.files ?? [], visibility);
       if (files.current) files.current.value = "";
       return failed;
     },
     onMutate: () => setFileErrors([]),
     onSuccess: setFileErrors,
-    onSettled: () => client.invalidateQueries({ queryKey: ["ticket", key] }),
+    // Also the list, because a reply can change the status.
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ["ticket", key] }),
+        client.invalidateQueries({ queryKey: ["tickets"] }),
+      ]),
   });
 
   const internal = visibility === "internal";
@@ -72,27 +87,35 @@ export function Composer({ ticketKey: key }: { ticketKey: string }) {
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) submit();
       }}
     >
-      <ErrorAlert error={send.error} />
+      <ErrorAlert error={send.error} messages={{ 409: t("portal.closed") }} />
       {fileErrors.map((message) => (
         <Alert key={message}>{message}</Alert>
       ))}
-      <fieldset className="flex gap-4 text-sm">
-        <legend className="sr-only">{t("composer.kind")}</legend>
-        {visibilities.map((option) => (
-          <label key={option} className="flex items-center gap-1.5">
-            <input
-              type="radio"
-              name="visibility"
-              className="accent-accent"
-              checked={visibility === option}
-              onChange={() => setVisibility(option)}
-            />
-            {t(`composer.${option}`)}
-          </label>
-        ))}
-      </fieldset>
+      {isStaff && (
+        <fieldset className="flex gap-4 text-sm">
+          <legend className="sr-only">{t("composer.kind")}</legend>
+          {visibilities.map((option) => (
+            <label key={option} className="flex items-center gap-1.5">
+              <input
+                type="radio"
+                name="visibility"
+                className="accent-accent"
+                checked={visibility === option}
+                onChange={() => setVisibility(option)}
+              />
+              {t(`composer.${option}`)}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <TextAreaField
-        label={t(internal ? "composer.internalLabel" : "composer.publicLabel")}
+        label={t(
+          internal
+            ? "composer.internalLabel"
+            : isStaff
+              ? "composer.publicLabel"
+              : "composer.customerLabel",
+        )}
         value={body}
         onChange={(event) => setBody(event.target.value)}
         rows={4}
