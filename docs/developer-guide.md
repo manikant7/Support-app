@@ -635,7 +635,7 @@ docker compose exec -T postgres pg_dump -U supportapp --format=custom supportapp
 docker compose exec -T postgres pg_restore -U supportapp --dbname supportapp --clean --if-exists < backup.dump
 ```
 
-In PowerShell 5.1, `>` damages binary output, so run these in Git Bash or Command Prompt. Stop `api` and `worker` before restoring.
+In PowerShell 5.1, `>` damages binary output, so run these in Git Bash or Command Prompt. Stop `api` and `worker` before restoring. Afterwards, `docker compose up --wait` starts them again and waits until they are ready.
 
 To upgrade: back up, get the new code, then run `docker compose up --build --wait`, or `helm upgrade` with new images. Migrations run first. There
 is no way back to an older version except restoring the backup.
@@ -649,7 +649,7 @@ The API and the worker can be added to freely. Each API process holds up to 15 p
 notifications, so compare the total with `max_connections`. A connection pooler must be in session mode, because
 transaction mode breaks LISTEN/NOTIFY.
 
-Load tests with many users are planned for version 1.0. So far, lists and searches were measured with a million tickets and one user.
+Load tests with many users are planned for version 1.0. So far, lists and searches were measured with a million tickets and one user: almost all took under 200 ms.
 
 ## 14. Debugging
 

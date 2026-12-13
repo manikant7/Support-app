@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -67,6 +68,13 @@ class Ticket(Base):
         Index(None, "updated_at", "id"),
         Index(None, "created_at", "id"),
         Index(None, "priority", "id"),
+        # Without it, "unfinished, most urgent first" reads past every finished ticket.
+        Index(
+            "ix_ticket_unfinished_priority",
+            "priority",
+            "id",
+            postgresql_where=text("status_category IN ('new', 'open', 'waiting')"),
+        ),
         Index(None, "assignee_id", "updated_at"),
         Index(None, "team_id", "updated_at"),
         Index(None, "requester_id", "updated_at"),

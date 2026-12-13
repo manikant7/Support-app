@@ -353,6 +353,13 @@ def upgrade() -> None:
     op.add_column("ticket", sa.Column("next_due_at", sa.DateTime(timezone=True), nullable=True))
     op.create_index(op.f("ix_ticket_next_due_at"), "ticket", ["next_due_at", "id"], unique=False)
     op.create_index(
+        "ix_ticket_unfinished_priority",
+        "ticket",
+        ["priority", "id"],
+        unique=False,
+        postgresql_where=sa.text("status_category IN ('new', 'open', 'waiting')"),
+    )
+    op.create_index(
         op.f("ix_ticket_project_id"), "ticket", ["project_id", "updated_at"], unique=False
     )
     op.create_index(op.f("ix_ticket_status_id"), "ticket", ["status_id"], unique=False)
