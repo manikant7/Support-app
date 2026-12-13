@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 
 from conftest import World
+from supportapp.modules.integrations.engine import sync_ticket
 from supportapp.modules.integrations.run import LEASE, SETTLE
 from supportapp_connectors import FieldPurpose, RemoteRejected
 from supportapp_connectors.testing import FakeRemote, MemoryFakeRemote
@@ -338,7 +339,8 @@ async def test_an_edit_here_while_it_is_synchronised(linked: Linked) -> None:
         await linked.lab.settle()
         linked.remote.connector = real  # type: ignore[method-assign]
         assert pending
-        await linked.lab.settle()
+        # Without asking there, which would also lead to this ticket.
+        await linked.lab.settle(poll=False)
         ours, theirs = await here(world, key), await linked.there(key)
         assert ours["title"] == theirs.fields[linked.title] == f"During {moment}"
         assert theirs.fields[linked.description] == f"Before {moment}"
@@ -576,6 +578,47 @@ async def test_the_answer_to_a_comment_or_file_is_lost(linked: Linked) -> None:
         assert len(await comments_here(world, key)) == number + 1
         files = await linked.remote.connector().list_attachments((await linked.there(key)).id)
         assert len(files) == len(await files_here(world, key)) == number + 1
+
+
+async def test_a_comment_or_file_is_found_only_after_a_while(linked: Linked) -> None:
+    world, lab = linked.world, linked.lab
+    key = await pair(linked)
+    is_late = True
+    real = linked.remote.connector
+
+    def connector() -> Any:
+        inner = real()
+        for name in ("list_comments", "list_attachments"):
+
+            def later(original: Any) -> Any:
+                async def listed(ticket_id: str) -> Any:
+                    found = await original(ticket_id)
+                    return [] if is_late else found
+
+                return listed
+
+            setattr(inner, name, later(getattr(inner, name)))
+        return inner
+
+    linked.remote.connector = connector  # type: ignore[method-assign]
+    for number, write in enumerate(("add_comment", "add_attachment")):
+        is_late = True
+        if write == "add_comment":
+            await comment_here(world, key, "Once")
+        else:
+            await attach_here(world, key, "once.txt", b"once")
+        linked.remote.fail_next("timeout", after_effect=True, writes=True)
+        lab.faults.calls.clear()
+        for _ in range(4):
+            await lab.run_due()
+            await linked.mark_due(key)
+            lab.later(seconds=SETTLE.total_seconds() / 5)
+        assert lab.faults.writes == [write], number
+        is_late = False
+        await lab.settle()
+        assert lab.faults.writes == [write]
+    files = await real().list_attachments((await linked.there(key)).id)
+    assert len(files) == len(await linked.comments_there(key)) == 1
 
 
 async def test_the_answer_to_a_change_is_lost(lab: Lab, remote: FakeRemote) -> None:
@@ -899,7 +942,7 @@ async def changed_on_both_sides(linked: Linked) -> Callable[[], Awaitable[str]]:
     world = linked.world
     key = await pair(linked, description="Old")
     remote_id = (await linked.there(key)).id
-    await edit_here(world, key, description="- new\n- text", priority="urgent")
+    await edit_here(world, key, description="- new\n- text", priority="high")
     await comment_here(world, key, "Ours")
     await attach_here(world, key, "ours.txt", b"ours")
     linked.remote.edit(remote_id, {linked.title: "Title from there"})
@@ -965,10 +1008,44 @@ async def test_a_worker_dies_after_every_single_step(
         assert is_pair or step
 
 
+async def test_a_worker_that_was_thought_dead_comes_back(linked: Linked) -> None:
+    """What it has read is older than what another one has done since."""
+    world, lab = linked.world, linked.lab
+    key = await pair(linked)
+    link = await linked.external(key)
+    remote_id = (await linked.there(key)).id
+    real = linked.remote.connector
+    has_slept = False
+
+    def connector() -> Any:
+        inner = real()
+        original = inner.list_comments
+
+        async def slow(ticket_id: str) -> Any:
+            nonlocal has_slept
+            if not has_slept:
+                has_slept = True
+                linked.remote.edit(remote_id, {linked.title: "Newer"})
+                lab.later(seconds=LEASE.total_seconds() + 1)
+                await linked.mark_due(key)
+                await sync_ticket(link.id)
+                assert (await here(world, key))["title"] == "Newer"
+            return await original(ticket_id)
+
+        inner.list_comments = slow  # type: ignore[method-assign]
+        return inner
+
+    linked.remote.connector = connector  # type: ignore[method-assign]
+    await linked.mark_due(key)
+    lab.faults.calls.clear()
+    await sync_ticket(link.id)
+    assert has_slept
+    assert (await here(world, key))["title"] == "Newer"
+    assert lab.faults.writes == []
+
+
 async def test_two_runs_at_the_same_time(linked: Linked) -> None:
     """Such as when a worker is thought dead, but is only slow."""
-    from supportapp.modules.integrations.engine import sync_ticket
-
     key = await linked.world.ticket(by="agent", title="Shared")
     await comment_here(linked.world, key, "Hello")
     link = await linked.external(key)

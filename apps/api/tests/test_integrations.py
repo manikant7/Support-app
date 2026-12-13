@@ -193,9 +193,7 @@ async def test_a_draft_does_nothing(draft: Linked) -> None:
     assert len(await draft.keys_here()) == draft.remote.count() - 1 == 1
 
 
-async def test_the_preview_shows_what_would_happen(
-    draft: Linked, remote: MemoryFakeRemote
-) -> None:
+async def test_the_preview_shows_what_would_happen(draft: Linked, remote: MemoryFakeRemote) -> None:
     admin, url = draft.world["admin"], f"{LINKS}/{draft.link_id}"
     for number in range(7):
         draft.create_there(f"Ticket {number}", body="Text", owner="p-agent")
@@ -285,11 +283,8 @@ async def test_custom_fields_are_synchronised(lab: Lab, remote: MemoryFakeRemote
     )
     remote.edit((await linked.there(key)).id, {"effort": 3, "deadline": None, "blocked": False})
     await lab.settle()
-    ours = {item["name"]: item["value"] for item in (await here(world, key))["custom_fields"]
-            } if isinstance((await here(world, key))["custom_fields"], list) else {
-        name: (await here(world, key))["custom_fields"].get(identifier)
-        for name, identifier in ids.items()
-    }  # fmt: skip
+    values = (await here(world, key))["custom_fields"]
+    ours = {name: values.get(identifier) for name, identifier in ids.items()}
     assert (ours["Deadline"], float(ours["Effort"]), bool(ours["Blocked"])) == (None, 3, False)
     lab.faults.calls.clear()
     await linked.mark_due(key)
@@ -606,10 +601,10 @@ async def test_people_are_known_by_email_or_choice(draft: Linked, remote: Memory
     body = {"user_id": world.ids["agent2"]}
     await draft.request("PUT", f"/api/v1/integrations/people/{person['id']}", body)
     remote.comment(remote_id, "Again", internal=False, email="stranger@example.net")
-    await draft.mark_due(other)
+    new = draft.create_there(owner="p-stranger")
     await draft.lab.settle()
     assert (await comments_here(world, key))[-1]["author"]["name"] == "agent2"
-    assert (await here(world, other))["assignee"]["name"] == "agent2"
+    assert (await here(world, await draft.key_of(new)))["assignee"]["name"] == "agent2"
     [person] = await draft.request("GET", f"{people_url}?q=stranger")
     assert (person["user"]["name"], person["is_chosen"]) == ("agent2", True)
 

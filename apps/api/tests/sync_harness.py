@@ -17,6 +17,7 @@ from httpx import Response
 from pydantic import SecretStr
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from conftest import World
 from supportapp.core import db
@@ -36,6 +37,8 @@ from supportapp.modules.integrations.models import (
     LinkState,
     ProjectLink,
 )
+from supportapp.modules.projects.models import Project
+from supportapp.modules.tickets.models import Ticket
 from supportapp_connectors import (
     Connector,
     FieldPurpose,
@@ -127,9 +130,9 @@ class Lab:
             "available",
             lambda: {kind: type(remote.connector()) for kind, remote in kinds.items()},
         )
-        for module in ("service", "connectors"):
+        for name in ("service", "connectors"):
             monkeypatch.setattr(
-                f"supportapp.modules.integrations.{module}.available", connectors.available
+                f"supportapp.modules.integrations.{name}.available", connectors.available
             )
         monkeypatch.setattr(
             connectors,
@@ -333,9 +336,6 @@ class Linked:
                 .join(ExternalLink.ticket)
                 .where(ExternalLink.connection_id == UUID(self.connection_id))
             )
-            from supportapp.modules.projects.models import Project
-            from supportapp.modules.tickets.models import Ticket
-
             statement = statement.join(Project, Project.id == Ticket.project_id).where(
                 Project.key == project, Ticket.number == int(number)
             )
@@ -356,10 +356,6 @@ class Linked:
         return [item["key"] for item in response.json()["items"]]
 
     async def key_of(self, remote_id: str) -> str:
-        from sqlalchemy.orm import joinedload
-
-        from supportapp.modules.tickets.models import Ticket
-
         async with db.transaction() as session:
             link = (
                 await session.scalars(

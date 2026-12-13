@@ -21,6 +21,7 @@ from supportapp.modules.integrations.log import record
 from supportapp.modules.integrations.models import (
     Connection,
     ExternalLink,
+    ImportMode,
     LinkState,
     ProjectLink,
     Review,
@@ -194,7 +195,9 @@ async def _keep(project_link_id: UUID, items: list[Changed], *, is_last: bool) -
             project_link = await session.get(ProjectLink, project_link_id)
             if project_link is None or project_link.state is not LinkState.ACTIVE:
                 return False
-            is_bulk = project_link.listed_at is None
+            is_bulk = (
+                project_link.listed_at is None and project_link.import_mode is not ImportMode.NEW
+            )
             due = await note_changes(
                 session,
                 project_link.connection_id,
