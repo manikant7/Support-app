@@ -1,5 +1,5 @@
 import re
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, AsyncIterable
 from datetime import UTC, datetime
 from urllib.parse import quote
 from uuid import UUID, uuid7
@@ -14,6 +14,7 @@ from supportapp.core.config import get_settings
 from supportapp.core.storage import get_store
 from supportapp.modules.identity.models import User
 from supportapp.modules.tickets.access import get_ticket, visible_entries, visible_tickets
+from supportapp.modules.tickets.activity import ActivityKind, announce
 from supportapp.modules.tickets.models import Attachment, Ticket, Visibility
 from supportapp.modules.tickets.service import after_entry, check_entry_allowed
 
@@ -36,9 +37,33 @@ async def add_attachment(
     session: AsyncSession, actor: User, ticket: Ticket, file: UploadFile, visibility: Visibility
 ) -> Attachment:
     """`ticket` must not be locked, because an upload can take long."""
+    return await store_attachment(
+        session,
+        actor,
+        ticket,
+        _read_chunks(file),
+        filename=file.filename,
+        content_type=file.content_type,
+        size=file.size or 0,
+        visibility=visibility,
+    )
+
+
+async def store_attachment(
+    session: AsyncSession,
+    actor: User,
+    ticket: Ticket,
+    content: AsyncIterable[bytes] | bytes,
+    *,
+    filename: str | None,
+    content_type: str | None,
+    size: int,
+    visibility: Visibility,
+    author_name: str | None = None,
+) -> Attachment:
+    """Also for files that were not uploaded. `size` must be right."""
     check_entry_allowed(actor, ticket, visibility)
     limit = get_settings().max_attachment_mb
-    size = file.size or 0
     if size > limit * 1024 * 1024:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, f"files can be at most {limit} MB")
     now = datetime.now(UTC)
@@ -46,21 +71,21 @@ async def add_attachment(
         id=uuid7(),
         ticket_id=ticket.id,
         author=actor,
+        author_name=author_name,
         visibility=visibility,
-        filename=_clean_filename(file.filename),
-        content_type=(file.content_type or "application/octet-stream")[:255],
+        filename=_clean_filename(filename),
+        content_type=(content_type or "application/octet-stream")[:255],
         size=size,
         created_at=now,
     )
     # Upload first: a stored file without a row is harmless, a row without a file is not.
     if size:
-        await get_store().put_async(attachment.storage_path, _read_chunks(file))
+        await get_store().put_async(attachment.storage_path, content)
     else:
         await get_store().put_async(attachment.storage_path, b"")
     ticket = await get_ticket(session, actor, ticket.key, lock=True)
     check_entry_allowed(actor, ticket, visibility)
-    session.add(attachment)
-    await session.flush()
+    await announce(session, ActivityKind.ATTACHED, ticket, actor, attachment)
     await after_entry(session, actor, ticket, visibility, now)
     return attachment
 

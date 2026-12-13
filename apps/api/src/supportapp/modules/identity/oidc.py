@@ -171,12 +171,19 @@ async def find_or_create_user(session: AsyncSession, claims: dict[str, Any]) -> 
         if email is None:
             raise NoAccountError("no verified email address")
         user = await session.scalar(select(User).where(User.email == email))
+        if user is not None and user.is_system:
+            raise NoAccountError("the address belongs to the application")
         if user is None:
             if settings.oidc_default_role == "none":
                 raise NoAccountError("no account for this email address")
             name = str(claims.get("name") or email.split("@")[0]).replace("\x00", "")[:200]
             user = User(
-                email=email, name=name, role=Role(settings.oidc_default_role), is_active=True
+                email=email,
+                name=name,
+                role=Role(settings.oidc_default_role),
+                is_active=True,
+                # An administrator decides which projects new staff can see.
+                all_projects=False,
             )
             session.add(user)
         elif user.oidc_issuer == settings.oidc_issuer:

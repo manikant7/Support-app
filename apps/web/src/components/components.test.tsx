@@ -31,7 +31,14 @@ test("times are relative for a week", () => {
 
 test("the timeline is in order of time, whatever the kind and precision", () => {
   const author = { id: "1", name: "Mina" };
-  const comment = { id: "c", author, visibility: "public" as const, body: "", created_at: "" };
+  const comment = {
+    id: "c",
+    author,
+    author_name: null,
+    visibility: "public" as const,
+    body: "",
+    created_at: "",
+  };
   const items = mergeTimeline(
     [{ ...comment, created_at: "2026-06-15T12:00:00.500000Z" }],
     [],

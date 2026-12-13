@@ -7,7 +7,8 @@ import sys
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import select
 
-import supportapp.models  # noqa: F401
+import supportapp.models
+import supportapp.subscribers  # noqa: F401
 from supportapp.core.db import get_engine, transaction
 from supportapp.demo import load_demo_data
 from supportapp.modules.identity import auth

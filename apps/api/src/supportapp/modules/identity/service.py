@@ -1,7 +1,8 @@
-from uuid import UUID
+from uuid import UUID, uuid7
 
 from fastapi import HTTPException, status
 from sqlalchemy import delete, or_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -23,15 +24,31 @@ NAME_TAKEN = "this name is already in use"
 
 async def get_user(session: AsyncSession, user_id: UUID) -> User:
     user = await session.get(User, user_id)
-    if user is None:
+    if user is None or user.is_system:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such user")
+    return user
+
+
+async def system_user(session: AsyncSession, login: str, name: str) -> User:
+    """The account that stands for a part of this application, which is created if necessary.
+    It is like an administrator who cannot sign in."""
+    email = f"{login}@system.invalid"
+    await session.execute(
+        insert(User)
+        .values(
+            id=uuid7(), email=email, name=name, role=Role.ADMIN, is_active=False, is_system=True
+        )
+        .on_conflict_do_nothing(index_elements=[User.email])
+    )
+    user = await session.scalar(select(User).where(User.email == email))
+    assert user is not None and user.is_system  # noqa: S101 - `Email` refuses this domain.
     return user
 
 
 async def list_users(
     session: AsyncSession, *, staff: bool | None, active: bool | None, q: str, limit: int
 ) -> list[User]:
-    statement = select(User).order_by(User.name, User.id).limit(limit)
+    statement = select(User).where(~User.is_system).order_by(User.name, User.id).limit(limit)
     if staff is not None:
         statement = statement.where(
             User.role.in_(STAFF_ROLES) if staff else User.role == Role.CUSTOMER

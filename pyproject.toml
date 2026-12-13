@@ -1,4 +1,4 @@
-# uv workspace root. Python packages live under apps/ and (later) packages/.
+# uv workspace root. Python packages live under apps/ and packages/.
 [project]
 name = "support-app-workspace"
 version = "0.0.0"
@@ -9,4 +9,16 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["apps/api"]
+members = ["apps/api", "packages/connector-*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["apps/api/src", "apps/api/tests", "packages/*/src"]
+
+[tool.ruff.lint]
+select = ["A", "ASYNC", "B", "C4", "DTZ", "E", "F", "I", "N", "PTH", "RUF", "S", "SIM", "T20", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+"**/testing.py" = ["S101"]

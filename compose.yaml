@@ -22,6 +22,7 @@ x-backend: &backend
     SUPPORTAPP_OIDC_NAME: ${OIDC_NAME:-single sign-on}
     SUPPORTAPP_OIDC_DEFAULT_ROLE: ${OIDC_DEFAULT_ROLE:-none}
     SUPPORTAPP_OIDC_TRUST_EMAIL: ${OIDC_TRUST_EMAIL:-false}
+    SUPPORTAPP_SECRET_KEY: ${SECRET_KEY:-only-for-trying-out-please-change-it}
     AWS_ENDPOINT: http://storage:8333
     AWS_ALLOW_HTTP: "true"
     AWS_REGION: us-east-1

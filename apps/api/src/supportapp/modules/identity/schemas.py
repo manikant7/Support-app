@@ -7,11 +7,19 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 from supportapp.core.types import Name
 from supportapp.modules.identity.models import Role
 
+
+def _not_system(email: str) -> str:
+    if email.endswith("@system.invalid"):
+        raise ValueError("this domain is reserved")
+    return email
+
+
 # Deliberately loose: the only real test of an address is sending to it.
 Email = Annotated[
     str,
     StringConstraints(strip_whitespace=True, max_length=320, pattern=r"^[^@\s\x00]+@[^@\s\x00]+$"),
     AfterValidator(str.lower),
+    AfterValidator(_not_system),
 ]
 NewPassword = Annotated[str, StringConstraints(min_length=12, max_length=200)]
 # Bounded, because hashing very long input is expensive.

@@ -192,6 +192,8 @@ class Comment(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
     ticket_id: Mapped[UUID] = mapped_column(ForeignKey("ticket.id", ondelete="CASCADE"))
     author_id: Mapped[UUID] = mapped_column(ForeignKey("user.id"))
+    author_name: Mapped[str | None] = mapped_column(String(200))
+    """Who really wrote it, if that person has no account here. `author` then is what brought it."""
     visibility: Mapped[Visibility] = mapped_column(enum_column(Visibility))
     body: Mapped[str] = mapped_column(Text)
     """Markdown."""
@@ -209,6 +211,8 @@ class Attachment(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
     ticket_id: Mapped[UUID] = mapped_column(ForeignKey("ticket.id", ondelete="CASCADE"))
     author_id: Mapped[UUID] = mapped_column(ForeignKey("user.id"))
+    author_name: Mapped[str | None] = mapped_column(String(200))
+    """As for comments."""
     visibility: Mapped[Visibility] = mapped_column(enum_column(Visibility))
     filename: Mapped[str] = mapped_column(String(255))
     content_type: Mapped[str] = mapped_column(String(255))

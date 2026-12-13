@@ -244,6 +244,8 @@ export function InboxPage() {
     getNextPageParam: (page) => page.next_cursor ?? undefined,
     placeholderData: (previous) => previous,
   });
+  // New staff from single sign-on start like this.
+  const hasNoProjects = useQuery(projectsQuery).data?.length === 0;
 
   return (
     <div className="space-y-4">
@@ -275,7 +277,11 @@ export function InboxPage() {
       <Loaded query={tickets}>
         {(data) => (
           <div className={tickets.isPlaceholderData ? "opacity-60" : ""}>
-            <TicketTable tickets={data.pages.flatMap((page) => page.items)} />
+            {hasNoProjects ? (
+              <p>{t("inbox.noProjects")}</p>
+            ) : (
+              <TicketTable tickets={data.pages.flatMap((page) => page.items)} />
+            )}
           </div>
         )}
       </Loaded>

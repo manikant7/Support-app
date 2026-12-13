@@ -121,6 +121,8 @@ class CommentCreate(BaseModel):
 class CommentOut(FromModel):
     id: UUID
     author: Ref
+    author_name: str | None
+    """Show this instead, if it is set. The author then is what brought it, such as a connection."""
     visibility: Visibility
     body: str
     created_at: datetime
@@ -129,6 +131,8 @@ class CommentOut(FromModel):
 class AttachmentOut(FromModel):
     id: UUID
     author: Ref
+    author_name: str | None
+    """Show this instead, if it is set. The author then is what brought it, such as a connection."""
     visibility: Visibility
     filename: str
     size: int

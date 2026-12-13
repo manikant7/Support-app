@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from supportapp.core.db import conflict_if_in_use
+from supportapp.modules.identity.models import User
 from supportapp.modules.projects.models import (
     CustomField,
     FieldType,
@@ -116,16 +117,18 @@ async def first_status(session: AsyncSession, project_id: UUID, category: Status
 
 
 async def choose_status(
-    session: AsyncSession, project: Project, current: Status, status_id: UUID
+    session: AsyncSession, actor: User, project: Project, current: Status, status_id: UUID
 ) -> Status:
-    """The status a ticket is to get, if the workflow allows it."""
+    """The status a ticket is to get, if the workflow allows it. The application itself is not bound
+    by the order of steps."""
     if status_id == current.id:
         return current
     statuses = {row.id: row for row in await list_statuses(session, project.id)}
     wanted = statuses.get(status_id)
     if wanted is None:
         raise _unprocessable("no such status in this project")
-    if project.restrict_transitions and wanted not in statuses[current.id].next:
+    restricted = project.restrict_transitions and not actor.is_system
+    if restricted and wanted not in statuses[current.id].next:
         raise _unprocessable("the workflow does not allow this change of status")
     return wanted
 

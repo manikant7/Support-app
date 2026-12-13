@@ -11,6 +11,7 @@ from sqlalchemy import (
     String,
     Table,
     UniqueConstraint,
+    false,
     func,
     true,
 )
@@ -68,6 +69,9 @@ class User(Base):
     all_projects: Mapped[bool] = mapped_column(default=True, server_default=true())
     """If false, staff work only in the projects listed for them. Ignored for administrators, who
     see everything, and for customers."""
+    is_system: Mapped[bool] = mapped_column(default=False, server_default=false())
+    """Stands for a part of this application, such as automation, so that the history can name it.
+    Nobody can sign in as it, choose it or see it in a list."""
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     customer_org: Mapped[CustomerOrg | None] = relationship(lazy="joined")

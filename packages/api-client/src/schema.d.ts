@@ -814,6 +814,8 @@ export interface components {
         /** AttachmentOut */
         AttachmentOut: {
             author: components["schemas"]["Ref"];
+            /** Author Name */
+            author_name: string | null;
             /**
              * Created At
              * Format: date-time
@@ -988,6 +990,8 @@ export interface components {
         /** CommentOut */
         CommentOut: {
             author: components["schemas"]["Ref"];
+            /** Author Name */
+            author_name: string | null;
             /** Body */
             body: string;
             /**

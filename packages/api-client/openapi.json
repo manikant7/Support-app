@@ -181,6 +181,17 @@
           "author": {
             "$ref": "#/components/schemas/Ref"
           },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -210,6 +221,7 @@
         "required": [
           "id",
           "author",
+          "author_name",
           "visibility",
           "filename",
           "size",
@@ -545,6 +557,17 @@
           "author": {
             "$ref": "#/components/schemas/Ref"
           },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
           "body": {
             "title": "Body",
             "type": "string"
@@ -566,6 +589,7 @@
         "required": [
           "id",
           "author",
+          "author_name",
           "visibility",
           "body",
           "created_at"

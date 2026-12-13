@@ -90,13 +90,15 @@ function Entry({
   internalLabel: string;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const internal = entry.visibility === "internal";
   return (
     <li
       className={`rounded border p-3 ${internal ? "border-note-line bg-note" : "border-line bg-surface"}`}
     >
       <p className="mb-2 flex flex-wrap gap-x-2 text-xs text-muted">
-        <span className="font-semibold text-ink">{entry.author.name}</span>
+        <span className="font-semibold text-ink">{entry.author_name ?? entry.author.name}</span>
+        {entry.author_name && <span>{t("timeline.via", { name: entry.author.name })}</span>}
         <Time value={entry.created_at} />
         {internal && <span className="font-semibold text-warning">{internalLabel}</span>}
       </p>

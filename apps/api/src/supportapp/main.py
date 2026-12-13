@@ -5,7 +5,8 @@ from importlib.metadata import version
 
 from fastapi import APIRouter, FastAPI
 
-import supportapp.models  # noqa: F401
+import supportapp.models
+import supportapp.subscribers  # noqa: F401
 from supportapp.core.config import get_settings
 from supportapp.core.db import get_engine
 from supportapp.core.events import bus

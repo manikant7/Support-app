@@ -133,6 +133,7 @@
     "any": "Any",
     "newTicket": "New ticket",
     "empty": "No tickets match.",
+    "noProjects": "You have no projects yet. Ask an administrator for access.",
     "more": "Show more",
     "sorts": {
       "updated": "Last updated",
@@ -185,6 +186,7 @@
     "urgent": "Urgent"
   },
   "timeline": {
+    "via": "via {{name}}",
     "created": "created the ticket",
     "attached": "attached a file",
     "internal": "Internal note",

@@ -8,6 +8,9 @@ x-backend-dev: &backend-dev
     - ./apps/api/src:/repo/apps/api/src
     - ./apps/api/tests:/repo/apps/api/tests
     - ./apps/api/migrations:/repo/apps/api/migrations
+    - ./packages/connector-sdk:/repo/packages/connector-sdk
+    - ./packages/connector-jira:/repo/packages/connector-jira
+    - ./packages/connector-servicenow:/repo/packages/connector-servicenow
   environment:
     SUPPORTAPP_LOG_FORMAT: console
     # File change events do not cross from Windows and macOS hosts into containers.
@@ -18,7 +21,7 @@ services:
     <<: *backend-dev
   worker:
     <<: *backend-dev
-    command: ["watchfiles", "--filter", "python", "python -m supportapp.worker", "src"]
+    command: ["watchfiles", "--filter", "python", "python -m supportapp.worker", "src", "/repo/packages"]
   migrate:
     <<: *backend-dev
   demo:

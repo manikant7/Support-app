@@ -156,6 +156,25 @@ async def test_unknown_people_are_only_added_when_configured(
     assert (me["name"], me["role"]) == ("New Person", "customer")
 
 
+async def test_new_staff_start_without_projects(
+    world: World, client: AsyncClient, provider: Provider, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "oidc_default_role", "agent")
+    key = await world.ticket()
+    provider.claims |= {"email": "new@example.com", "name": "New Person"}
+    assert await sign_in(client, provider) == "/agent"
+    me = (await client.get("/api/v1/auth/me")).json()
+    assert (me["role"], me["all_projects"]) == ("agent", False)
+    assert (await client.get("/api/v1/projects")).json() == []
+    assert (await client.get(f"/api/v1/tickets/{key}")).status_code == 404
+
+    # Existing staff keep what they have when they first use single sign-on.
+    await client.post("/api/v1/auth/logout")
+    provider.claims |= {"email": "agent2@example.com", "sub": "person-9"}
+    await sign_in(client, provider)
+    assert (await client.get("/api/v1/auth/me")).json()["all_projects"] is True
+
+
 async def test_deactivated_users_are_refused(
     world: World, client: AsyncClient, provider: Provider
 ) -> None:

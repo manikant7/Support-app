@@ -4,6 +4,7 @@ Every query for tickets, comments or attachments on behalf of a user must use th
 """
 
 import re
+from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import ColumnElement, and_, or_, select, true
@@ -54,6 +55,16 @@ def ticket_relations() -> list[ORMOption]:
         load_person(Ticket.requester),
         load_person(Ticket.assignee),
     ]
+
+
+async def load_ticket(
+    session: AsyncSession, ticket_id: UUID, *, lock: bool = False
+) -> Ticket | None:
+    """For jobs, which act for nobody. Anything shown to a user must use `get_ticket`."""
+    statement = select(Ticket).where(Ticket.id == ticket_id).options(*ticket_relations())
+    if lock:
+        statement = statement.with_for_update(of=Ticket).execution_options(populate_existing=True)
+    return await session.scalar(statement)
 
 
 async def get_ticket(session: AsyncSession, user: User, key: str, *, lock: bool = False) -> Ticket:

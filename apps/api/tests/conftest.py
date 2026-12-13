@@ -15,7 +15,7 @@ from httpx import ASGITransport, AsyncClient, Response
 from psycopg import sql
 from sqlalchemy import make_url, text
 
-TEST_DATABASE = "supportapp_test"
+TEST_DATABASE = os.environ.get("TEST_DATABASE", "supportapp_test")
 
 # Set before anything imports supportapp, so no test can touch the development database.
 _server_url = make_url(os.environ["SUPPORTAPP_DATABASE_URL"]).set(drivername="postgresql")
@@ -23,6 +23,7 @@ os.environ["SUPPORTAPP_DATABASE_URL"] = _server_url.set(database=TEST_DATABASE).
     hide_password=False
 )
 os.environ["SUPPORTAPP_STORAGE_URL"] = "memory:///"
+os.environ["SUPPORTAPP_SECRET_KEY"] = "only-for-tests-and-long-enough-for-that"  # noqa: S105
 
 
 # These read the settings when they are imported.

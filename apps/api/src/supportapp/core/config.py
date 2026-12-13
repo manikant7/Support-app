@@ -2,7 +2,7 @@ from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DRIVER_SCHEME = "postgresql+psycopg://"
@@ -40,6 +40,13 @@ class Settings(BaseSettings):
     """Accept email addresses the provider does not mark as verified. Only safe when
     every account in the directory is managed by your organisation."""
 
+    secret_key: SecretStr = SecretStr("")
+    """Encrypts stored credentials for mail servers and other systems. At least 32 characters. To
+    replace it, put the new key before the old one, separated by a comma."""
+    allow_private_addresses: bool = True
+    """Whether webhooks and connectors may contact private networks. Link-local addresses, such as a
+    cloud's metadata service, are never contacted."""
+
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_format: Literal["json", "console"] = "json"
     db_pool_size: int = 5
@@ -53,6 +60,14 @@ class Settings(BaseSettings):
                 return _DRIVER_SCHEME + value.removeprefix(scheme)
         if not value.startswith(_DRIVER_SCHEME):
             raise ValueError("must be a PostgreSQL URL")
+        return value
+
+    @field_validator("secret_key")
+    @classmethod
+    def _long_keys(cls, value: SecretStr) -> SecretStr:
+        keys = value.get_secret_value()
+        if keys and any(len(key.strip()) < 32 for key in keys.split(",")):
+            raise ValueError("must have at least 32 characters")
         return value
 
     @field_validator("public_url")

@@ -7,8 +7,11 @@ requires-python = ">=3.14"
 dependencies = [
   "alembic>=1.20,<2",
   "argon2-cffi>=25.1",
+  "cryptography>=51",
   "fastapi>=0.168,<0.169",
   "httpx>=0.29",
+  "markdown-it-py>=4.3,<5",
+  "markdownify>=1.2,<2",
   "obstore>=0.12,<0.13",
   "procrastinate>=3.12,<4",
   "psycopg[binary,pool]>=3.3,<4",
@@ -17,6 +20,9 @@ dependencies = [
   "python-multipart>=0.0.34",
   "sqlalchemy[asyncio]>=2.1,<2.2",
   "structlog>=26.1",
+  "support-app-connector-jira",
+  "support-app-connector-sdk",
+  "support-app-connector-servicenow",
   "uvicorn[standard]>=0.56,<0.57",
 ]
 
@@ -29,6 +35,11 @@ dev = [
   "ruff>=0.17",
 ]
 
+[tool.uv.sources]
+support-app-connector-jira = { workspace = true }
+support-app-connector-sdk = { workspace = true }
+support-app-connector-servicenow = { workspace = true }
+
 [build-system]
 requires = ["hatchling>=1.33"]
 build-backend = "hatchling.build"
@@ -40,24 +51,26 @@ packages = ["src/supportapp"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
-testpaths = ["tests"]
+# Connectors are tested here too. Their test files need names that nothing else has.
+testpaths = [
+  "tests",
+  "../../packages/connector-sdk/tests",
+  "../../packages/connector-jira/tests",
+  "../../packages/connector-servicenow/tests",
+]
 filterwarnings = ["error"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "migrations"]
+files = [
+  "src",
+  "tests",
+  "migrations",
+  "../../packages/connector-sdk",
+  "../../packages/connector-jira",
+  "../../packages/connector-servicenow",
+]
 plugins = ["pydantic.mypy"]
-
-[tool.ruff]
-line-length = 100
-target-version = "py314"
-src = ["src", "tests"]
-
-[tool.ruff.lint]
-select = ["A", "ASYNC", "B", "C4", "DTZ", "E", "F", "I", "N", "PTH", "RUF", "S", "SIM", "T20", "UP", "W"]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
 
 # Layering rules. Extend these as modules are added.
 [tool.importlinter]
@@ -67,10 +80,17 @@ root_package = "supportapp"
 name = "core never depends on feature modules or entry points"
 type = "forbidden"
 source_modules = ["supportapp.core"]
-forbidden_modules = ["supportapp.modules", "supportapp.main", "supportapp.worker", "supportapp.cli", "supportapp.demo", "supportapp.models"]
+forbidden_modules = ["supportapp.modules", "supportapp.main", "supportapp.worker", "supportapp.cli", "supportapp.demo", "supportapp.models", "supportapp.subscribers"]
 
 [[tool.importlinter.contracts]]
 name = "feature modules depend only on the modules below them"
 type = "layers"
 containers = ["supportapp.modules"]
-layers = ["system | catalog | kb", "tickets", "sla", "projects", "identity"]
+layers = [
+  "system | catalog | kb | (notifications) | (automation) | (replies) | (webhooks) | (integrations)",
+  "email",
+  "tickets",
+  "sla",
+  "projects",
+  "identity",
+]

@@ -40,6 +40,12 @@ from supportapp.modules.tickets.access import (
     visible_entries,
     visible_tickets,
 )
+from supportapp.modules.tickets.activity import (
+    BY_AUTOMATION,
+    ActivityKind,
+    announce,
+    current_origin,
+)
 from supportapp.modules.tickets.models import (
     Attachment,
     Comment,
@@ -295,7 +301,7 @@ async def open_ticket(
     team_id: UUID | None = None,
 ) -> Ticket:
     """Does not check whether the actor may choose these values. `form` is the custom fields
-    that the actor was asked for."""
+    that the actor was asked for. Give none for a ticket that comes without a form."""
     if project.is_archived:
         raise _unprocessable("this project is archived")
     checked = check_values(form, values, complete=True)
@@ -331,7 +337,8 @@ async def open_ticket(
     await start_timers(session, ticket, now)
     session.add(ticket)
     await session.flush()
-    session.add(HistoryEntry(ticket_id=ticket.id, actor=actor, changes=[], created_at=now))
+    entry = HistoryEntry(ticket_id=ticket.id, actor=actor, changes=[], created_at=now)
+    await announce(session, ActivityKind.CREATED, ticket, actor, entry)
     await publish_change(session, ticket)
     return ticket
 
@@ -382,7 +389,8 @@ async def _apply(
         await update_timers(session, ticket, now, priority_changed="priority" in changed)
     ticket.version += 1
     ticket.updated_at = now
-    session.add(HistoryEntry(ticket_id=ticket.id, actor=actor, changes=changes, created_at=now))
+    entry = HistoryEntry(ticket_id=ticket.id, actor=actor, changes=changes, created_at=now)
+    await announce(session, ActivityKind.CHANGED, ticket, actor, entry)
     await publish_change(session, ticket)
 
 
@@ -409,15 +417,19 @@ async def update_ticket(
         wanted["type"] = await choose_type(session, project.id, wanted.pop("type_id"))
     if "status_id" in wanted:
         wanted["status"] = await choose_status(
-            session, project, ticket.status, wanted.pop("status_id")
+            session, actor, project, ticket.status, wanted.pop("status_id")
         )
     determined = priority_for(
         wanted.get("impact", ticket.impact), wanted.get("urgency", ticket.urgency)
     )
     if determined:
-        if wanted.get("priority", determined) is not determined:
+        if wanted.get("priority", determined) is determined:
+            wanted["priority"] = determined
+        elif actor.is_system and not wanted.keys() & {"impact", "urgency"}:
+            # Automation and other systems know only the priority. It would contradict these two.
+            wanted |= {"impact": None, "urgency": None}
+        else:
             raise _unprocessable("impact and urgency determine the priority of this ticket")
-        wanted["priority"] = determined
 
     changes: list[dict[str, str | None]] = []
     if values := wanted.pop("custom_fields", None):
@@ -453,13 +465,22 @@ async def after_entry(
             reopened = await first_status(session, ticket.project_id, StatusCategory.OPEN)
             await _apply(session, actor, ticket, {"status": reopened}, [])
             return  # This has announced the change.
-    elif visibility is Visibility.PUBLIC and actor.id != ticket.requester_id:
+    elif (
+        visibility is Visibility.PUBLIC
+        and actor.id != ticket.requester_id
+        and current_origin(session) != BY_AUTOMATION  # An automatic reply answers nothing.
+    ):
         await update_timers(session, ticket, now, responded=True)
     await publish_change(session, ticket)
 
 
 async def add_comment(
-    session: AsyncSession, actor: User, ticket: Ticket, data: CommentCreate
+    session: AsyncSession,
+    actor: User,
+    ticket: Ticket,
+    data: CommentCreate,
+    *,
+    author_name: str | None = None,
 ) -> Comment:
     """`ticket` must have been read with a lock."""
     check_entry_allowed(actor, ticket, data.visibility)
@@ -467,12 +488,12 @@ async def add_comment(
     comment = Comment(
         ticket_id=ticket.id,
         author=actor,
+        author_name=author_name,
         visibility=data.visibility,
         body=data.body,
         created_at=now,
     )
-    session.add(comment)
-    await session.flush()
+    await announce(session, ActivityKind.COMMENTED, ticket, actor, comment)
     await after_entry(session, actor, ticket, data.visibility, now)
     return comment
 

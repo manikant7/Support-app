@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE = ["docker", "compose", "-f", "compose.yaml", "-f", "deploy/compose/dev.yaml"]
+PYTHON = [".", "/repo/packages"]
 CLIENT = ROOT / "packages" / "api-client"
 OPENAPI = CLIENT / "openapi.json"
 SCHEMA = CLIENT / "src" / "schema.d.ts"
@@ -70,8 +71,8 @@ def format_code() -> None:
     compose("build", "api", "web")
     # Root, because on Linux the mounted files belong to the host user.
     as_root = ("--user", "root")
-    in_container("api", "ruff", "check", "--fix", "--exit-zero", options=as_root)
-    in_container("api", "ruff", "format", options=as_root)
+    in_container("api", "ruff", "check", "--fix", "--exit-zero", *PYTHON, options=as_root)
+    in_container("api", "ruff", "format", *PYTHON, options=as_root)
     in_container("web", "pnpm", "run", "format")
 
 
@@ -80,8 +81,8 @@ def check() -> None:
     compose("up", "--detach", "--wait", "postgres")
     failed = []
     for service, command in [
-        ("api", ["ruff", "format", "--check"]),
-        ("api", ["ruff", "check"]),
+        ("api", ["ruff", "format", "--check", *PYTHON]),
+        ("api", ["ruff", "check", *PYTHON]),
         ("api", ["mypy"]),
         ("api", ["lint-imports"]),
         ("api", ["pytest"]),

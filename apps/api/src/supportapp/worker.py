@@ -9,7 +9,8 @@ import tempfile
 import time
 from pathlib import Path
 
-import supportapp.models  # noqa: F401
+import supportapp.models
+import supportapp.subscribers  # noqa: F401
 from supportapp.core.config import get_settings
 from supportapp.core.db import get_engine
 from supportapp.core.jobs import job_app
