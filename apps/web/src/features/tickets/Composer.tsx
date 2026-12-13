@@ -6,6 +6,7 @@ import { api, ApiError, unwrap, type Schemas } from "../../api";
 import { Alert, Button, ErrorAlert, Field } from "../../components/ui";
 import { MentionField } from "./MentionField";
 import { withLinks, type Mention } from "./mentions";
+import { ReplyPicker } from "./ReplyPicker";
 
 type Visibility = Schemas["Visibility"];
 const visibilities: Visibility[] = ["public", "internal"];
@@ -134,6 +135,7 @@ export function Composer({ ticketKey: key, isStaff }: { ticketKey: string; isSta
         rows={4}
         maxLength={MAX_LENGTH}
       />
+      {isStaff && <ReplyPicker ticketKey={key} />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Field label={t("composer.attach")}>
           {(ids) => <input {...ids} ref={files} type="file" multiple className="file-input" />}

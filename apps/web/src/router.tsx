@@ -27,6 +27,7 @@ import {
   type SettingsSearch,
 } from "./features/admin/ProjectSettingsPage";
 import { CalendarsPage } from "./features/admin/sla";
+import { WebhooksPage } from "./features/admin/webhooks";
 import {
   ArticlePage,
   ArticlesPage,
@@ -52,6 +53,7 @@ import {
 import { CatalogItemPage, NewRequestPage } from "./features/portal/RequestForm";
 import { InboxPage, sorts, views, type InboxSearch } from "./features/tickets/InboxPage";
 import { NewTicketPage } from "./features/tickets/NewTicketPage";
+import { RepliesPage } from "./features/tickets/RepliesPage";
 import { priorities } from "./features/tickets/shared";
 import { TicketPage } from "./features/tickets/TicketPage";
 
@@ -259,6 +261,12 @@ const ticket = createRoute({
   component: TicketPage,
 });
 
+const replies = createRoute({
+  getParentRoute: () => staff,
+  path: "/agent/replies",
+  component: RepliesPage,
+});
+
 const admin = createRoute({
   getParentRoute: () => staff,
   path: "/admin",
@@ -317,6 +325,13 @@ const email = createRoute({
   beforeLoad: ({ context }) => allow(["admin"], context.me.role),
 });
 
+const webhooks = createRoute({
+  getParentRoute: () => admin,
+  path: "/webhooks",
+  component: WebhooksPage,
+  beforeLoad: ({ context }) => allow(["admin"], context.me.role),
+});
+
 const status = createRoute({
   getParentRoute: () => admin,
   path: "/status",
@@ -345,6 +360,7 @@ const routeTree = root.addChildren([
       inbox,
       newTicket,
       ticket,
+      replies,
       admin.addChildren([
         adminHome,
         projects,
@@ -354,6 +370,7 @@ const routeTree = root.addChildren([
         customers,
         people,
         email,
+        webhooks,
         status,
       ]),
     ]),

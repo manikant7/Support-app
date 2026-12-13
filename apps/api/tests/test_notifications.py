@@ -122,7 +122,7 @@ async def test_a_mention_is_told_in_the_application_and_by_email(
     assert emails == [
         (
             "agent2",
-            f"agent mentioned you: Broken *thing*",
+            "agent mentioned you: Broken *thing*",
             "agent mentioned you: **Broken \\*thing\\***\n\nCan you look, @agent2?\n\n"
             f"[{key}](http://localhost:8080/agent/tickets/{key}#comment-{comment['id']})",
         )

@@ -12,6 +12,7 @@ from supportapp.core.db import get_engine
 from supportapp.core.events import bus
 from supportapp.core.http import RequestProtection
 from supportapp.core.logging import configure_logging
+from supportapp.modules.automation import router as automation
 from supportapp.modules.catalog import router as catalog
 from supportapp.modules.email import router as email
 from supportapp.modules.identity import auth_router
@@ -19,9 +20,11 @@ from supportapp.modules.identity import router as identity
 from supportapp.modules.kb import router as kb
 from supportapp.modules.notifications import router as notifications
 from supportapp.modules.projects import router as projects
+from supportapp.modules.replies import router as replies
 from supportapp.modules.sla import router as sla
 from supportapp.modules.system import router as system
 from supportapp.modules.tickets import router as tickets
+from supportapp.modules.webhooks import router as webhooks
 
 
 @asynccontextmanager
@@ -47,9 +50,22 @@ def create_app() -> FastAPI:
         generate_unique_id_function=lambda route: route.name,
     )
     api = APIRouter(prefix="/api/v1")
-    for module in (auth_router, identity, projects, sla, tickets, catalog, kb, system, email):
+    for module in (
+        auth_router,
+        identity,
+        projects,
+        sla,
+        tickets,
+        catalog,
+        kb,
+        system,
+        automation,
+        email,
+        notifications,
+        replies,
+        webhooks,
+    ):
         api.include_router(module.router)
-    api.include_router(notifications.router)
     app.include_router(api)
     app.include_router(system.probes)
     app.add_middleware(RequestProtection)

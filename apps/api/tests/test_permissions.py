@@ -95,6 +95,27 @@ ACCESS = {
     "POST /api/v1/notifications/{notification_id}/read": SIGNED_IN,
     "GET /api/v1/notification-settings": SIGNED_IN,
     "PUT /api/v1/notification-settings": SIGNED_IN,
+    "GET /api/v1/projects/{key}/automation-rules": MANAGERS,
+    "POST /api/v1/projects/{key}/automation-rules": MANAGERS,
+    "PUT /api/v1/projects/{key}/automation-rules/order": MANAGERS,
+    "POST /api/v1/projects/{key}/automation-rules/try": MANAGERS,
+    "PUT /api/v1/automation-rules/{rule_id}": MANAGERS,
+    "PUT /api/v1/automation-rules/{rule_id}/enabled": MANAGERS,
+    "DELETE /api/v1/automation-rules/{rule_id}": MANAGERS,
+    "GET /api/v1/automation-rules/{rule_id}/runs": MANAGERS,
+    "GET /api/v1/canned-replies": STAFF,
+    "POST /api/v1/canned-replies": STAFF,
+    "PUT /api/v1/canned-replies/{reply_id}": STAFF,
+    "DELETE /api/v1/canned-replies/{reply_id}": STAFF,
+    "GET /api/v1/tickets/{key}/canned-replies": STAFF,
+    "GET /api/v1/webhooks": ADMINS,
+    "POST /api/v1/webhooks": ADMINS,
+    "PUT /api/v1/webhooks/{webhook_id}": ADMINS,
+    "DELETE /api/v1/webhooks/{webhook_id}": ADMINS,
+    "POST /api/v1/webhooks/{webhook_id}/secret": ADMINS,
+    "POST /api/v1/webhooks/{webhook_id}/test": ADMINS,
+    "GET /api/v1/webhooks/{webhook_id}/deliveries": ADMINS,
+    "POST /api/v1/webhook-deliveries/{delivery_id}/send": ADMINS,
 }
 BODIES: dict[str, dict[str, object]] = {
     # A wrong password would also answer 401, so this one is deliberately invalid.
@@ -142,6 +163,10 @@ async def test_access(
         direction="incoming",
         message_id=NOBODY_ID,
         notification_id=NOBODY_ID,
+        rule_id=NOBODY_ID,
+        reply_id=NOBODY_ID,
+        webhook_id=NOBODY_ID,
+        delivery_id=NOBODY_ID,
     )
     caller = client if role == "anonymous" else world[role]
 
