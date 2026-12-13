@@ -118,6 +118,12 @@ export const usersQuery = (q: string, limit: number) =>
     placeholderData: (previous) => previous,
   });
 
+/** Whether password links can be sent by email. */
+export const passwordEmailQuery = queryOptions({
+  queryKey: ["email", "password-links"],
+  queryFn: () => unwrap(api.GET("/api/v1/auth/forgot-password")),
+});
+
 const isClientError = (error: Error) => error instanceof ApiError && error.status < 500;
 
 /** `onSignedOut` runs when a session turns out to have ended. */

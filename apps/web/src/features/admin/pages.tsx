@@ -6,6 +6,7 @@ import {
   activeStaffQuery,
   api,
   customerOrgsQuery,
+  passwordEmailQuery,
   projectsQuery,
   teamsQuery,
   unwrap,
@@ -47,10 +48,22 @@ function PasswordLinkDialog({ user, onClose }: { user: User; onClose: () => void
         }),
       ),
   });
+  const canEmail = useQuery(passwordEmailQuery).data?.available;
+  const send = useMutation({
+    mutationFn: () =>
+      unwrap(
+        api.POST("/api/v1/users/{user_id}/password-email", {
+          params: { path: { user_id: user.id } },
+        }),
+      ),
+  });
   return (
     <Dialog title={t("admin.passwordLink")} onClose={onClose}>
       <div className="space-y-4">
-        <ErrorAlert error={create.error} />
+        <ErrorAlert error={create.error ?? send.error} />
+        <p role="status" className="text-sm">
+          {send.isSuccess && t("email.linkSent", { email: user.email })}
+        </p>
         {create.data ? (
           <>
             <p className="text-sm">
@@ -77,9 +90,27 @@ function PasswordLinkDialog({ user, onClose }: { user: User; onClose: () => void
             )}
           </>
         ) : (
-          <Button variant="primary" disabled={create.isPending} onClick={() => create.mutate()}>
-            {t("admin.passwordLink")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {canEmail && (
+              <Button
+                variant="primary"
+                disabled={send.isPending || send.isSuccess}
+                onClick={() => send.mutate()}
+              >
+                {t("email.sendLink")}
+              </Button>
+            )}
+            {/* A new link would end the one that was sent. */}
+            {!send.isSuccess && (
+              <Button
+                variant={canEmail ? "secondary" : "primary"}
+                disabled={create.isPending || send.isPending}
+                onClick={() => create.mutate()}
+              >
+                {t("admin.passwordLink")}
+              </Button>
+            )}
+          </div>
         )}
         <div className="flex justify-end">
           <Button onClick={onClose}>{t("common.close")}</Button>
