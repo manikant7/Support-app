@@ -42,6 +42,14 @@
     "account": "{{name}}, your account",
     "home": "Home"
   },
+  "help": {
+    "title": "Help",
+    "everyone": "For everyone",
+    "admins": "For administrators",
+    "all": "All help",
+    "guides": "Guides",
+    "contents": "Contents"
+  },
   "theme": {
     "label": "Theme",
     "system": "System",

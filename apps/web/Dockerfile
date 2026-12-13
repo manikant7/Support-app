@@ -10,6 +10,8 @@ RUN pnpm install --frozen-lockfile
 COPY apps/web apps/web
 COPY apps/e2e apps/e2e
 COPY packages/api-client packages/api-client
+# The help in the app is made from some of these.
+COPY docs docs
 EXPOSE 8080
 CMD ["pnpm", "--filter", "@support-app/web", "dev", "--host", "0.0.0.0"]
 

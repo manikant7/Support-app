@@ -405,8 +405,42 @@ test("signing out, and a session that ended elsewhere", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
+test("help opens beside what is being written, and leads to the right place", async ({ page }) => {
+  await signIn(page, "agent");
+  await page.goto("/agent/tickets/SUP-1");
+  const reply = page.getByLabel("Reply to the customer");
+  await reply.fill("Not finished");
+
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("link", { name: /^Help/ }).click();
+  const help = await opened;
+  await expect(help.getByRole("heading", { level: 1, name: "Help" })).toBeVisible();
+  await expect(reply).toHaveValue("Not finished");
+
+  await help.getByRole("link", { name: "Set up email" }).click();
+  const place = help.getByRole("heading", { name: "Set up email" });
+  await expect(place).toBeInViewport();
+  await expect(place).toBeFocused();
+  // Links between guides, and the start of the new one.
+  await help.getByRole("article").getByRole("link", { name: "Connect Jira Cloud" }).click();
+  await expect(
+    help.getByRole("heading", { level: 1, name: "Connect Jira Cloud" }),
+  ).toBeInViewport();
+  await help.goBack();
+  await expect(place).toBeInViewport();
+
+  // An address with a place in it also works when it is opened directly.
+  await help.goto("/help/jira#comments");
+  await expect(help.getByRole("heading", { name: "Comments", exact: true })).toBeInViewport();
+  const contents = help.getByRole("navigation", { name: "Contents" });
+  await contents.getByRole("link", { name: "Limits" }).click();
+  await expect(help.getByRole("heading", { name: "Limits" })).toBeInViewport();
+  await expect(contents.getByRole("link", { name: "Limits" })).toBeInViewport();
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`pages are accessible and fit a phone (${colorScheme})`, async ({ page }) => {
+    test.slow(); // Many pages.
     await page.emulateMedia({ colorScheme });
     /** Opens a page, or checks what is on the screen already if `path` is null. */
     const check = async (path: string | null, heading: string | RegExp, label = path) => {
@@ -476,6 +510,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check("/portal/requests", "My requests");
     await check("/portal/requests/SUP-1", /Checkout/);
     await check("/portal/new", "Something else");
+    await check("/help", "Help");
+    await check("/help/user-guide", "User guide");
+    await check("/help/jira", "Connect Jira Cloud");
+    await check("/help/servicenow", "Connect ServiceNow");
+    await check("/help/single-sign-on", "Single sign-on");
     await check("/articles", "Knowledge base");
     await page.getByRole("link", { name: "Reset your web shop password" }).click();
     await check(new URL(page.url()).pathname, /Reset/);

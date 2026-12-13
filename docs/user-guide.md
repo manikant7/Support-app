@@ -17,7 +17,7 @@ instead.
 **Contents**
 
 - [Words used here](#words-used-here)
-- [For everyone](#for-everyone): signing in, your account, writing text, mentions, notifications, searching articles
+- [For everyone](#for-everyone): signing in, finding help, your account, writing text, mentions, notifications, searching articles
 - [For customers](#for-customers): asking for help, following a request, using email
 - [For agents](#for-agents): the ticket list, working on a ticket, canned replies, following, service levels, articles
 - [For managers](#for-managers): projects, workflow, fields, service levels, catalogue, automation
@@ -62,6 +62,12 @@ If your organisation has not set up email, the page tells you to ask an administ
 
 You stay signed in on a device until you sign out, do not use it for 7 days, or signed in more than
 30 days ago. On a shared computer, always choose **Sign out** at the top right.
+
+### Find help
+
+Choose the **question mark** at the top right. The help opens in a separate tab, so nothing that you are writing is
+lost. It contains this guide, and the guides for administrators who connect Jira, ServiceNow or single sign-on. Choose a
+subject from the index, or search the open guide with Ctrl+F.
 
 ### Your account and the look of the pages
 

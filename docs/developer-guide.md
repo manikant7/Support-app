@@ -479,6 +479,15 @@ opened, ignores later refetches, and starts again after saving.
 Details of a ticket save at once. Longer texts have an edit button and remember the version from when editing began, so that a
 colleague's change is noticed.
 
+### Help
+
+The question mark in the header opens `/help`, which shows some of the files in `docs`. They are part of the build, so the help always
+belongs to the running version. `features/help/guides.ts` lists them. To add one for people who are not developers, add it there.
+
+- The index is made from the headings. `readHeadings` gives them the same IDs as GitHub, so links such as `[…](jira.md#comments)` work in both places.
+- Links to files that are not listed, such as this guide, appear as plain text in the app.
+- A test fails if a link in a guide leads to a heading that does not exist.
+
 ### Text, colours, accessibility
 
 - Put every visible word into `en.json`. Keys are typed, so a misspelt one is a type error.
