@@ -443,6 +443,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check("/agent/tickets/SUP-1", /Checkout/);
     await check("/agent/new", "New ticket");
     await check("/account", "Your account");
+    await check("/notifications", "Notifications");
     await check("/admin/people", "People");
     await check("/admin/projects", "Projects");
     for (const tab of ["workflow", "types", "fields", "sla", "catalog"]) {

@@ -21,6 +21,22 @@ test("user text cannot inject HTML, scripts or tracking images", () => {
   expect(screen.getByText("pixel")).toHaveAttribute("href", "https://evil.example/p.png");
 });
 
+test("mentions are shown as names, and those of the reader stand out", () => {
+  const id = (n: number) => `00000000-0000-0000-0000-00000000000${n}`;
+  const { container } = render(
+    <Markdown readerId={id(1)}>
+      {`[@Mina \\[x\\] \\*y\\* &#91;z&#93;](mention:${id(1)}) [@Jonas](mention:${id(2)})
+
+[@bad](mention:1) [@worse](mentions:${id(1)}) ![@image](mention:${id(1)})`}
+    </Markdown>,
+  );
+  expect(screen.getByText("@Mina [x] *y* [z]")).toHaveClass("mention", "mention-self");
+  expect(screen.getByText("@Jonas")).toHaveClass("mention");
+  expect(screen.getByText("@Jonas")).not.toHaveClass("mention-self");
+  expect(container.querySelectorAll(".mention")).toHaveLength(2);
+  expect(container.innerHTML).not.toContain("mention:");
+});
+
 test("times are relative for a week", () => {
   const now = Date.parse("2026-06-15T12:00:00Z");
   expect(formatTime("2026-06-15T11:59:40Z", "en", now)).toBe("now");

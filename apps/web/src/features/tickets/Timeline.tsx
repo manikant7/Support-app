@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { api, unwrap, type Schemas } from "../../api";
+import { api, meQuery, unwrap, type Schemas } from "../../api";
 import { Markdown } from "../../components/Markdown";
 import { Time } from "../../components/Time";
 import { Loaded } from "../../components/ui";
@@ -94,6 +95,9 @@ function Entry({
   const internal = entry.visibility === "internal";
   return (
     <li
+      // Where notifications lead to.
+      id={`comment-${entry.id}`}
+      tabIndex={-1}
       className={`rounded border p-3 ${internal ? "border-note-line bg-note" : "border-line bg-surface"}`}
     >
       <p className="mb-2 flex flex-wrap gap-x-2 text-xs text-muted">
@@ -126,6 +130,22 @@ function AttachmentLink({ file }: { file: Attachment }) {
   );
 }
 
+/** Shows the comment that the address asks for, once it is there. */
+function useScrollToComment(items: TimelineItem[] | undefined) {
+  const hash = useLocation({ select: (location) => location.hash });
+  const shown = useRef("");
+  useEffect(() => {
+    if (!hash.startsWith("comment-")) shown.current = "";
+    else if (hash !== shown.current) {
+      const element = document.getElementById(hash);
+      if (!element) return;
+      shown.current = hash; // Not again when something is added.
+      element.scrollIntoView?.({ block: "center" });
+      element.focus({ preventScroll: true });
+    }
+  }, [hash, items]);
+}
+
 /** For customers it has no changes, and is refreshed regularly instead of live. */
 export function Timeline({ ticketKey: key, isStaff }: { ticketKey: string; isStaff: boolean }) {
   const { t } = useTranslation();
@@ -143,6 +163,8 @@ export function Timeline({ ticketKey: key, isStaff }: { ticketKey: string; isSta
     },
     ...(isStaff ? {} : customerRefresh),
   });
+  const myId = useQuery(meQuery).data?.id;
+  useScrollToComment(timeline.data);
 
   return (
     <Loaded query={timeline}>
@@ -152,7 +174,7 @@ export function Timeline({ ticketKey: key, isStaff }: { ticketKey: string; isSta
             if (kind === "comment") {
               return (
                 <Entry key={entry.id} entry={entry} internalLabel={t("timeline.internal")}>
-                  <Markdown>{entry.body}</Markdown>
+                  <Markdown readerId={myId}>{entry.body}</Markdown>
                 </Entry>
               );
             }

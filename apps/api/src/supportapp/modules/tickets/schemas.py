@@ -114,6 +114,8 @@ class TicketUpdate(BaseModel):
 
 class CommentCreate(BaseModel):
     body: RequiredLongText
+    """Markdown. `[@Name](mention:ID)` mentions someone, at most 20 people. It becomes plain text if
+    that person cannot read the comment."""
     visibility: Visibility
     """Has no default, so that an internal note is never published by omission."""
 
@@ -126,6 +128,19 @@ class CommentOut(FromModel):
     visibility: Visibility
     body: str
     created_at: datetime
+
+
+class Mentionable(FromModel):
+    id: UUID
+    name: str
+    email: str | None
+    """Only shown to staff."""
+
+
+class MentionableOut(BaseModel):
+    people: list[Mentionable]
+    is_complete: bool
+    """Whether these are all who match. If so, a longer text needs no new request."""
 
 
 class AttachmentOut(FromModel):

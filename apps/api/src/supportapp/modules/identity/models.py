@@ -13,6 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     false,
     func,
+    text,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -32,6 +33,11 @@ class Role(StrEnum):
 
 
 STAFF_ROLES = [role for role in Role if role.is_staff]
+
+# Real people who can sign in. As SQL, because queries must contain exactly the condition of a
+# partial index to use it.
+CURRENT_STAFF = "role <> 'customer' AND is_active AND NOT is_system"
+CURRENT_CUSTOMER = "role = 'customer' AND is_active AND NOT is_system"
 
 
 class CustomerOrg(Base):
@@ -53,7 +59,23 @@ class User(Base):
     """Never deleted, because tickets refer to their authors. Deactivated instead."""
 
     __tablename__ = "user"
-    __table_args__ = (UniqueConstraint("oidc_issuer", "oidc_subject"),)
+    __table_args__ = (
+        UniqueConstraint("oidc_issuer", "oidc_subject"),
+        # For suggesting people while someone types. `person_words` is defined in migration 0006.
+        # Two indexes, because there are usually very few staff among very many customers.
+        Index(
+            "ix_user_staff_words",
+            text("person_words(name, email)"),
+            postgresql_using="gin",
+            postgresql_where=text(CURRENT_STAFF),
+        ),
+        Index(
+            "ix_user_customer_words",
+            text("person_words(name, email)"),
+            postgresql_using="gin",
+            postgresql_where=text(CURRENT_CUSTOMER),
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
     email: Mapped[str] = mapped_column(String(320), unique=True)

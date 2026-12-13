@@ -16,6 +16,7 @@ from supportapp.core.db import get_engine
 from supportapp.core.jobs import job_app
 from supportapp.core.logging import configure_logging
 from supportapp.modules.identity import tasks as identity_tasks  # noqa: F401 - registers tasks
+from supportapp.modules.notifications import tasks as notification_tasks  # noqa: F401
 from supportapp.modules.system import tasks as system_tasks
 from supportapp.modules.tickets import tasks as ticket_tasks  # noqa: F401
 

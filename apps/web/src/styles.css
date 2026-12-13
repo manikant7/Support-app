@@ -56,6 +56,12 @@
     a {
       @apply text-accent underline;
     }
+    .mention {
+      @apply rounded border border-line-strong bg-surface px-1 font-medium text-accent;
+    }
+    .mention-self {
+      @apply border-accent bg-accent font-bold text-on-accent;
+    }
     ul {
       @apply list-disc pl-5;
     }

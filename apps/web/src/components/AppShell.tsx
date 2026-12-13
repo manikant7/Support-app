@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api, meQuery, unwrap } from "../api";
+import { NotificationBell } from "../features/notifications/NotificationBell";
 import { useLiveUpdates } from "../live";
 import { ThemeSelect } from "./ThemeSelect";
 import { Button } from "./ui";
@@ -30,6 +31,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const me = useQuery(meQuery).data;
   const isStaff = me && me.role !== "customer";
+  useLiveUpdates(isStaff === true);
   const signOut = useMutation({
     mutationFn: () => unwrap(api.POST("/api/v1/auth/logout")),
     onSuccess: async () => {
@@ -76,6 +78,7 @@ export function AppShell() {
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-4">
           <ThemeSelect />
+          <NotificationBell isStaff={isStaff === true} />
           {me && (
             <Link
               to="/account"
@@ -95,12 +98,6 @@ export function AppShell() {
       </main>
     </>
   );
-}
-
-/** Keeps tickets up to date on every page for staff. */
-export function StaffArea() {
-  useLiveUpdates();
-  return <Outlet />;
 }
 
 const adminLinks = [

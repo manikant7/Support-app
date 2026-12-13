@@ -147,7 +147,11 @@ class SlaTimer(Base):
     """
 
     __tablename__ = "sla_timer"
-    __table_args__ = (UniqueConstraint("ticket_id", "metric"),)
+    __table_args__ = (
+        UniqueConstraint("ticket_id", "metric"),
+        # For warnings. Most timers have finished, and are not in it.
+        Index(None, "due_at", postgresql_where=text("due_at IS NOT NULL")),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
     ticket_id: Mapped[UUID] = mapped_column(ForeignKey("ticket.id", ondelete="CASCADE"))

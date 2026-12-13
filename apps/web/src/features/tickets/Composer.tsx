@@ -3,10 +3,14 @@ import type { TFunction } from "i18next";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, unwrap, type Schemas } from "../../api";
-import { Alert, Button, ErrorAlert, Field, TextAreaField } from "../../components/ui";
+import { Alert, Button, ErrorAlert, Field } from "../../components/ui";
+import { MentionField } from "./MentionField";
+import { withLinks, type Mention } from "./mentions";
 
 type Visibility = Schemas["Visibility"];
 const visibilities: Visibility[] = ["public", "internal"];
+/** The server accepts 50,000 characters. This leaves room for the links to 20 people. */
+const MAX_LENGTH = 49_000;
 
 async function uploadFile(key: string, file: File, visibility: Visibility): Promise<void> {
   const body = new FormData();
@@ -41,6 +45,7 @@ export function Composer({ ticketKey: key, isStaff }: { ticketKey: string; isSta
   const client = useQueryClient();
   const [visibility, setVisibility] = useState<Visibility>("public");
   const [body, setBody] = useState("");
+  const [mentions, setMentions] = useState<Mention[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
   const files = useRef<HTMLInputElement>(null);
 
@@ -50,11 +55,12 @@ export function Composer({ ticketKey: key, isStaff }: { ticketKey: string; isSta
         await unwrap(
           api.POST("/api/v1/tickets/{key}/comments", {
             params: { path: { key } },
-            body: { body, visibility },
+            body: { body: withLinks(body, mentions), visibility },
           }),
         );
         // Cleared now, so that a failing file cannot cause the text to be sent twice.
         setBody("");
+        setMentions([]);
       }
       const failed = await uploadFiles(t, key, files.current?.files ?? [], visibility);
       if (files.current) files.current.value = "";
@@ -87,7 +93,10 @@ export function Composer({ ticketKey: key, isStaff }: { ticketKey: string; isSta
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) submit();
       }}
     >
-      <ErrorAlert error={send.error} messages={{ 409: t("portal.closed") }} />
+      <ErrorAlert
+        error={send.error}
+        messages={{ 409: t("portal.closed"), 422: t("notifications.mentions.refused") }}
+      />
       {fileErrors.map((message) => (
         <Alert key={message}>{message}</Alert>
       ))}
@@ -108,7 +117,9 @@ export function Composer({ ticketKey: key, isStaff }: { ticketKey: string; isSta
           ))}
         </fieldset>
       )}
-      <TextAreaField
+      <MentionField
+        ticketKey={key}
+        visibility={visibility}
         label={t(
           internal
             ? "composer.internalLabel"
@@ -117,9 +128,11 @@ export function Composer({ ticketKey: key, isStaff }: { ticketKey: string; isSta
               : "composer.customerLabel",
         )}
         value={body}
-        onChange={(event) => setBody(event.target.value)}
+        chosen={mentions}
+        onChange={setBody}
+        onChoose={setMentions}
         rows={4}
-        maxLength={50_000}
+        maxLength={MAX_LENGTH}
       />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Field label={t("composer.attach")}>

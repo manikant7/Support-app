@@ -76,6 +76,15 @@ ACCESS = {
     "GET /api/v1/tickets/{key}/history": STAFF,
     "GET /api/v1/events": STAFF,
     "GET /api/v1/system/status": ADMINS,
+    "GET /api/v1/tickets/{key}/mentionable": SIGNED_IN,
+    "GET /api/v1/tickets/{key}/following": STAFF,
+    "PUT /api/v1/tickets/{key}/following": STAFF,
+    "GET /api/v1/notifications": SIGNED_IN,
+    "GET /api/v1/notifications/unread": SIGNED_IN,
+    "POST /api/v1/notifications/read": SIGNED_IN,
+    "POST /api/v1/notifications/{notification_id}/read": SIGNED_IN,
+    "GET /api/v1/notification-settings": SIGNED_IN,
+    "PUT /api/v1/notification-settings": SIGNED_IN,
 }
 BODIES: dict[str, dict[str, object]] = {
     # A wrong password would also answer 401, so this one is deliberately invalid.
@@ -119,6 +128,7 @@ async def test_access(
         calendar_id=NOBODY_ID,
         item_id=NOBODY_ID,
         article_id=NOBODY_ID,
+        notification_id=NOBODY_ID,
     )
     caller = client if role == "anonymous" else world[role]
 

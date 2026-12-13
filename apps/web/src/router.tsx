@@ -11,7 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { meQuery, type Role } from "./api";
-import { AdminArea, AppShell, StaffArea } from "./components/AppShell";
+import { AdminArea, AppShell } from "./components/AppShell";
 import { Button, ErrorAlert } from "./components/ui";
 import {
   CustomersPage,
@@ -33,6 +33,7 @@ import {
   type ArticlesSearch,
 } from "./features/articles/pages";
 import { AccountPage, LoginPage, SetPasswordPage, type LoginSearch } from "./features/auth/pages";
+import { NotificationsPage } from "./features/notifications/NotificationsPage";
 import {
   CatalogPage,
   PortalPage,
@@ -206,10 +207,15 @@ const account = createRoute({
   component: AccountPage,
 });
 
+const notifications = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/notifications",
+  component: NotificationsPage,
+});
+
 const staff = createRoute({
   getParentRoute: () => signedIn,
   id: "staff",
-  component: StaffArea,
   beforeLoad: ({ context }) => allow(staffRoles, context.me.role),
 });
 
@@ -313,6 +319,7 @@ const routeTree = root.addChildren([
     newArticle,
     article,
     account,
+    notifications,
     staff.addChildren([
       inbox,
       newTicket,

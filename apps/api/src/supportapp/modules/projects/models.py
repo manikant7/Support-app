@@ -73,7 +73,9 @@ project_access = Table(
     "project_access",
     Base.metadata,
     Column("user_id", ForeignKey("user.id", ondelete="CASCADE"), primary_key=True),
-    Column("project_id", ForeignKey("project.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "project_id", ForeignKey("project.id", ondelete="CASCADE"), primary_key=True, index=True
+    ),
 )
 """The projects of staff who do not work in all of them."""
 

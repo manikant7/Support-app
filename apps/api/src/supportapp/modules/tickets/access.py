@@ -7,13 +7,13 @@ import re
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import ColumnElement, and_, or_, select, true
+from sqlalchemy import ColumnElement, and_, or_, select, text, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, joinedload, selectinload
 from sqlalchemy.orm.interfaces import ORMOption
 
-from supportapp.modules.identity.models import User
-from supportapp.modules.projects.access import in_visible_project
+from supportapp.modules.identity.models import CURRENT_CUSTOMER, CURRENT_STAFF, User
+from supportapp.modules.projects.access import in_visible_project, works_in
 from supportapp.modules.projects.models import Project
 from supportapp.modules.tickets.models import Attachment, Comment, Ticket, Visibility
 
@@ -35,6 +35,18 @@ def visible_tickets(user: User) -> ColumnElement[bool]:
 def visible_entries(user: User, model: type[Comment] | type[Attachment]) -> ColumnElement[bool]:
     """Customers never see internal notes or files."""
     return true() if user.role.is_staff else model.visibility == Visibility.PUBLIC
+
+
+def readers(ticket: Ticket, visibility: Visibility) -> list[ColumnElement[bool]]:
+    """The reverse of the two above: who can see what is written on a ticket. A user belongs to them
+    if any of these conditions holds. They are separate, because each has an index of its own."""
+    groups = [and_(text(CURRENT_STAFF), works_in(ticket.project_id))]
+    if visibility is Visibility.PUBLIC and ticket.project.customer_visible:
+        customer = text(CURRENT_CUSTOMER)
+        groups.append(and_(customer, User.id == ticket.requester_id))
+        if ticket.customer_org_id is not None:
+            groups.append(and_(customer, User.customer_org_id == ticket.customer_org_id))
+    return groups
 
 
 def load_person(

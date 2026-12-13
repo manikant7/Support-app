@@ -31,6 +31,7 @@ import {
   TextField,
 } from "../../components/ui";
 import { SuggestedArticles } from "../articles/SuggestedArticles";
+import { FollowButton } from "../notifications/FollowButton";
 import { Composer } from "./Composer";
 import { levels, priorities, TimerLabel, type Level, type Priority } from "./shared";
 import { Timeline } from "./Timeline";
@@ -370,6 +371,7 @@ export function TicketPage() {
               </section>
             </div>
             <div className="space-y-6">
+              <FollowButton ticketKey={data.key} />
               <Loaded query={config}>
                 {(settings) => <TicketDetails ticket={data} config={settings} />}
               </Loaded>

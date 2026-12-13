@@ -46,6 +46,7 @@ from supportapp.modules.tickets.activity import (
     announce,
     current_origin,
 )
+from supportapp.modules.tickets.mentions import check_mentions
 from supportapp.modules.tickets.models import (
     Attachment,
     Comment,
@@ -484,13 +485,14 @@ async def add_comment(
 ) -> Comment:
     """`ticket` must have been read with a lock."""
     check_entry_allowed(actor, ticket, data.visibility)
+    body = await check_mentions(session, actor, ticket, data.visibility, data.body)
     now = datetime.now(UTC)
     comment = Comment(
         ticket_id=ticket.id,
         author=actor,
         author_name=author_name,
         visibility=data.visibility,
-        body=data.body,
+        body=body,
         created_at=now,
     )
     await announce(session, ActivityKind.COMMENTED, ticket, actor, comment)
