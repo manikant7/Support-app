@@ -289,9 +289,7 @@ function DeliveryItem({ delivery }: { delivery: Delivery }) {
       {delivery.detail && (
         <details className="text-xs">
           <summary className="cursor-pointer">{t("automation.webhooks.answer")}</summary>
-          <pre className="mt-1 max-h-40 overflow-y-auto rounded bg-canvas p-2 whitespace-pre-wrap">
-            {delivery.detail}
-          </pre>
+          <pre className="mt-1 rounded bg-canvas p-2 whitespace-pre-wrap">{delivery.detail}</pre>
         </details>
       )}
     </li>

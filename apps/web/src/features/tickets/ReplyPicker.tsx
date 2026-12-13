@@ -107,15 +107,19 @@ export function ReplyPicker({ ticketKey: key }: { ticketKey: string }) {
     gcTime: 0,
   });
 
-  // Closing the dialog gives the focus back to the button, so the text has to wait for that.
   useEffect(() => {
+    const text = picked.current;
     const textarea = button.current?.form?.querySelector("textarea");
-    if (open || picked.current === null || !textarea) return;
-    textarea.focus();
-    textarea.setRangeText(picked.current, textarea.selectionStart, textarea.selectionEnd, "end");
-    // React does not notice changes by scripts.
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    if (open || text === null || !textarea) return;
     picked.current = null;
+    // Not at once: closing the dialog gives the focus back to the button, and React would move the
+    // caret if the text changed while it is still rendering.
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setRangeText(text, textarea.selectionStart, textarea.selectionEnd, "end");
+      // React does not notice changes by scripts.
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
   }, [open]);
 
   return (
