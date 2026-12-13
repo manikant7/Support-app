@@ -3,6 +3,7 @@
 Add a system by adding its `FakeRemote` to `REMOTES`. Only that interface is used here.
 """
 
+import asyncio
 import os
 import random
 from collections import Counter
@@ -16,6 +17,7 @@ from conftest import World
 from supportapp.modules.integrations.run import LEASE, SETTLE
 from supportapp_connectors import FieldPurpose, RemoteRejected
 from supportapp_connectors.testing import FakeRemote, MemoryFakeRemote
+from supportapp_jira.testing import FakeJira
 from supportapp_servicenow.testing import FakeServiceNow
 from sync_harness import (
     CONNECTIONS,
@@ -35,6 +37,8 @@ REMOTES: dict[str, Callable[[], FakeRemote]] = {
     "memory": MemoryFakeRemote,
     "minimal": lambda: MemoryFakeRemote(minimal=True),
     "servicenow": FakeServiceNow,
+    "jira": FakeJira,
+    "jira-software": lambda: FakeJira("software"),
 }
 SEEDS = int(os.environ.get("SYNC_SEEDS", "3"))
 """How many random stories to tell with each. Use many after changing the engine."""
@@ -227,6 +231,8 @@ async def test_the_same_field_on_both_sides(
     remote_id = (await linked.there(key)).id
 
     for side in ("there", "here") if last == "here" else ("here", "there"):
+        if rule == "newest":
+            await asyncio.sleep(1.1)  # Some systems only know whole seconds.
         if side == "here":
             await edit_here(linked.world, key, title="Edited here")
         else:
@@ -402,6 +408,36 @@ async def test_internal_notes_are_sent_as_such_if_that_is_wanted(
     assert comment.internal
     assert "Secret" in comment.body
     assert await remote.connector().list_attachments((await linked.there(key)).id) == []
+
+
+async def test_a_project_that_refuses_internal_notes(lab: Lab, remote: FakeRemote) -> None:
+    """Although its system has them in general."""
+    if not remote.connector().capabilities.internal_comments:
+        pytest.skip("not supported")
+    linked = await lab.connect(remote)
+    world = lab.world
+    key = await pair(linked)
+    await linked.request("PATCH", f"{LINKS}/{linked.link_id}", {"send_internal": True})
+
+    def refuse(name: str, _: tuple[Any, ...], internal: bool) -> None:
+        if name == "add_comment" and internal:
+            raise RemoteRejected("this project has no internal comments")
+
+    lab.faults.on_call = refuse
+    await comment_here(world, key, "Secret", internal=True)
+    await comment_here(world, key, "Public")
+    await edit_here(world, key, title="Changed")
+    await lab.settle()
+    await check_same(linked, key)
+    assert ["Public" in comment.body for comment in await linked.comments_there(key)] == [True]
+    [link] = (await world["agent"].get(f"/api/v1/tickets/{key}/links")).json()
+    assert "this project has no internal comments" in link["problems"][0]
+    lab.faults.calls.clear()
+    await linked.mark_due(key)
+    await lab.settle()
+    assert lab.faults.writes == []
+    shown = await linked.request("GET", f"{CONNECTIONS}/{linked.connection_id}")
+    assert shown["health"] == "ok"
 
 
 async def test_their_internal_comments_are_never_shown_to_customers(linked: Linked) -> None:
@@ -625,7 +661,7 @@ async def test_one_refused_field_does_not_stop_the_others(linked: Linked) -> Non
     key = await pair(linked)
     status = linked.status
 
-    def refuse(name: str, args: tuple[Any, ...]) -> None:
+    def refuse(name: str, args: tuple[Any, ...], _: bool) -> None:
         if name == "update_ticket" and status in args[1]:
             raise RemoteRejected("the workflow does not allow this")
 
@@ -658,7 +694,7 @@ async def test_one_refused_field_does_not_stop_the_others(linked: Linked) -> Non
 async def test_a_refused_creation_and_comment_can_be_tried_again(linked: Linked) -> None:
     lab, world = linked.lab, linked.world
 
-    def refuse(name: str, _: tuple[Any, ...]) -> None:
+    def refuse(name: str, *_: object) -> None:
         if name in ("create_ticket", "add_comment"):
             raise RemoteRejected("a field is missing")
 
@@ -692,7 +728,7 @@ async def test_a_bug_in_one_ticket_does_not_stop_the_others(linked: Linked) -> N
     second = await pair(linked)
     bad = (await linked.there(first)).id
 
-    def break_one(_: str, args: tuple[Any, ...]) -> None:
+    def break_one(_: str, args: tuple[Any, ...], internal: bool) -> None:
         if args and args[0] == bad:
             raise KeyError("secret-token")
 
@@ -931,8 +967,6 @@ async def test_a_worker_dies_after_every_single_step(
 
 async def test_two_runs_at_the_same_time(linked: Linked) -> None:
     """Such as when a worker is thought dead, but is only slow."""
-    import asyncio
-
     from supportapp.modules.integrations.engine import sync_ticket
 
     key = await linked.world.ticket(by="agent", title="Shared")

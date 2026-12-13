@@ -42,6 +42,13 @@ import {
   type RequestsSearch,
 } from "./features/portal/pages";
 import { CatalogItemPage, NewRequestPage } from "./features/portal/RequestForm";
+import {
+  ConnectionPage,
+  connectionTabs,
+  type ConnectionSearch,
+} from "./features/integrations/ConnectionPage";
+import { ConnectionsPage } from "./features/integrations/ConnectionsPage";
+import { LinkPage } from "./features/integrations/LinkPage";
 import { InboxPage, sorts, views, type InboxSearch } from "./features/tickets/InboxPage";
 import { NewTicketPage } from "./features/tickets/NewTicketPage";
 import { priorities } from "./features/tickets/shared";
@@ -291,6 +298,30 @@ const people = createRoute({
   beforeLoad: ({ context }) => allow(["admin"], context.me.role),
 });
 
+const connections = createRoute({
+  getParentRoute: () => admin,
+  path: "/connections",
+  component: ConnectionsPage,
+  beforeLoad: ({ context }) => allow(["admin"], context.me.role),
+});
+
+const connection = createRoute({
+  getParentRoute: () => admin,
+  path: "/connections/$id",
+  component: ConnectionPage,
+  validateSearch: (search: Record<string, unknown>): ConnectionSearch => ({
+    tab: oneOf(connectionTabs, search.tab),
+  }),
+  beforeLoad: ({ context }) => allow(["admin"], context.me.role),
+});
+
+const projectLink = createRoute({
+  getParentRoute: () => admin,
+  path: "/connections/$id/links/$linkId",
+  component: LinkPage,
+  beforeLoad: ({ context }) => allow(["admin"], context.me.role),
+});
+
 const status = createRoute({
   getParentRoute: () => admin,
   path: "/status",
@@ -325,6 +356,9 @@ const routeTree = root.addChildren([
         teams,
         customers,
         people,
+        connections,
+        connection,
+        projectLink,
         status,
       ]),
     ]),

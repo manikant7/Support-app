@@ -366,6 +366,362 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations/conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sync Conflicts */
+        get: operations["list_sync_conflicts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connections */
+        get: operations["list_connections"];
+        put?: never;
+        /** Create Connection */
+        post: operations["create_connection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/connections/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Connection */
+        get: operations["get_connection"];
+        put?: never;
+        post?: never;
+        /** Delete Connection */
+        delete: operations["delete_connection"];
+        options?: never;
+        head?: never;
+        /** Update Connection */
+        patch: operations["update_connection"];
+        trace?: never;
+    };
+    "/api/v1/integrations/connections/{connection_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Project Link
+         * @description A draft. Nothing is copied until it is started.
+         */
+        post: operations["create_project_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/connections/{connection_id}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Remote People
+         * @description Everyone that a synchronised ticket has mentioned.
+         */
+        get: operations["list_remote_people"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/connections/{connection_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry All
+         * @description Try everything again that has failed.
+         */
+        post: operations["retry_all"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/connections/{connection_id}/scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Remote Scopes
+         * @description The parts of the other system that can be linked to a project.
+         */
+        get: operations["list_remote_scopes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/connections/{connection_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Connection */
+        post: operations["test_connection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/connections/{connection_id}/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive Webhook
+         * @description Called by the other system. Only says whether the signature is right.
+         */
+        post: operations["receive_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/connectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connectors */
+        get: operations["list_connectors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sync Issues */
+        get: operations["list_sync_issues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Project Link */
+        get: operations["get_project_link"];
+        put?: never;
+        post?: never;
+        /** Delete Project Link */
+        delete: operations["delete_project_link"];
+        options?: never;
+        head?: never;
+        /** Update Project Link */
+        patch: operations["update_project_link"];
+        trace?: never;
+    };
+    "/api/v1/integrations/links/{link_id}/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Mapping
+         * @description Reads the fields from the other system each time, because people change them.
+         */
+        get: operations["get_mapping"];
+        /** Replace Mapping */
+        put: operations["replace_mapping"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/links/{link_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Project Link
+         * @description What starting would do. Changes nothing on either side.
+         */
+        post: operations["preview_project_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/links/{link_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Project Link */
+        post: operations["start_project_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sync Log
+         * @description Newest first. `key` is that of a ticket, on either side.
+         */
+        get: operations["list_sync_log"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose User For Person */
+        put: operations["choose_user_for_person"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/tickets/{external_link_id}/detach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Detach Linked Ticket
+         * @description End the synchronisation of one ticket. Both tickets stay.
+         */
+        post: operations["detach_linked_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/tickets/{external_link_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Linked Ticket */
+        post: operations["retry_linked_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -652,6 +1008,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{key}/conflicts/{conflict_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Sync Conflict */
+        post: operations["resolve_sync_conflict"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{key}/history": {
         parameters: {
             query?: never;
@@ -663,6 +1036,40 @@ export interface paths {
         get: operations["get_history"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ticket Links */
+        get: operations["list_ticket_links"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/links/{external_link_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Ticket Now */
+        post: operations["sync_ticket_now"];
         delete?: never;
         options?: never;
         head?: never;
@@ -981,6 +1388,13 @@ export interface components {
             /** Summary */
             summary: string;
         };
+        /** ChoiceOut */
+        ChoiceOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** CommentCreate */
         CommentCreate: {
             /** Body */
@@ -1008,6 +1422,145 @@ export interface components {
         };
         /** @enum {string} */
         ComponentState: "ok" | "unavailable";
+        /** ConflictChoice */
+        ConflictChoice: {
+            /** Revision */
+            revision: number;
+            side: components["schemas"]["Side"];
+        };
+        /** ConflictOut */
+        ConflictOut: {
+            choice: components["schemas"]["Side"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Local Field */
+            local_field: string;
+            /** Local Text */
+            local_text: string;
+            /** Remote Text */
+            remote_text: string;
+            /** Revision */
+            revision: number;
+        };
+        /**
+         * ConflictRule
+         * @description Who wins if both sides have changed a field.
+         * @enum {string}
+         */
+        ConflictRule: "local" | "remote" | "newest" | "ask";
+        /** ConnectionCreate */
+        ConnectionCreate: {
+            /** Config */
+            config: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+        };
+        /** ConnectionOut */
+        ConnectionOut: {
+            /** Blocked Until */
+            blocked_until: string | null;
+            /** Config */
+            config: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Conflicts */
+            conflicts: number;
+            /** Connector */
+            connector: string;
+            health: components["schemas"]["Health"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Last Error */
+            last_error: string | null;
+            /** Last Error At */
+            last_error_at: string | null;
+            /** Last Success At */
+            last_success_at: string | null;
+            /** Links */
+            links: components["schemas"]["ProjectLinkOut"][];
+            /** Name */
+            name: string;
+            pause_reason: components["schemas"]["PauseReason"] | null;
+            /** Problems */
+            problems: number;
+            /** Stored Secrets */
+            stored_secrets: string[];
+            /** Waiting */
+            waiting: number;
+            /** Webhook Url */
+            webhook_url: string | null;
+        };
+        /**
+         * ConnectionUpdate
+         * @description Only the fields that are sent are changed. The defaults are never used.
+         */
+        ConnectionUpdate: {
+            /**
+             * Clear Secrets
+             * @default []
+             */
+            clear_secrets?: string[];
+            /**
+             * Config
+             * @default {}
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /**
+             * Name
+             * @default
+             */
+            name?: string;
+            /**
+             * Paused
+             * @default false
+             */
+            paused?: boolean;
+        };
+        /**
+         * ConnectorOut
+         * @description An installed connector.
+         */
+        ConnectorOut: {
+            /** Attachments */
+            attachments: boolean;
+            /** Config Schema */
+            config_schema: {
+                [key: string]: unknown;
+            };
+            /** Internal Comments */
+            internal_comments: boolean;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Secret Fields */
+            secret_fields: string[];
+            /** Webhook Help */
+            webhook_help: string;
+            /** Webhooks */
+            webhooks: boolean;
+        };
         /** CustomFieldIn */
         CustomFieldIn: {
             /**
@@ -1063,6 +1616,11 @@ export interface components {
             /** Fields */
             fields: components["schemas"]["CustomFieldIn"][];
         };
+        /**
+         * Direction
+         * @enum {string}
+         */
+        Direction: "in" | "out" | "both";
         /** FieldChange */
         FieldChange: {
             /** Field */
@@ -1073,6 +1631,17 @@ export interface components {
             old: string | null;
         };
         /**
+         * FieldKind
+         * @enum {string}
+         */
+        FieldKind: "text" | "markdown" | "number" | "boolean" | "date" | "datetime" | "choice" | "person";
+        /**
+         * FieldPurpose
+         * @description Which field of ours a remote field corresponds to, to suggest a mapping.
+         * @enum {string}
+         */
+        FieldPurpose: "title" | "description" | "status" | "priority" | "type" | "assignee" | "requester";
+        /**
          * FieldType
          * @enum {string}
          */
@@ -1082,6 +1651,11 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * Health
+         * @enum {string}
+         */
+        Health: "unused" | "ok" | "degraded" | "limited" | "paused";
         /** HistoryEntryOut */
         HistoryEntryOut: {
             actor: components["schemas"]["Ref"];
@@ -1098,6 +1672,54 @@ export interface components {
              */
             id: string;
         };
+        /**
+         * ImportMode
+         * @description Which of the remote tickets that exist at the start come here.
+         * @enum {string}
+         */
+        ImportMode: "new" | "unfinished" | "all";
+        /**
+         * ImportProgress
+         * @description Of the tickets that existed at the start.
+         */
+        ImportProgress: {
+            /** Found */
+            found: number;
+            /** Is Listed */
+            is_listed: boolean;
+            /** Waiting */
+            waiting: number;
+        };
+        /**
+         * IssueOut
+         * @description A ticket that could not be synchronised completely.
+         */
+        IssueOut: {
+            connection: components["schemas"]["Ref"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Problems */
+            problems: string[];
+            /** Remote Key */
+            remote_key: string | null;
+            /** Remote Url */
+            remote_url: string | null;
+            /** Retry At */
+            retry_at: string | null;
+            review: components["schemas"]["Review"] | null;
+            /** Ticket Key */
+            ticket_key: string | null;
+        };
+        /** IssuesOut */
+        IssuesOut: {
+            /** Items */
+            items: components["schemas"]["IssueOut"][];
+            /** Total */
+            total: number;
+        };
         JsonValue: unknown;
         /**
          * Level
@@ -1105,12 +1727,108 @@ export interface components {
          * @enum {string}
          */
         Level: "low" | "medium" | "high";
+        /**
+         * LinkState
+         * @enum {string}
+         */
+        LinkState: "draft" | "active" | "paused";
+        /** LocalFieldOut */
+        LocalFieldOut: {
+            /** Choices */
+            choices: components["schemas"]["ChoiceOut"][];
+            /** Id */
+            id: string;
+            /** Kinds */
+            kinds: components["schemas"]["FieldKind"][];
+            /** Name */
+            name: string | null;
+        };
+        /**
+         * LogLevel
+         * @enum {string}
+         */
+        LogLevel: "info" | "warning" | "error";
+        /** LogOut */
+        LogOut: {
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            level: components["schemas"]["LogLevel"];
+            /** Message */
+            message: string;
+            /** Remote Key */
+            remote_key: string | null;
+            /** Ticket Key */
+            ticket_key: string | null;
+        };
+        /** LogPage */
+        LogPage: {
+            /** Items */
+            items: components["schemas"]["LogOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** LoginIn */
         LoginIn: {
             /** Email */
             email: string;
             /** Password */
             password: string;
+        };
+        /** MappingIn */
+        MappingIn: {
+            /** @default newest */
+            conflict?: components["schemas"]["ConflictRule"];
+            /** @default both */
+            direction?: components["schemas"]["Direction"];
+            /** Local Field */
+            local_field: string;
+            /** Remote Field */
+            remote_field: string;
+            /**
+             * To Local
+             * @default {}
+             */
+            to_local?: {
+                [key: string]: string;
+            };
+            /**
+             * To Remote
+             * @default {}
+             */
+            to_remote?: {
+                [key: string]: string;
+            };
+        };
+        /** MappingOut */
+        MappingOut: {
+            /** Local Fields */
+            local_fields: components["schemas"]["LocalFieldOut"][];
+            /** Mappings */
+            mappings: components["schemas"]["MappingIn"][];
+            /** Problem */
+            problem: string | null;
+            /** Remote Fields */
+            remote_fields: components["schemas"]["RemoteFieldOut"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["MappingIn"][];
+        };
+        /** MappingsIn */
+        MappingsIn: {
+            /** Mappings */
+            mappings: components["schemas"]["MappingIn"][];
         };
         /**
          * Metric
@@ -1145,6 +1863,66 @@ export interface components {
             expires_at: string;
             /** Url */
             url: string;
+        };
+        /**
+         * PauseReason
+         * @enum {string}
+         */
+        PauseReason: "person" | "authentication";
+        /** PersonOut */
+        PersonOut: {
+            /** Email */
+            email: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Chosen */
+            is_chosen: boolean;
+            /** Name */
+            name: string;
+            user: components["schemas"]["Ref"] | null;
+        };
+        /** PersonUpdate */
+        PersonUpdate: {
+            /** User Id */
+            user_id: string | null;
+        };
+        /** PreviewOut */
+        PreviewOut: {
+            /** Examples */
+            examples: components["schemas"]["PreviewTicket"][];
+            /** Found */
+            found: number;
+            /** Is More */
+            is_more: boolean;
+            /** Missing Required */
+            missing_required: string[];
+            /** Problem */
+            problem: string | null;
+            /** Unmapped */
+            unmapped: components["schemas"]["Unmapped"][];
+        };
+        /** PreviewTicket */
+        PreviewTicket: {
+            /** Problems */
+            problems: string[];
+            /** Remote Key */
+            remote_key: string;
+            /** Remote Url */
+            remote_url: string;
+            /** Values */
+            values: components["schemas"]["PreviewValue"][];
+        };
+        /** PreviewValue */
+        PreviewValue: {
+            /** Field */
+            field: string;
+            /** Name */
+            name: string | null;
+            /** Value */
+            value: string;
         };
         /**
          * Priority
@@ -1195,6 +1973,82 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** ProjectLinkCreate */
+        ProjectLinkCreate: {
+            /** @default in */
+            direction?: components["schemas"]["Direction"];
+            /** Project */
+            project: string;
+            /** Remote Name */
+            remote_name: string;
+            /** Remote Scope */
+            remote_scope: string;
+        };
+        /** ProjectLinkOut */
+        ProjectLinkOut: {
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            direction: components["schemas"]["Direction"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            import_mode: components["schemas"]["ImportMode"];
+            /** Poll Minutes */
+            poll_minutes: number;
+            progress: components["schemas"]["ImportProgress"];
+            project: components["schemas"]["ProjectRef"];
+            /** Remote Name */
+            remote_name: string;
+            /** Remote Scope */
+            remote_scope: string;
+            /** Send Internal */
+            send_internal: boolean;
+            /** Started At */
+            started_at: string | null;
+            state: components["schemas"]["LinkState"];
+            /** Sync Attachments */
+            sync_attachments: boolean;
+            /** Sync Comments */
+            sync_comments: boolean;
+        };
+        /**
+         * ProjectLinkUpdate
+         * @description Only the fields that are sent are changed. The defaults are never used.
+         */
+        ProjectLinkUpdate: {
+            /** @default in */
+            direction?: components["schemas"]["Direction"];
+            /**
+             * Paused
+             * @default false
+             */
+            paused?: boolean;
+            /**
+             * Poll Minutes
+             * @default 5
+             */
+            poll_minutes?: number;
+            /**
+             * Send Internal
+             * @default false
+             */
+            send_internal?: boolean;
+            /**
+             * Sync Attachments
+             * @default true
+             */
+            sync_attachments?: boolean;
+            /**
+             * Sync Comments
+             * @default true
+             */
+            sync_comments?: boolean;
+        };
         /** ProjectOut */
         ProjectOut: {
             /** Customer Visible */
@@ -1203,6 +2057,13 @@ export interface components {
             description: string;
             /** Is Archived */
             is_archived: boolean;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** ProjectRef */
+        ProjectRef: {
             /** Key */
             key: string;
             /** Name */
@@ -1247,6 +2108,21 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** RemoteFieldOut */
+        RemoteFieldOut: {
+            /** Choices */
+            choices: components["schemas"]["ChoiceOut"][];
+            /** Id */
+            id: string;
+            kind: components["schemas"]["FieldKind"];
+            /** Name */
+            name: string;
+            purpose: components["schemas"]["FieldPurpose"] | null;
+            /** Required */
+            required: boolean;
+            /** Writable */
+            writable: boolean;
+        };
         /** RequestIn */
         RequestIn: {
             /**
@@ -1269,6 +2145,12 @@ export interface components {
             /** Key */
             key: string;
         };
+        /**
+         * Review
+         * @description Why a person has to look at a linked ticket. It is not synchronised until then.
+         * @enum {string}
+         */
+        Review: "deleted" | "moved" | "duplicate" | "detached";
         /** RevisionOut */
         RevisionOut: {
             audience: components["schemas"]["Audience"];
@@ -1290,6 +2172,25 @@ export interface components {
          * @enum {string}
          */
         Role: "customer" | "agent" | "manager" | "admin";
+        /** ScopeOut */
+        ScopeOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** ScopesOut */
+        ScopesOut: {
+            /** Items */
+            items: components["schemas"]["ScopeOut"][];
+            /** Problem */
+            problem: string | null;
+        };
+        /**
+         * Side
+         * @enum {string}
+         */
+        Side: "local" | "remote";
         /** SignInOptions */
         SignInOptions: {
             /** Oidc Name */
@@ -1326,6 +2227,10 @@ export interface components {
             targets: {
                 [key: string]: components["schemas"]["Targets"];
             };
+        };
+        /** StartIn */
+        StartIn: {
+            import_mode: components["schemas"]["ImportMode"];
         };
         /**
          * StatusCategory
@@ -1405,6 +2310,43 @@ export interface components {
              */
             name?: string;
         };
+        /** TestResult */
+        TestResult: {
+            /** Message */
+            message: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** TicketConflictOut */
+        TicketConflictOut: {
+            choice: components["schemas"]["Side"] | null;
+            /** Connection */
+            connection: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Local Field */
+            local_field: string;
+            /** Local Text */
+            local_text: string;
+            /** Remote Key */
+            remote_key: string | null;
+            /** Remote Text */
+            remote_text: string;
+            /** Revision */
+            revision: number;
+            /** Ticket Key */
+            ticket_key: string;
+        };
         /**
          * TicketCreate
          * @description Customers may only send project, title, description and custom_fields.
@@ -1438,6 +2380,38 @@ export interface components {
             /** Type Id */
             type_id?: string | null;
             urgency?: components["schemas"]["Level"] | null;
+        };
+        /**
+         * TicketLinkOut
+         * @description Where a ticket also exists. Shown to all staff.
+         */
+        TicketLinkOut: {
+            /** Conflicts */
+            conflicts: components["schemas"]["ConflictOut"][];
+            /** Connection */
+            connection: string;
+            /** Connector */
+            connector: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Paused */
+            is_paused: boolean;
+            /** Is Waiting */
+            is_waiting: boolean;
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /** Problems */
+            problems: string[];
+            /** Remote Key */
+            remote_key: string | null;
+            /** Remote Requester */
+            remote_requester: string | null;
+            /** Remote Url */
+            remote_url: string | null;
+            review: components["schemas"]["Review"] | null;
         };
         /** TicketOut */
         TicketOut: {
@@ -1592,6 +2566,17 @@ export interface components {
          * @enum {string}
          */
         TimerState: "running" | "paused" | "met" | "breached";
+        /** Unmapped */
+        Unmapped: {
+            /** Field */
+            field: string;
+            /** Name */
+            name: string | null;
+            /** To Local */
+            to_local: string[];
+            /** To Remote */
+            to_remote: string[];
+        };
         /** UserCreate */
         UserCreate: {
             /** Customer Org Id */
@@ -2463,6 +3448,779 @@ export interface operations {
             };
         };
     };
+    list_sync_conflicts: {
+        parameters: {
+            query?: {
+                connection_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketConflictOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"][];
+                };
+            };
+        };
+    };
+    create_connection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_connection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_connection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_connection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_project_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectLinkCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_remote_people: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_remote_scopes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScopesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_connection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receive_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connectors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorOut"][];
+                };
+            };
+        };
+    };
+    list_sync_issues: {
+        parameters: {
+            query?: {
+                connection_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_project_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectLinkUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_mapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MappingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_project_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_project_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sync_log: {
+        parameters: {
+            query?: {
+                connection_id?: string | null;
+                level?: components["schemas"]["LogLevel"] | null;
+                key?: string;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_user_for_person: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detach_linked_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                external_link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_linked_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                external_link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_projects: {
         parameters: {
             query?: never;
@@ -3229,6 +4987,40 @@ export interface operations {
             };
         };
     };
+    resolve_sync_conflict: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                conflict_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConflictChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_history: {
         parameters: {
             query?: never;
@@ -3248,6 +5040,67 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HistoryEntryOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ticket_links: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketLinkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_ticket_now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                external_link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -62,8 +62,8 @@ class Faults:
     calls: list[str] = field(default_factory=list)
     points: int = 0
     kill_at: int | None = None
-    on_call: Callable[[str, tuple[Any, ...]], None] | None = None
-    """May raise what the connector would, before it is called."""
+    on_call: Callable[[str, tuple[Any, ...], bool], None] | None = None
+    """Gets the name, arguments and whether it is internal. May raise what the connector would."""
 
     def passed(self, name: str) -> None:
         self.points += 1
@@ -88,10 +88,10 @@ class Spy:
         if not (inspect.iscoroutinefunction(value) or name == "download_attachment"):
             return value
 
-        def before(*args: Any) -> None:
+        def before(*args: Any, internal: bool = False, **_: Any) -> None:
             self._faults.calls.append(name)
             if self._faults.on_call:
-                self._faults.on_call(name, args)
+                self._faults.on_call(name, args, internal)
 
         if name == "download_attachment":
 
@@ -104,7 +104,7 @@ class Spy:
             return stream
 
         async def wrapped(*args: Any, **kwargs: Any) -> Any:
-            before(*args)
+            before(*args, **kwargs)
             result = await value(*args, **kwargs)
             self._faults.passed(name)
             return result

@@ -230,9 +230,14 @@ async def preview_project_link(link_id: UUID, _: Admin, session: SessionDep) -> 
     await session.commit()
     result: tuple[int, bool, list[RemoteTicket]] = (0, False, [])
     problem = None
-    try:
+
+    async def read() -> tuple[int, bool, list[RemoteTicket]]:
         async with asyncio.timeout(WAIT_SECONDS), open_connector(link.connection) as connector:
-            result = await mapping.read_examples(connector, link.remote_scope)
+            return await mapping.read_examples(connector, link.remote_scope)
+
+    try:
+        # Converting long texts can take seconds, in which nobody else would be served.
+        result = await asyncio.to_thread(asyncio.run, read())
     except Exception as error:
         problem = _explain(error)
     async with transaction() as after:
