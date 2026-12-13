@@ -4,11 +4,11 @@ Changes and deletions of comments and files that exist already are not copied.
 """
 
 from collections.abc import Sequence
-from typing import Any
+from datetime import datetime
 from uuid import UUID
 
 import structlog
-from sqlalchemy import ColumnElement, and_, or_, select, update
+from sqlalchemy import ColumnElement, and_, false, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -160,7 +160,7 @@ class Comments:
             since = max(time for time in times if time)
             allowed = or_(
                 allowed,
-                and_(Comment.visibility == Visibility.INTERNAL, Comment.created_at >= since),
+                and_(Comment.visibility == Visibility.INTERNAL, _arrived_since(Comment, since)),
             )
         is_known = (
             select(ExternalComment.id)
@@ -485,8 +485,15 @@ def _name(name: str) -> str:
 
 def _is_outgoing(link: ProjectLink, model: type[Comment] | type[Attachment]) -> ColumnElement[bool]:
     """What customers see here may be seen by customers there."""
-    since: Any = link.outgoing_since
-    return and_(model.visibility == Visibility.PUBLIC, model.created_at >= since)
+    if link.outgoing_since is None:
+        return false()
+    return and_(model.visibility == Visibility.PUBLIC, _arrived_since(model, link.outgoing_since))
+
+
+def _arrived_since(model: type[Comment] | type[Attachment], time: datetime) -> ColumnElement[bool]:
+    """By the time in the ID. `created_at` can be older, if it came here from a third system."""
+    milliseconds = int(time.timestamp() * 1000)
+    return model.id >= UUID(int=milliseconds << 80)
 
 
 def may_send_internal(link: ProjectLink, steps: Steps) -> bool:

@@ -847,6 +847,26 @@ async def test_a_ticket_in_two_systems(lab: Lab, remote: FakeRemote) -> None:
     assert lab.faults.writes == []
 
 
+async def test_a_comment_from_a_system_whose_clock_is_behind(lab: Lab) -> None:
+    """It must also reach the other one, although it seems older than the link to that."""
+    remote = MemoryFakeRemote()
+    first = await lab.connect(remote, "First")
+    second = await lab.connect(MemoryFakeRemote(), "Second")
+    key = await lab.world.ticket(by="agent", title="Everywhere")
+    await lab.settle()
+    theirs = (await first.there(key)).id
+    remote.comment(theirs, "Said in the first", internal=False)
+    remote.attach(theirs, "first.txt", b"first")
+    with remote.state() as state:
+        state.tickets[theirs].comments[0].created_at -= timedelta(hours=1)
+        state.tickets[theirs].files[0].created_at -= timedelta(hours=1)
+    await lab.settle()
+    assert len(await second.comments_there(key)) == 1
+    files = await second.remote.connector().list_attachments((await second.there(key)).id)
+    public = [f for f in await files_here(lab.world, key) if f["visibility"] == "public"]
+    assert len(files) == len(public) == 1
+
+
 async def test_incoming_only_never_writes_there(lab: Lab, remote: FakeRemote) -> None:
     linked = await lab.connect(remote, direction="in")
     world = lab.world
