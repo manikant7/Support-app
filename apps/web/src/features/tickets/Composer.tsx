@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError, unwrap, type Schemas } from "../../api";
 import { Alert, Button, ErrorAlert, Field, TextAreaField } from "../../components/ui";
+import { ReplyPicker } from "./ReplyPicker";
 
 type Visibility = Schemas["Visibility"];
 const visibilities: Visibility[] = ["public", "internal"];
@@ -121,6 +122,7 @@ export function Composer({ ticketKey: key, isStaff }: { ticketKey: string; isSta
         rows={4}
         maxLength={50_000}
       />
+      {isStaff && <ReplyPicker ticketKey={key} />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Field label={t("composer.attach")}>
           {(ids) => <input {...ids} ref={files} type="file" multiple className="file-input" />}

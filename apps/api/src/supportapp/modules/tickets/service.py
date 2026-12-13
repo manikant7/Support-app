@@ -331,6 +331,8 @@ async def open_ticket(
         version=1,
         created_at=now,
         updated_at=now,
+        category_since=now,
+        last_activity_at=now,
         resolved_at=None,
         next_due_at=None,
     )
@@ -361,6 +363,12 @@ def _change(field: str, old: Any, new: Any) -> dict[str, str | None]:
     return change
 
 
+def _touch(session: AsyncSession, ticket: Ticket, now: datetime) -> None:
+    ticket.updated_at = now
+    if current_origin(session) != BY_AUTOMATION:
+        ticket.last_activity_at = now
+
+
 async def _apply(
     session: AsyncSession,
     actor: User,
@@ -379,7 +387,9 @@ async def _apply(
         return
 
     now = datetime.now(UTC)
-    ticket.status_category = ticket.status.category
+    if ticket.status_category is not ticket.status.category:
+        ticket.status_category = ticket.status.category
+        ticket.category_since = now
     if not ticket.status_category.is_done:
         ticket.resolved_at = None
     elif ticket.resolved_at is None:
@@ -388,7 +398,7 @@ async def _apply(
     if changed & {"status", "priority"}:
         await update_timers(session, ticket, now, priority_changed="priority" in changed)
     ticket.version += 1
-    ticket.updated_at = now
+    _touch(session, ticket, now)
     entry = HistoryEntry(ticket_id=ticket.id, actor=actor, changes=changes, created_at=now)
     await announce(session, ActivityKind.CHANGED, ticket, actor, entry)
     await publish_change(session, ticket)
@@ -459,7 +469,7 @@ async def after_entry(
     session: AsyncSession, actor: User, ticket: Ticket, visibility: Visibility, now: datetime
 ) -> None:
     """What a new comment or file means for its ticket, which must have been read with a lock."""
-    ticket.updated_at = now
+    _touch(session, ticket, now)
     if not actor.role.is_staff:
         if ticket.status_category in (StatusCategory.WAITING, StatusCategory.RESOLVED):
             reopened = await first_status(session, ticket.project_id, StatusCategory.OPEN)

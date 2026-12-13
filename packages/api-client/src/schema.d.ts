@@ -210,6 +210,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/automation-rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace Automation Rule */
+        put: operations["replace_automation_rule"];
+        post?: never;
+        /** Delete Automation Rule */
+        delete: operations["delete_automation_rule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automation-rules/{rule_id}/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enable Automation Rule */
+        put: operations["enable_automation_rule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automation-rules/{rule_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Automation Runs
+         * @description When the rule applied to a ticket in the last 30 days, latest first.
+         */
+        get: operations["list_automation_runs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/calendars": {
         parameters: {
             query?: never;
@@ -244,6 +299,45 @@ export interface paths {
         post?: never;
         /** Delete Calendar */
         delete: operations["delete_calendar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/canned-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Canned Replies
+         * @description Yours, and the shared ones of projects you can see.
+         */
+        get: operations["list_canned_replies"];
+        put?: never;
+        /** Create Canned Reply */
+        post: operations["create_canned_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/canned-replies/{reply_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace Canned Reply */
+        put: operations["replace_canned_reply"];
+        post?: never;
+        /** Delete Canned Reply */
+        delete: operations["delete_canned_reply"];
         options?: never;
         head?: never;
         patch?: never;
@@ -399,6 +493,67 @@ export interface paths {
         head?: never;
         /** Update Project */
         patch: operations["update_project"];
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/automation-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Automation Rules
+         * @description In the order in which they run.
+         */
+        get: operations["list_automation_rules"];
+        put?: never;
+        /**
+         * Create Automation Rule
+         * @description The rule runs after the existing ones.
+         */
+        post: operations["create_automation_rule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/automation-rules/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Order Automation Rules */
+        put: operations["order_automation_rules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/automation-rules/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try Automation Rule
+         * @description Shows what a rule would do with a ticket. Changes nothing, and the rule need not be saved.
+         */
+        post: operations["try_automation_rule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/projects/{key}/catalog": {
@@ -634,6 +789,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{key}/canned-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Replies For Ticket
+         * @description Those that fit the ticket, with its values filled in.
+         */
+        get: operations["list_replies_for_ticket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{key}/comments": {
         parameters: {
             query?: never;
@@ -745,10 +920,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhook-deliveries/{delivery_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Webhook Delivery Again
+         * @description The same event with the same ID and content.
+         */
+        post: operations["send_webhook_delivery_again"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Webhooks */
+        get: operations["list_webhooks"];
+        put?: never;
+        /** Create Webhook */
+        post: operations["create_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/{webhook_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace Webhook
+         * @description The secret stays.
+         */
+        put: operations["replace_webhook"];
+        post?: never;
+        /** Delete Webhook */
+        delete: operations["delete_webhook"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/{webhook_id}/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Webhook Deliveries
+         * @description Of the last 30 days, latest first. Pass the last ID as `before` to get the next ones.
+         */
+        get: operations["list_webhook_deliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/{webhook_id}/secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace Webhook Secret
+         * @description The old secret is not used any more from this moment.
+         */
+        post: operations["replace_webhook_secret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/{webhook_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Webhook
+         * @description Sends an event of the type "webhook.test". The deliveries show what came of it.
+         */
+        post: operations["test_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Action */
+        Action: {
+            kind: components["schemas"]["ActionKind"];
+            /** Subject */
+            subject?: string | null;
+            /** Target */
+            target?: string | null;
+            /** Text */
+            text?: string | null;
+            value?: components["schemas"]["JsonValue"];
+        };
+        /** ActionError */
+        ActionError: {
+            /** Action */
+            action: number;
+            /** Error */
+            error: string;
+        };
+        /**
+         * ActionKind
+         * @enum {string}
+         */
+        ActionKind: "status" | "priority" | "assignee" | "team" | "type" | "field" | "note" | "reply" | "email_assignee" | "email_team";
         /** ArticleIn */
         ArticleIn: {
             audience: components["schemas"]["Audience"];
@@ -835,6 +1152,30 @@ export interface components {
             visibility: components["schemas"]["Visibility"];
         };
         /**
+         * AttachmentPayload
+         * @description The file itself can be read through the API.
+         */
+        AttachmentPayload: {
+            author: components["schemas"]["Ref"];
+            /** Author Name */
+            author_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Size */
+            size: number;
+            visibility: components["schemas"]["Visibility"];
+        };
+        /**
          * Audience
          * @enum {string}
          */
@@ -877,6 +1218,35 @@ export interface components {
             periods: components["schemas"]["WorkPeriod"][];
             /** Timezone */
             timezone: string;
+        };
+        /** CannedReplyIn */
+        CannedReplyIn: {
+            /** Body */
+            body: string;
+            /** Is Personal */
+            is_personal: boolean;
+            /** Project */
+            project?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** CannedReplyOut */
+        CannedReplyOut: {
+            /** Body */
+            body: string;
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Personal */
+            is_personal: boolean;
+            /** Project */
+            project: string | null;
+            /** Title */
+            title: string;
         };
         /** CatalogItemAdmin */
         CatalogItemAdmin: {
@@ -981,6 +1351,22 @@ export interface components {
             /** Summary */
             summary: string;
         };
+        /**
+         * ChangePayload
+         * @description As in the history of the ticket.
+         */
+        ChangePayload: {
+            /** Field */
+            field: string;
+            /** New */
+            new: string | null;
+            /** New Id */
+            new_id: string | null;
+            /** Old */
+            old: string | null;
+            /** Old Id */
+            old_id: string | null;
+        };
         /** CommentCreate */
         CommentCreate: {
             /** Body */
@@ -1006,8 +1392,38 @@ export interface components {
             id: string;
             visibility: components["schemas"]["Visibility"];
         };
+        /** CommentPayload */
+        CommentPayload: {
+            author: components["schemas"]["Ref"];
+            /** Author Name */
+            author_name: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            visibility: components["schemas"]["Visibility"];
+        };
         /** @enum {string} */
         ComponentState: "ok" | "unavailable";
+        /** Condition */
+        Condition: {
+            /** Field */
+            field: string;
+            operator: components["schemas"]["Operator"];
+            /**
+             * Values
+             * @default []
+             */
+            values?: (string | number | boolean)[];
+        };
         /** CustomFieldIn */
         CustomFieldIn: {
             /**
@@ -1063,6 +1479,74 @@ export interface components {
             /** Fields */
             fields: components["schemas"]["CustomFieldIn"][];
         };
+        /**
+         * DeliveryError
+         * @description Why the last attempt failed.
+         * @enum {string}
+         */
+        DeliveryError: "connection" | "timeout" | "blocked" | "status" | "secret" | "disabled";
+        /** DeliveryOut */
+        DeliveryOut: {
+            /** Attempted At */
+            attempted_at: string | null;
+            /** Attempts */
+            attempts: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            error: components["schemas"]["DeliveryError"] | null;
+            /** Event */
+            event: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Next Attempt At */
+            next_attempt_at: string | null;
+            state: components["schemas"]["DeliveryState"];
+            /** Status Code */
+            status_code: number | null;
+            /** Ticket Key */
+            ticket_key: string | null;
+        };
+        /**
+         * DeliveryState
+         * @enum {string}
+         */
+        DeliveryState: "pending" | "delivered" | "failed";
+        /**
+         * DisabledReason
+         * @enum {string}
+         */
+        DisabledReason: "gone" | "failing";
+        /** EventData */
+        EventData: {
+            actor: components["schemas"]["Ref"];
+            attachment?: components["schemas"]["AttachmentPayload"] | null;
+            /** Changes */
+            changes?: components["schemas"]["ChangePayload"][] | null;
+            comment?: components["schemas"]["CommentPayload"] | null;
+            /** Origin */
+            origin: string;
+            ticket: components["schemas"]["TicketPayload"];
+        };
+        /**
+         * EventKind
+         * @enum {string}
+         */
+        EventKind: "ticket.created" | "ticket.changed" | "comment.created" | "attachment.created";
         /** FieldChange */
         FieldChange: {
             /** Field */
@@ -1122,6 +1606,16 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * Operator
+         * @enum {string}
+         */
+        Operator: "is" | "is_not" | "empty" | "not_empty" | "contains" | "contains_not";
+        /**
+         * Outcome
+         * @enum {string}
+         */
+        Outcome: "done" | "partly" | "failed";
         /** PasswordChange */
         PasswordChange: {
             /** Current Password */
@@ -1146,12 +1640,50 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** Payload */
+        Payload: {
+            /** Data */
+            data: components["schemas"]["EventData"] | {
+                [key: string]: string;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp: string;
+            /** Type */
+            type: string;
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version?: 1;
+        };
         /**
          * Priority
          * @description From least to most urgent.
          * @enum {string}
          */
         Priority: "low" | "normal" | "high" | "urgent";
+        /**
+         * Problem
+         * @description Something that the rule uses does not exist any more, or does not fit any more.
+         */
+        Problem: {
+            /** Index */
+            index: number;
+            /**
+             * Part
+             * @enum {string}
+             */
+            part: "triggers" | "conditions" | "actions";
+        };
         /**
          * ProjectAccess
          * @description Which projects a staff member works in.
@@ -1247,6 +1779,23 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * RenderedReply
+         * @description Ready to be sent. `text` has the values of the ticket instead of the placeholders.
+         */
+        RenderedReply: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Personal */
+            is_personal: boolean;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** RequestIn */
         RequestIn: {
             /**
@@ -1290,6 +1839,80 @@ export interface components {
          * @enum {string}
          */
         Role: "customer" | "agent" | "manager" | "admin";
+        /** RuleEnabled */
+        RuleEnabled: {
+            /** Is Enabled */
+            is_enabled: boolean;
+        };
+        /** RuleIn */
+        RuleIn: {
+            /** Actions */
+            actions: components["schemas"]["Action"][];
+            /**
+             * Conditions
+             * @default []
+             */
+            conditions?: components["schemas"]["Condition"][];
+            /** Is Enabled */
+            is_enabled: boolean;
+            /**
+             * Match Any
+             * @default false
+             */
+            match_any?: boolean;
+            /** Name */
+            name: string;
+            /** Triggers */
+            triggers: components["schemas"]["Trigger"][];
+        };
+        /** RuleOrder */
+        RuleOrder: {
+            /** Ids */
+            ids: string[];
+        };
+        /** RuleOut */
+        RuleOut: {
+            /** Actions */
+            actions: components["schemas"]["Action"][];
+            /** Conditions */
+            conditions: components["schemas"]["Condition"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Enabled */
+            is_enabled: boolean;
+            /** Is Failing */
+            is_failing: boolean;
+            /** Match Any */
+            match_any: boolean;
+            /** Name */
+            name: string;
+            /** Problems */
+            problems: components["schemas"]["Problem"][];
+            /** Triggers */
+            triggers: components["schemas"]["Trigger"][];
+        };
+        /** RunOut */
+        RunOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Errors */
+            errors: components["schemas"]["ActionError"][];
+            event: components["schemas"]["TriggerKind"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            outcome: components["schemas"]["Outcome"];
+            /** Ticket */
+            ticket: string;
+        };
         /** SignInOptions */
         SignInOptions: {
             /** Oidc Name */
@@ -1485,6 +2108,45 @@ export interface components {
             next_cursor: string | null;
         };
         /**
+         * TicketPayload
+         * @description The ticket after the event. Its description and custom fields are not included.
+         */
+        TicketPayload: {
+            assignee: components["schemas"]["Ref"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            customer_org: components["schemas"]["Ref"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            impact: components["schemas"]["Level"] | null;
+            /** Key */
+            key: string;
+            priority: components["schemas"]["Priority"];
+            /** Project */
+            project: string;
+            requester: components["schemas"]["Ref"];
+            status: components["schemas"]["Ref"];
+            status_category: components["schemas"]["StatusCategory"];
+            team: components["schemas"]["Ref"] | null;
+            /** Title */
+            title: string;
+            type: components["schemas"]["Ref"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            urgency: components["schemas"]["Level"] | null;
+            /** Url */
+            url: string;
+        };
+        /**
          * TicketSort
          * @description Newest, most urgent or due soonest first.
          * @enum {string}
@@ -1592,6 +2254,47 @@ export interface components {
          * @enum {string}
          */
         TimerState: "running" | "paused" | "met" | "breached";
+        /** TrialAction */
+        TrialAction: {
+            /** Error */
+            error: string | null;
+            /** Subject */
+            subject: string | null;
+            /** Text */
+            text: string | null;
+        };
+        /** TrialIn */
+        TrialIn: {
+            rule: components["schemas"]["RuleIn"];
+            /** Ticket */
+            ticket: string;
+        };
+        /**
+         * TrialOut
+         * @description What would happen if the rule was set off now, by a person.
+         */
+        TrialOut: {
+            /** Actions */
+            actions: components["schemas"]["TrialAction"][];
+            /** Conditions */
+            conditions: boolean[];
+            /** Matches */
+            matches: boolean;
+        };
+        /** Trigger */
+        Trigger: {
+            category?: components["schemas"]["StatusCategory"] | null;
+            /** Field */
+            field?: string | null;
+            /** Hours */
+            hours?: number | null;
+            kind: components["schemas"]["TriggerKind"];
+        };
+        /**
+         * TriggerKind
+         * @enum {string}
+         */
+        TriggerKind: "created" | "changed" | "customer_reply" | "staff_reply" | "note" | "in_category" | "no_update";
         /** UserCreate */
         UserCreate: {
             /** Customer Org Id */
@@ -1663,6 +2366,64 @@ export interface components {
          * @enum {string}
          */
         Visibility: "public" | "internal";
+        /** WebhookIn */
+        WebhookIn: {
+            /** Events */
+            events: components["schemas"]["EventKind"][];
+            /**
+             * Include Internal
+             * @default false
+             */
+            include_internal?: boolean;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active?: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Projects
+             * @default []
+             */
+            projects?: string[];
+            /** Url */
+            url: string;
+        };
+        /** WebhookOut */
+        WebhookOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            disabled_reason: components["schemas"]["DisabledReason"] | null;
+            /** Events */
+            events: components["schemas"]["EventKind"][];
+            /** Failing Since */
+            failing_since: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Include Internal */
+            include_internal: boolean;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+            /** Projects */
+            projects: string[];
+            /** Url */
+            url: string;
+        };
+        /** WebhookSecret */
+        WebhookSecret: {
+            /** Secret */
+            secret: string;
+            webhook: components["schemas"]["WebhookOut"];
+        };
         /** WorkPeriod */
         WorkPeriod: {
             /** End */
@@ -2121,6 +2882,138 @@ export interface operations {
             };
         };
     };
+    replace_automation_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_automation_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enable_automation_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleEnabled"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_automation_runs: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_calendars: {
         parameters: {
             query?: never;
@@ -2215,6 +3108,123 @@ export interface operations {
             header?: never;
             path: {
                 calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_canned_replies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CannedReplyOut"][];
+                };
+            };
+        };
+    };
+    create_canned_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CannedReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CannedReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_canned_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CannedReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CannedReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_canned_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
             };
             cookie?: never;
         };
@@ -2538,6 +3548,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_automation_rules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_automation_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_automation_rules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    try_automation_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialOut"];
                 };
             };
             /** @description Validation Error */
@@ -3163,6 +4309,37 @@ export interface operations {
             };
         };
     };
+    list_replies_for_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderedReply"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_comments: {
         parameters: {
             query?: never;
@@ -3446,6 +4623,250 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectAccess"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_webhook_delivery_again: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_webhooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookOut"][];
+                };
+            };
+        };
+    };
+    create_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookSecret"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                webhook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                webhook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_webhook_deliveries: {
+        parameters: {
+            query?: {
+                before?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                webhook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_webhook_secret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                webhook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookSecret"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                webhook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"];
                 };
             };
             /** @description Validation Error */

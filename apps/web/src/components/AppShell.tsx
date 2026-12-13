@@ -109,6 +109,7 @@ const adminLinks = [
   { to: "/admin/teams", label: "admin.teams", adminOnly: false },
   { to: "/admin/customers", label: "admin.customers", adminOnly: false },
   { to: "/admin/people", label: "admin.people", adminOnly: true },
+  { to: "/admin/webhooks", label: "automation.webhooks.title", adminOnly: true },
   { to: "/admin/status", label: "admin.status", adminOnly: true },
 ] as const;
 

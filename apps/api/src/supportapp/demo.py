@@ -3,6 +3,8 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from supportapp.modules.automation.schemas import Action, ActionKind, RuleIn, Trigger, TriggerKind
+from supportapp.modules.automation.service import create_rule
 from supportapp.modules.catalog.models import CatalogItem
 from supportapp.modules.catalog.schemas import CatalogItemIn
 from supportapp.modules.catalog.service import save_item
@@ -17,6 +19,9 @@ from supportapp.modules.projects.models import FieldType, Priority, StatusCatego
 from supportapp.modules.projects.schemas import CustomFieldIn, ProjectAccess, ProjectCreate
 from supportapp.modules.projects.service import create_project, set_access
 from supportapp.modules.projects.workflow import list_statuses, list_types, replace_fields
+from supportapp.modules.replies.models import CannedReply
+from supportapp.modules.replies.schemas import CannedReplyIn
+from supportapp.modules.replies.service import save_reply
 from supportapp.modules.sla.schemas import CalendarIn, SlaPolicyIn, Targets, WorkPeriod
 from supportapp.modules.sla.service import replace_policies, save_calendar
 from supportapp.modules.tickets.access import get_ticket
@@ -94,6 +99,23 @@ ARTICLES = [
         "- Was there a release in the last hour?\n"
         "- Does the payment provider report problems?",
         Audience.STAFF,
+    ),
+]
+
+# title, body
+REPLIES = [
+    (
+        "Ask for more details",
+        "Hello {{requester.name}},\n\n"
+        "thank you for your message. To find the cause, we need to know:\n\n"
+        "- When did it happen?\n- What did you do just before?\n- What did you see?\n\n"
+        "Kind regards\n{{me.name}}",
+    ),
+    (
+        "Solved, please check",
+        "Hello {{requester.name}},\n\n"
+        "this should work again. Please try it, and answer here if it does not.\n\n"
+        "Kind regards\n{{me.name}}",
     ),
 ]
 
@@ -197,6 +219,23 @@ async def load_demo_data(session: AsyncSession, password: str) -> bool:
             session, admin, ArticleIn(title=title, body=body, audience=audience, project=None)
         )
     statuses = {row.category: row.id for row in await list_statuses(session, support.id)}
+    for title, body in REPLIES:
+        reply = CannedReplyIn(title=title, body=body, is_personal=False)
+        await save_reply(session, admin, CannedReply(), reply)
+    await create_rule(
+        session,
+        support,
+        RuleIn(
+            name="Close what has been resolved for a week",
+            is_enabled=True,
+            triggers=[
+                Trigger(
+                    kind=TriggerKind.IN_CATEGORY, category=StatusCategory.RESOLVED, hours=7 * 24
+                )
+            ],
+            actions=[Action(kind=ActionKind.STATUS, target=statuses[StatusCategory.CLOSED])],
+        ),
+    )
 
     agent = people["agent"]
     for title, description, kind, priority, status, requester, assignee in TICKETS:

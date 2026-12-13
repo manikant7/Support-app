@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    func,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
@@ -81,6 +82,9 @@ class Ticket(Base):
         Index(None, "project_id", "updated_at"),
         Index(None, "next_due_at", "id"),
         Index(None, "customer_org_id", "updated_at"),
+        # For automation that depends on time.
+        Index("ix_ticket_category_since", "project_id", "status_category", "category_since"),
+        Index("ix_ticket_last_activity", "project_id", "last_activity_at"),
         Index(None, "search", postgresql_using="gin"),
         Index(
             "ix_ticket_title_trigram",
@@ -115,6 +119,14 @@ class Ticket(Base):
     """Increases with every edit, so that two people cannot overwrite each other unseen."""
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    category_since: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    """When the category of its status last changed."""
+    last_activity_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    """Like `updated_at`, but not counting what automation did."""
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     next_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     """The earliest due time of its running timers, for sorting."""

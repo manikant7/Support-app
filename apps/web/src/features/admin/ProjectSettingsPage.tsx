@@ -24,11 +24,19 @@ import {
   TextField,
 } from "../../components/ui";
 import { priorities, type Priority } from "../tickets/shared";
+import { AutomationTab } from "./automation";
 import { useEditSession, useOnlyFresh } from "./SettingsForm";
 import { SlaTab } from "./sla";
 import { FieldsTab, TypesTab, WorkflowTab } from "./workflow";
 
-export const settingsTabs = ["workflow", "types", "fields", "sla", "catalog"] as const;
+export const settingsTabs = [
+  "workflow",
+  "types",
+  "fields",
+  "sla",
+  "catalog",
+  "automation",
+] as const;
 
 export interface SettingsSearch {
   tab?: (typeof settingsTabs)[number];
@@ -263,6 +271,7 @@ function SettingsTab({ projectKey }: { projectKey: string }) {
         if (tab === "types") return <TypesTab key={session.revision} {...props} />;
         if (tab === "fields") return <FieldsTab key={session.revision} {...props} />;
         if (tab === "sla") return <SlaTab projectKey={projectKey} session={session} />;
+        if (tab === "automation") return <AutomationTab {...props} />;
         return <CatalogTab projectKey={projectKey} config={data} />;
       }}
     </Loaded>
@@ -298,7 +307,7 @@ export function ProjectSettingsPage() {
             aria-current={option === tab ? "page" : undefined}
             className={tabLink(option === tab)}
           >
-            {t(`settings.tabs.${option}`)}
+            {t(option === "automation" ? "automation.title" : `settings.tabs.${option}`)}
           </Link>
         ))}
       </nav>
