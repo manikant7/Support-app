@@ -698,7 +698,7 @@
       "newSecretOf": "New secret for {{name}}",
       "newSecretHint": "The old secret stops working at once. The receiver refuses what is sent until it knows the new one.",
       "test": "Send test",
-      "testName": "Send a test to {{name}}",
+      "testName": "Send test: {{name}}",
       "deliveries": "Deliveries",
       "deliveriesOf": "Deliveries to {{name}}",
       "deliveriesHint": "Of the last 30 days. What fails for a passing reason is tried again for about a day.",
@@ -724,7 +724,7 @@
         "disabled": "The webhook was switched off before this could be sent."
       },
       "sendAgain": "Send again",
-      "sendAgainName": "Send {{name}} again",
+      "sendAgainName": "Send again: {{name}}",
       "failingSince": "Failing since",
       "disabled": {
         "gone": "Switched off, because the receiver answered that it wants nothing more.",

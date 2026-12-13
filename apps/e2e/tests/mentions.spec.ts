@@ -21,9 +21,8 @@ test("a colleague who is mentioned sees it at once", async ({ page, browser }) =
   await signIn(page, "agent");
   const other = await secondUser(browser, "agent2");
   // Other tests may have caused some.
-  const counted = other.waitForResponse(/notifications\/unread/);
-  await other.goto("/agent");
-  const { unread } = (await (await counted).json()) as { unread: number };
+  const counted = await other.request.get("/api/v1/notifications/unread");
+  const { unread } = (await counted.json()) as { unread: number };
 
   await page.goto("/agent/new");
   await page.getByLabel("Title").fill("Who knows about label printers?");
@@ -71,7 +70,7 @@ test("customers are only offered people they have met on the ticket", async ({ p
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByText("We have received your request.")).toBeVisible();
   const message = page.getByLabel("Your message");
-  const options = page.getByRole("option");
+  const options = page.getByRole("listbox", { name: "People to mention" }).getByRole("option");
   const answered = page.waitForResponse(/mentionable/);
   await message.pressSequentially("@min");
   await answered;

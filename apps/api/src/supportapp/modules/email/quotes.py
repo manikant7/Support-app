@@ -26,6 +26,11 @@ _MOBILE = re.compile(
     r"Envoyé de mon [\w ]{2,40}|Enviado desde mi [\w ]{2,40}|iPhoneから送信)\.?\s*$",
     re.IGNORECASE,
 )
+# Some programs leave the date out, or write only the day.
+_WROTE = re.compile(
+    r"^\s*(?:On|Am|Le|El|Il|Op|Den|Em)\b.{1,200}\b"
+    r"(?:wrote|schrieb|a écrit|escribió|ha scritto|schreef|skrev|escreveu)\b.{0,100}[:\uff1a]\s*$"
+)
 _DATE = re.compile(r"\d{1,4}[./年-]\s?\d{1,2}|\b(?:19|20)\d{2}\b|\d{1,2}:\d{2}")
 MAX_SIGNATURE_LINES = 12
 
@@ -48,7 +53,7 @@ def _start_of_introduction(lines: list[str], end: int) -> int:
         starts = start == 0 or not lines[start - 1].strip()
         if _DATE.search(joined) and (starts or re.match(r"\s*(On|Am|Le|El|Il|Op|Den)\b", joined)):
             return start
-        if "@" in joined and starts:
+        if starts and ("@" in joined or _WROTE.match(joined)):
             return start
     return end
 

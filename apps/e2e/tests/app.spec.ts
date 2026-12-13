@@ -413,7 +413,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       if (path) await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       // Wait for the content, not just the heading.
-      await expect(page.getByRole("status")).toHaveCount(0);
+      await expect(page.getByText("Loading…", { exact: true })).toHaveCount(0);
       for (const width of [1280, 375]) {
         await page.setViewportSize({ width, height: 800 });
         const overflow = await page.evaluate(() =>
@@ -445,9 +445,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check("/agent/new", "New ticket");
     await check("/account", "Your account");
     await check("/notifications", "Notifications");
+    await check("/agent/replies", "Canned replies");
     await check("/admin/people", "People");
     await check("/admin/projects", "Projects");
-    for (const tab of ["workflow", "types", "fields", "sla", "catalog"]) {
+    for (const tab of ["workflow", "types", "fields", "sla", "catalog", "automation"]) {
       await check(`/admin/projects/SUP?tab=${tab}`, "Customer support");
     }
     await check("/admin/calendars", "Calendars");
@@ -462,6 +463,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check("/admin/email", "Email");
     await page.getByRole("button", { name: "Edit: support@example.com" }).click();
     await check(null, "Email", "email-dialog");
+    await check("/admin/webhooks", "Webhooks");
     await check("/admin/status", "System status");
     await check("/articles/new", "Write an article");
 

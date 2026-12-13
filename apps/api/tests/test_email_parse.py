@@ -360,6 +360,9 @@ def test_sent_html_has_no_images_and_no_code() -> None:
         # In doubt, everything stays.
         ("> Is it on?\nYes\n> Since when?\nMonday", None),
         ("See what I wrote:\n\n> my own quote", "See what I wrote:"),
+        ("Thanks!\n\nOn Monday, Help desk wrote:\n> my own quote", "Thanks!"),
+        ("Danke!\n\nAm Montag schrieb Support:\n> Zitat", "Danke!"),
+        ("On Monday I wrote to the bank:\n\n> no, below", None),
         ("From: the menu, choose Print.\nIt fails.", None),
         ("Server A\n--\nServer B is down", None),
         ("> only a quote", None),

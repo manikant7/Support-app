@@ -119,7 +119,7 @@ test("a test opens the deliveries, and a failed one can be sent again", async ()
     "GET /api/v1/webhooks/w/deliveries": [delivery],
   });
   open();
-  await press("Send a test to Chat");
+  await press("Send test: Chat");
   const dialog = within(await screen.findByRole("dialog", { name: "Deliveries to Chat" }));
   expect(await dialog.findByText("The answer was not a success.")).toBeVisible();
   expect(dialog.getByText("<b>no such channel</b>")).toBeInTheDocument();
@@ -127,7 +127,7 @@ test("a test opens the deliveries, and a failed one can be sent again", async ()
   answers["GET /api/v1/webhooks/w/deliveries"] = [
     { ...delivery, state: "delivered", error: null, status_code: 200 },
   ];
-  await userEvent.click(dialog.getByRole("button", { name: "Send ticket.created SUP-1 again" }));
+  await userEvent.click(dialog.getByRole("button", { name: "Send again: ticket.created SUP-1" }));
   expect(await dialog.findByText("Delivered")).toBeVisible();
   expect(sent.map(({ call }) => call)).toEqual([
     "POST /api/v1/webhooks/w/test",

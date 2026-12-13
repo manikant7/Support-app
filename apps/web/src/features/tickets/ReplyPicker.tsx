@@ -12,6 +12,9 @@ function ReplyList({ replies, onPick }: { replies: Reply[]; onPick: (reply: Repl
   const listId = useId();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  const search = useRef<HTMLInputElement>(null);
+  // It only appears once the replies are loaded, when the dialog has long chosen what to focus.
+  useEffect(() => search.current?.focus(), []);
   const words = q.toLowerCase().split(/\s+/);
   const found = replies.filter((reply) => {
     const content = `${reply.title}\n${reply.text}`.toLowerCase();
@@ -30,6 +33,7 @@ function ReplyList({ replies, onPick }: { replies: Reply[]; onPick: (reply: Repl
         {(ids) => (
           <input
             {...ids}
+            ref={search}
             type="search"
             role="combobox"
             aria-expanded="true"

@@ -125,7 +125,7 @@ test("an administrator sees what became of a webhook", async ({ page }) => {
   await expect(page.getByLabel("Secret", { exact: true })).toHaveValue(/^whsec_/);
   await page.getByRole("button", { name: "Close", exact: true }).click();
 
-  await page.getByRole("button", { name: "Send a test to Forbidden" }).click();
+  await page.getByRole("button", { name: "Send test: Forbidden" }).click();
   await expect(page.getByText("This address is not allowed.")).toBeVisible();
   await checkLook(page, "webhook-deliveries");
   await page.getByRole("button", { name: "Close", exact: true }).click();
