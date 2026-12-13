@@ -1,0 +1,12 @@
+# uv workspace root. Python packages live under apps/ and (later) packages/.
+[project]
+name = "support-app-workspace"
+version = "0.0.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["apps/api"]

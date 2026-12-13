@@ -1,0 +1,41 @@
+# Adds browser tests and an identity provider. Used by `python scripts/dev.py e2e`, which gives
+# this stack its own name and data. No ports are published, so it can run beside another one.
+x-sso: &sso
+  environment:
+    SUPPORTAPP_PUBLIC_URL: http://support.test:8080
+    SUPPORTAPP_OIDC_ISSUER: http://dex:5556/dex
+    SUPPORTAPP_OIDC_CLIENT_ID: support-app
+    SUPPORTAPP_OIDC_CLIENT_SECRET: e2e-secret
+    SUPPORTAPP_OIDC_NAME: Dex
+
+services:
+  api:
+    <<: *sso
+    ports: !reset []
+  web:
+    ports: !reset []
+    networks:
+      default:
+        # Chromium insists on HTTPS for the plain name "web".
+        aliases: ["support.test"]
+  mailpit:
+    ports: !reset []
+
+  dex:
+    image: ghcr.io/dexidp/dex:v2.46.1
+    command: ["dex", "serve", "/etc/dex/e2e.yaml"]
+    volumes:
+      - ./deploy/compose/dex.yaml:/etc/dex/e2e.yaml:ro
+
+  e2e:
+    profiles: ["e2e"]
+    build:
+      context: .
+      dockerfile: apps/e2e/Dockerfile
+    image: support-app/e2e:local
+    environment:
+      BASE_URL: http://support.test:8080
+    # Chromium needs more shared memory than Docker's default.
+    ipc: host
+    volumes:
+      - ./apps/e2e/results:/repo/apps/e2e/results

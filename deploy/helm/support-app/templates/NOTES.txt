@@ -1,0 +1,12 @@
+support-app is installed for {{ .Values.publicUrl }}.
+
+Create the first administrator. The command prints a link for choosing a password:
+
+  kubectl --namespace {{ .Release.Namespace }} exec deploy/{{ .Release.Name }}-api -- \
+    python -m supportapp.cli create-admin you@example.com
+{{- if not (or .Values.ingress.enabled .Values.httpRoute.enabled) }}
+
+Nothing exposes the application yet. Enable ingress or httpRoute, or try it with:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ .Release.Name }}-web 8080:80
+{{- end }}

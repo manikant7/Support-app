@@ -1,0 +1,66 @@
+# PostgreSQL and object storage are not included: use your cloud's managed services.
+
+image:
+  # The API and worker image, and the web image. Build them from apps/*/Dockerfile and push them
+  # to your own registry; none are published yet.
+  api: support-app/api
+  web: support-app/web
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+# The address people open in their browser. Required.
+publicUrl: ""
+
+# Name of a Secret in this namespace whose keys become environment variables. Required.
+# It must hold SUPPORTAPP_DATABASE_URL, and can hold SUPPORTAPP_OIDC_CLIENT_SECRET and storage
+# credentials such as AWS_ACCESS_KEY_ID. Restart the deployments after changing it.
+existingSecret: ""
+
+# Other settings, as environment variables. SUPPORTAPP_STORAGE_URL is required.
+env: {}
+#  SUPPORTAPP_STORAGE_URL: s3://my-bucket
+#  AWS_REGION: eu-central-1
+
+serviceAccount:
+  # For workload identity, for example eks.amazonaws.com/role-arn.
+  annotations: {}
+
+# Added to every pod. Azure workload identity needs a label here.
+podLabels: {}
+
+api:
+  replicas: 2
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 512Mi }
+
+worker:
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 192Mi }
+    limits: { memory: 512Mi }
+
+web:
+  replicas: 2
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+# Use one of these to expose the web service. Its host name comes from publicUrl. Allow request
+# bodies of at least 30 MB, or attachments fail.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # Name of a Secret holding the TLS certificate.
+  tlsSecret: ""
+
+httpRoute:
+  enabled: false
+  # For example [{ name: my-gateway, namespace: gateways }]
+  parentRefs: []
+
+# Used in the address the web server calls the API at.
+clusterDomain: cluster.local

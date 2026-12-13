@@ -1,0 +1,170 @@
+import { useQuery } from "@tanstack/react-query";
+import type { TFunction } from "i18next";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { api, unwrap, type Schemas } from "../../api";
+import { Markdown } from "../../components/Markdown";
+import { Time } from "../../components/Time";
+import { Loaded } from "../../components/ui";
+import { priorities, statuses, types } from "./shared";
+
+type Comment = Schemas["CommentOut"];
+type Attachment = Schemas["AttachmentOut"];
+type HistoryEntry = Schemas["HistoryEntryOut"];
+type FieldChange = Schemas["FieldChange"];
+
+export type TimelineItem =
+  | { kind: "comment"; entry: Comment }
+  | { kind: "attachment"; entry: Attachment }
+  | { kind: "history"; entry: HistoryEntry };
+
+/** Everything that happened to a ticket, oldest first. */
+export function mergeTimeline(
+  comments: Comment[],
+  attachments: Attachment[],
+  history: HistoryEntry[],
+): TimelineItem[] {
+  const items: TimelineItem[] = [
+    ...history.map((entry) => ({ kind: "history" as const, entry })),
+    ...comments.map((entry) => ({ kind: "comment" as const, entry })),
+    ...attachments.map((entry) => ({ kind: "attachment" as const, entry })),
+  ];
+  return items.sort((a, b) => Date.parse(a.entry.created_at) - Date.parse(b.entry.created_at));
+}
+
+const fieldLabels = {
+  title: "ticket.title",
+  description: "ticket.description",
+  type: "ticket.type",
+  status: "ticket.status",
+  priority: "ticket.priority",
+  assignee: "ticket.assignee",
+  team: "ticket.team",
+} as const;
+
+function describeValue(t: TFunction, field: string, value: string | null): string {
+  if (value === null) return t("timeline.nothing");
+  const status = field === "status" && statuses.find((option) => option === value);
+  if (status) return t(`statuses.${status}`);
+  const priority = field === "priority" && priorities.find((option) => option === value);
+  if (priority) return t(`priorities.${priority}`);
+  const type = field === "type" && types.find((option) => option === value);
+  if (type) return t(`types.${type}`);
+  return value;
+}
+
+export function describeChange(t: TFunction, { field, old, new: next }: FieldChange): string {
+  const name = (
+    field in fieldLabels ? t(fieldLabels[field as keyof typeof fieldLabels]) : field
+  ).toLocaleLowerCase();
+  if (field === "title" || field === "description") return t("timeline.edited", { field: name });
+  return t("timeline.changed", {
+    field: name,
+    old: describeValue(t, field, old),
+    new: describeValue(t, field, next),
+  });
+}
+
+export function formatSize(bytes: number, locale: string): string {
+  const [value, unit] =
+    bytes < 1024 * 1024 ? [bytes / 1024, "kilobyte"] : [bytes / 1024 / 1024, "megabyte"];
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit,
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+/** A comment or file. Internal ones have a label and another colour. */
+function Entry({
+  entry,
+  internalLabel,
+  children,
+}: {
+  entry: Comment | Attachment;
+  internalLabel: string;
+  children: ReactNode;
+}) {
+  const internal = entry.visibility === "internal";
+  return (
+    <li
+      className={`rounded border p-3 ${internal ? "border-note-line bg-note" : "border-line bg-surface"}`}
+    >
+      <p className="mb-2 flex flex-wrap gap-x-2 text-xs text-muted">
+        <span className="font-semibold text-ink">{entry.author.name}</span>
+        <Time value={entry.created_at} />
+        {internal && <span className="font-semibold text-warning">{internalLabel}</span>}
+      </p>
+      {children}
+    </li>
+  );
+}
+
+function AttachmentLink({ file }: { file: Attachment }) {
+  const { i18n } = useTranslation();
+  const url = `/api/v1/attachments/${file.id}/content`;
+  return (
+    <a href={url} download={file.filename} className="inline-block text-sm wrap-anywhere">
+      {file.is_image && (
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          className="mb-2 max-h-64 rounded border border-line object-contain"
+        />
+      )}
+      <span className="text-accent underline">{file.filename}</span>{" "}
+      <span className="text-muted">({formatSize(file.size, i18n.language)})</span>
+    </a>
+  );
+}
+
+export function Timeline({ ticketKey: key }: { ticketKey: string }) {
+  const { t } = useTranslation();
+  const timeline = useQuery({
+    queryKey: ["ticket", key, "timeline"],
+    queryFn: async () => {
+      const options = { params: { path: { key } } };
+      return mergeTimeline(
+        ...(await Promise.all([
+          unwrap(api.GET("/api/v1/tickets/{key}/comments", options)),
+          unwrap(api.GET("/api/v1/tickets/{key}/attachments", options)),
+          unwrap(api.GET("/api/v1/tickets/{key}/history", options)),
+        ])),
+      );
+    },
+  });
+
+  return (
+    <Loaded query={timeline}>
+      {(items) => (
+        <ol className="space-y-3">
+          {items.map(({ kind, entry }) => {
+            if (kind === "comment") {
+              return (
+                <Entry key={entry.id} entry={entry} internalLabel={t("timeline.internal")}>
+                  <Markdown>{entry.body}</Markdown>
+                </Entry>
+              );
+            }
+            if (kind === "attachment") {
+              return (
+                <Entry key={entry.id} entry={entry} internalLabel={t("timeline.internalFile")}>
+                  <AttachmentLink file={entry} />
+                </Entry>
+              );
+            }
+            const changes = entry.changes.map((change) => describeChange(t, change));
+            return (
+              <li key={entry.id} className="px-3 text-xs text-muted wrap-anywhere">
+                <span className="font-semibold">{entry.actor.name}</span>{" "}
+                {changes.length > 0 ? changes.join(", ") : t("timeline.created")}{" "}
+                <Time value={entry.created_at} />
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </Loaded>
+  );
+}

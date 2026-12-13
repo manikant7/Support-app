@@ -1,0 +1,43 @@
+# Development overrides: hot reload and test tools. Paths are relative to the repository root.
+#   docker compose -f compose.yaml -f deploy/compose/dev.yaml up --build
+x-backend-dev: &backend-dev
+  image: support-app/api:dev
+  build:
+    target: dev
+  volumes:
+    - ./apps/api/src:/repo/apps/api/src
+    - ./apps/api/tests:/repo/apps/api/tests
+    - ./apps/api/migrations:/repo/apps/api/migrations
+  environment:
+    SUPPORTAPP_LOG_FORMAT: console
+    # File change events do not cross from Windows and macOS hosts into containers.
+    WATCHFILES_FORCE_POLLING: "true"
+
+services:
+  api:
+    <<: *backend-dev
+  worker:
+    <<: *backend-dev
+    command: ["watchfiles", "--filter", "python", "python -m supportapp.worker", "src"]
+  migrate:
+    <<: *backend-dev
+  demo:
+    <<: *backend-dev
+
+  web:
+    image: support-app/web:dev
+    environment:
+      VITE_USE_POLLING: "true"
+    build:
+      target: dev
+    volumes:
+      - ./apps/web/src:/repo/apps/web/src
+      - ./apps/web/index.html:/repo/apps/web/index.html
+      - ./apps/web/eslint.config.js:/repo/apps/web/eslint.config.js
+      - ./apps/web/vite.config.ts:/repo/apps/web/vite.config.ts
+      - ./apps/e2e/tests:/repo/apps/e2e/tests
+      - ./packages/api-client/src:/repo/packages/api-client/src
+
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
