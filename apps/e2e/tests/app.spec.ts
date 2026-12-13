@@ -437,6 +437,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     };
 
     await check("/login", "Sign in");
+    await check("/forgot-password", "Forgot your password?");
     await page.setViewportSize({ width: 1280, height: 800 });
     await signIn(page, "admin");
     await check("/agent", "Tickets");
@@ -457,6 +458,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/admin/people");
     await page.getByRole("button", { name: "Edit Ines Duarte" }).click();
     await check(null, "People", "person-dialog");
+    await check("/admin/email", "Email");
+    await page.getByRole("button", { name: "Edit: support@example.com" }).click();
+    await check(null, "Email", "email-dialog");
     await check("/admin/status", "System status");
     await check("/articles/new", "Write an article");
 

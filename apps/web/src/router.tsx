@@ -20,6 +20,7 @@ import {
   StatusPage,
   TeamsPage,
 } from "./features/admin/pages";
+import { EmailPage } from "./features/admin/email";
 import {
   ProjectSettingsPage,
   settingsTabs,
@@ -32,7 +33,13 @@ import {
   NewArticlePage,
   type ArticlesSearch,
 } from "./features/articles/pages";
-import { AccountPage, LoginPage, SetPasswordPage, type LoginSearch } from "./features/auth/pages";
+import {
+  AccountPage,
+  ForgotPasswordPage,
+  LoginPage,
+  SetPasswordPage,
+  type LoginSearch,
+} from "./features/auth/pages";
 import {
   CatalogPage,
   PortalPage,
@@ -108,6 +115,12 @@ const setPassword = createRoute({
   getParentRoute: () => root,
   path: "/set-password",
   component: SetPasswordPage,
+});
+
+const forgotPassword = createRoute({
+  getParentRoute: () => root,
+  path: "/forgot-password",
+  component: ForgotPasswordPage,
 });
 
 const signedIn = createRoute({
@@ -291,6 +304,13 @@ const people = createRoute({
   beforeLoad: ({ context }) => allow(["admin"], context.me.role),
 });
 
+const email = createRoute({
+  getParentRoute: () => admin,
+  path: "/email",
+  component: EmailPage,
+  beforeLoad: ({ context }) => allow(["admin"], context.me.role),
+});
+
 const status = createRoute({
   getParentRoute: () => admin,
   path: "/status",
@@ -301,6 +321,7 @@ const status = createRoute({
 const routeTree = root.addChildren([
   login,
   setPassword,
+  forgotPassword,
   signedIn.addChildren([
     home,
     portal,
@@ -325,6 +346,7 @@ const routeTree = root.addChildren([
         teams,
         customers,
         people,
+        email,
         status,
       ]),
     ]),

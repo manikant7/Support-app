@@ -726,6 +726,84 @@
         "title": "CustomFieldsIn",
         "type": "object"
       },
+      "Direction": {
+        "enum": [
+          "incoming",
+          "outgoing"
+        ],
+        "type": "string"
+      },
+      "EmailProblem": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mailbox": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailbox"
+          },
+          "next_attempt_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Attempt At"
+          },
+          "other": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "direction",
+          "mailbox",
+          "other",
+          "subject",
+          "reason",
+          "created_at",
+          "next_attempt_at"
+        ],
+        "title": "EmailProblem",
+        "type": "object"
+      },
       "FieldChange": {
         "properties": {
           "field": {
@@ -773,6 +851,21 @@
         ],
         "title": "FieldType",
         "type": "string"
+      },
+      "ForgotPassword": {
+        "properties": {
+          "email": {
+            "maxLength": 320,
+            "pattern": "^[^@\\s\\x00]+@[^@\\s\\x00]+$",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "ForgotPassword",
+        "type": "object"
       },
       "HTTPValidationError": {
         "properties": {
@@ -851,6 +944,292 @@
         "title": "LoginIn",
         "type": "object"
       },
+      "MailboxIn": {
+        "description": "Replaces all settings of a mailbox, except for the secret.",
+        "properties": {
+          "accept_unknown": {
+            "default": false,
+            "title": "Accept Unknown",
+            "type": "boolean"
+          },
+          "address": {
+            "maxLength": 320,
+            "pattern": "^[^@\\s\\x00]+@[^@\\s\\x00]+$",
+            "title": "Address",
+            "type": "string"
+          },
+          "client_id": {
+            "default": "",
+            "pattern": "^[\\w.-]{0,200}$",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "imap_folder": {
+            "default": "INBOX",
+            "maxLength": 200,
+            "title": "Imap Folder",
+            "type": "string"
+          },
+          "imap_host": {
+            "default": "",
+            "maxLength": 253,
+            "pattern": "^([A-Za-z0-9_.-]+|[0-9A-Fa-f:.]+)?$",
+            "title": "Imap Host",
+            "type": "string"
+          },
+          "imap_port": {
+            "default": 993,
+            "maximum": 65535.0,
+            "minimum": 1.0,
+            "title": "Imap Port",
+            "type": "integer"
+          },
+          "imap_tls": {
+            "$ref": "#/components/schemas/Tls",
+            "default": "tls"
+          },
+          "is_default": {
+            "default": false,
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "secret": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret"
+          },
+          "sign_in": {
+            "$ref": "#/components/schemas/SignIn",
+            "default": "none"
+          },
+          "smtp_host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^([A-Za-z0-9_.-]+|[0-9A-Fa-f:.]+)?$",
+            "title": "Smtp Host",
+            "type": "string"
+          },
+          "smtp_port": {
+            "default": 587,
+            "maximum": 65535.0,
+            "minimum": 1.0,
+            "title": "Smtp Port",
+            "type": "integer"
+          },
+          "smtp_tls": {
+            "$ref": "#/components/schemas/Tls",
+            "default": "starttls"
+          },
+          "staff_can_reply": {
+            "default": false,
+            "title": "Staff Can Reply",
+            "type": "boolean"
+          },
+          "tenant_id": {
+            "default": "",
+            "pattern": "^[\\w.-]{0,200}$",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "username": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "smtp_host"
+        ],
+        "title": "MailboxIn",
+        "type": "object"
+      },
+      "MailboxOut": {
+        "properties": {
+          "accept_unknown": {
+            "title": "Accept Unknown",
+            "type": "boolean"
+          },
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "has_secret": {
+            "title": "Has Secret",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "imap_folder": {
+            "title": "Imap Folder",
+            "type": "string"
+          },
+          "imap_host": {
+            "title": "Imap Host",
+            "type": "string"
+          },
+          "imap_port": {
+            "title": "Imap Port",
+            "type": "integer"
+          },
+          "imap_tls": {
+            "$ref": "#/components/schemas/Tls"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "receiving_checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receiving Checked At"
+          },
+          "receiving_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receiving Error"
+          },
+          "sending_checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sending Checked At"
+          },
+          "sending_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sending Error"
+          },
+          "sign_in": {
+            "$ref": "#/components/schemas/SignIn"
+          },
+          "smtp_host": {
+            "title": "Smtp Host",
+            "type": "string"
+          },
+          "smtp_port": {
+            "title": "Smtp Port",
+            "type": "integer"
+          },
+          "smtp_tls": {
+            "$ref": "#/components/schemas/Tls"
+          },
+          "staff_can_reply": {
+            "title": "Staff Can Reply",
+            "type": "boolean"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "address",
+          "name",
+          "is_default",
+          "project",
+          "accept_unknown",
+          "staff_can_reply",
+          "smtp_host",
+          "smtp_port",
+          "smtp_tls",
+          "imap_host",
+          "imap_port",
+          "imap_tls",
+          "imap_folder",
+          "sign_in",
+          "username",
+          "tenant_id",
+          "client_id",
+          "has_secret",
+          "sending_checked_at",
+          "sending_error",
+          "receiving_checked_at",
+          "receiving_error"
+        ],
+        "title": "MailboxOut",
+        "type": "object"
+      },
       "Metric": {
         "enum": [
           "first_response",
@@ -893,6 +1272,19 @@
           "new_password"
         ],
         "title": "PasswordChange",
+        "type": "object"
+      },
+      "PasswordEmailOptions": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "PasswordEmailOptions",
         "type": "object"
       },
       "PasswordFromLink": {
@@ -1211,6 +1603,16 @@
           "admin"
         ],
         "title": "Role",
+        "type": "string"
+      },
+      "SignIn": {
+        "enum": [
+          "none",
+          "password",
+          "microsoft",
+          "google"
+        ],
+        "title": "SignIn",
         "type": "string"
       },
       "SignInOptions": {
@@ -2090,6 +2492,15 @@
         "title": "TimerState",
         "type": "string"
       },
+      "Tls": {
+        "enum": [
+          "starttls",
+          "tls",
+          "none"
+        ],
+        "title": "Tls",
+        "type": "string"
+      },
       "UserCreate": {
         "properties": {
           "customer_org_id": {
@@ -2667,6 +3078,62 @@
         "summary": "Download Attachment",
         "tags": [
           "tickets"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "get": {
+        "operationId": "get_password_email_options",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordEmailOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Password Email Options",
+        "tags": [
+          "email",
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "Emails a link for choosing a password, if there is such an account. The answer is always the\nsame.",
+        "operationId": "forgot_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPassword"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forgot Password",
+        "tags": [
+          "email",
+          "auth"
         ]
       }
     },
@@ -3371,6 +3838,276 @@
         "summary": "Rename Customer Org",
         "tags": [
           "people"
+        ]
+      }
+    },
+    "/api/v1/email/mailboxes": {
+      "get": {
+        "operationId": "list_mailboxes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxOut"
+                  },
+                  "title": "Response List Mailboxes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Mailboxes",
+        "tags": [
+          "email"
+        ]
+      },
+      "post": {
+        "operationId": "create_mailbox",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Mailbox",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/email/mailboxes/{mailbox_id}": {
+      "delete": {
+        "operationId": "delete_mailbox",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Mailbox",
+        "tags": [
+          "email"
+        ]
+      },
+      "put": {
+        "operationId": "update_mailbox",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Mailbox",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/email/mailboxes/{mailbox_id}/check": {
+      "post": {
+        "description": "Signs in to both servers, without sending anything. See the errors in the answer.",
+        "operationId": "check_mailbox",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Mailbox",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/email/problems": {
+      "get": {
+        "description": "The latest messages that could not be sent or received.",
+        "operationId": "list_email_problems",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailProblem"
+                  },
+                  "title": "Response List Email Problems",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Email Problems",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/email/problems/{direction}/{message_id}/retry": {
+      "post": {
+        "operationId": "retry_email",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "direction",
+            "required": true,
+            "schema": {
+              "enum": [
+                "incoming",
+                "outgoing"
+              ],
+              "title": "Direction",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Email",
+        "tags": [
+          "email"
         ]
       }
     },
@@ -4826,6 +5563,43 @@
         "summary": "Update User",
         "tags": [
           "people"
+        ]
+      }
+    },
+    "/api/v1/users/{user_id}/password-email": {
+      "post": {
+        "description": "The same as a password link, but sent to the user.",
+        "operationId": "email_password_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Email Password Link",
+        "tags": [
+          "email"
         ]
       }
     },

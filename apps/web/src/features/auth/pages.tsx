@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { api, meQuery, unwrap } from "../../api";
+import { api, meQuery, passwordEmailQuery, unwrap } from "../../api";
 import { Alert, Button, ErrorAlert, text, TextField } from "../../components/ui";
 
 function CenteredPage({ title, children }: { title: string; children: ReactNode }) {
@@ -36,6 +36,7 @@ export function LoginPage() {
     queryKey: ["sign-in-options"],
     queryFn: () => unwrap(api.GET("/api/v1/auth/options")),
   });
+  const canEmail = useQuery(passwordEmailQuery).data?.available;
   const login = useMutation({
     mutationFn: (body: { email: string; password: string }) =>
       unwrap(api.POST("/api/v1/auth/login", { body })),
@@ -91,7 +92,57 @@ export function LoginPage() {
           {t("login.submit")}
         </Button>
       </form>
-      <p className="text-xs text-muted">{t("login.forgot")}</p>
+      {canEmail ? (
+        <Link to="/forgot-password" className="inline-block text-sm text-accent underline">
+          {t("email.forgot.link")}
+        </Link>
+      ) : (
+        <p className="text-xs text-muted">{t("login.forgot")}</p>
+      )}
+    </CenteredPage>
+  );
+}
+
+export function ForgotPasswordPage() {
+  const { t } = useTranslation();
+  const request = useMutation({
+    mutationFn: (email: string) =>
+      unwrap(api.POST("/api/v1/auth/forgot-password", { body: { email } })),
+  });
+  return (
+    <CenteredPage title={t("email.forgot.title")}>
+      <ErrorAlert
+        error={request.error}
+        messages={{ 409: t("login.forgot"), 429: t("email.forgot.tooMany") }}
+      />
+      {/* The same for everyone, so that nobody can find out who has an account. */}
+      <p role="status" className="text-sm">
+        {request.isSuccess && t("email.forgot.sent")}
+      </p>
+      {!request.isSuccess && (
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            request.mutate(text(new FormData(event.currentTarget), "email"));
+          }}
+        >
+          <TextField
+            label={t("common.email")}
+            hint={t("email.forgot.hint")}
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+          />
+          <Button type="submit" variant="primary" className="w-full" disabled={request.isPending}>
+            {t("email.forgot.submit")}
+          </Button>
+        </form>
+      )}
+      <Link to="/login" className="inline-block text-sm text-accent underline">
+        {t("email.forgot.back")}
+      </Link>
     </CenteredPage>
   );
 }

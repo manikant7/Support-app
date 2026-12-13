@@ -20,6 +20,18 @@ services:
         aliases: ["support.test"]
   mailpit:
     ports: !reset []
+    environment:
+      # The tests' mailbox signs in to both servers.
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+
+  # What customers write goes here, to be fetched over IMAP. Any address and password will do.
+  greenmail:
+    image: greenmail/standalone:2.1.18
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap
+        -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.auth.disabled
 
   dex:
     image: ghcr.io/dexidp/dex:v2.46.1

@@ -100,8 +100,7 @@ async def email_requester(session: AsyncSession, activity: Activity) -> None:
         isinstance(entry, Comment | Attachment)
         and entry.visibility is Visibility.PUBLIC
         and not is_staff
-        and activity.actor.role.is_staff
-        and activity.actor.id != requester.id
+        and activity.actor.role.is_staff  # So the requester never gets their own words.
     ):
         if isinstance(entry, Comment):
             await _pass_on(session, ticket, entry, activity.actor)

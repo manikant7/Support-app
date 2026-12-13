@@ -74,6 +74,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Password Email Options */
+        get: operations["get_password_email_options"];
+        put?: never;
+        /**
+         * Forgot Password
+         * @description Emails a link for choosing a password, if there is such an account. The answer is always the
+         *     same.
+         */
+        post: operations["forgot_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -343,6 +365,99 @@ export interface paths {
         head?: never;
         /** Rename Customer Org */
         patch: operations["rename_customer_org"];
+        trace?: never;
+    };
+    "/api/v1/email/mailboxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Mailboxes */
+        get: operations["list_mailboxes"];
+        put?: never;
+        /** Create Mailbox */
+        post: operations["create_mailbox"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/mailboxes/{mailbox_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Mailbox */
+        put: operations["update_mailbox"];
+        post?: never;
+        /** Delete Mailbox */
+        delete: operations["delete_mailbox"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/mailboxes/{mailbox_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Mailbox
+         * @description Signs in to both servers, without sending anything. See the errors in the answer.
+         */
+        post: operations["check_mailbox"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Email Problems
+         * @description The latest messages that could not be sent or received.
+         */
+        get: operations["list_email_problems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email/problems/{direction}/{message_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Email */
+        post: operations["retry_email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/events": {
@@ -707,6 +822,26 @@ export interface paths {
         patch: operations["update_user"];
         trace?: never;
     };
+    "/api/v1/users/{user_id}/password-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email Password Link
+         * @description The same as a password link, but sent to the user.
+         */
+        post: operations["email_password_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{user_id}/password-link": {
         parameters: {
             query?: never;
@@ -1063,6 +1198,32 @@ export interface components {
             /** Fields */
             fields: components["schemas"]["CustomFieldIn"][];
         };
+        /** @enum {string} */
+        Direction: "incoming" | "outgoing";
+        /** EmailProblem */
+        EmailProblem: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            direction: components["schemas"]["Direction"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mailbox */
+            mailbox: string | null;
+            /** Next Attempt At */
+            next_attempt_at: string | null;
+            /** Other */
+            other: string | null;
+            /** Reason */
+            reason: string;
+            /** Subject */
+            subject: string;
+        };
         /** FieldChange */
         FieldChange: {
             /** Field */
@@ -1077,6 +1238,11 @@ export interface components {
          * @enum {string}
          */
         FieldType: "text" | "number" | "date" | "select" | "checkbox";
+        /** ForgotPassword */
+        ForgotPassword: {
+            /** Email */
+            email: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1113,6 +1279,127 @@ export interface components {
             password: string;
         };
         /**
+         * MailboxIn
+         * @description Replaces all settings of a mailbox, except for the secret.
+         */
+        MailboxIn: {
+            /**
+             * Accept Unknown
+             * @default false
+             */
+            accept_unknown?: boolean;
+            /** Address */
+            address: string;
+            /**
+             * Client Id
+             * @default
+             */
+            client_id?: string;
+            /**
+             * Imap Folder
+             * @default INBOX
+             */
+            imap_folder?: string;
+            /**
+             * Imap Host
+             * @default
+             */
+            imap_host?: string;
+            /**
+             * Imap Port
+             * @default 993
+             */
+            imap_port?: number;
+            /** @default tls */
+            imap_tls?: components["schemas"]["Tls"];
+            /**
+             * Is Default
+             * @default false
+             */
+            is_default?: boolean;
+            /** Name */
+            name: string;
+            /** Project */
+            project?: string | null;
+            /** Secret */
+            secret?: string | null;
+            /** @default none */
+            sign_in?: components["schemas"]["SignIn"];
+            /** Smtp Host */
+            smtp_host: string;
+            /**
+             * Smtp Port
+             * @default 587
+             */
+            smtp_port?: number;
+            /** @default starttls */
+            smtp_tls?: components["schemas"]["Tls"];
+            /**
+             * Staff Can Reply
+             * @default false
+             */
+            staff_can_reply?: boolean;
+            /**
+             * Tenant Id
+             * @default
+             */
+            tenant_id?: string;
+            /**
+             * Username
+             * @default
+             */
+            username?: string;
+        };
+        /** MailboxOut */
+        MailboxOut: {
+            /** Accept Unknown */
+            accept_unknown: boolean;
+            /** Address */
+            address: string;
+            /** Client Id */
+            client_id: string;
+            /** Has Secret */
+            has_secret: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Imap Folder */
+            imap_folder: string;
+            /** Imap Host */
+            imap_host: string;
+            /** Imap Port */
+            imap_port: number;
+            imap_tls: components["schemas"]["Tls"];
+            /** Is Default */
+            is_default: boolean;
+            /** Name */
+            name: string;
+            /** Project */
+            project: string | null;
+            /** Receiving Checked At */
+            receiving_checked_at: string | null;
+            /** Receiving Error */
+            receiving_error: string | null;
+            /** Sending Checked At */
+            sending_checked_at: string | null;
+            /** Sending Error */
+            sending_error: string | null;
+            sign_in: components["schemas"]["SignIn"];
+            /** Smtp Host */
+            smtp_host: string;
+            /** Smtp Port */
+            smtp_port: number;
+            smtp_tls: components["schemas"]["Tls"];
+            /** Staff Can Reply */
+            staff_can_reply: boolean;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Username */
+            username: string;
+        };
+        /**
          * Metric
          * @enum {string}
          */
@@ -1128,6 +1415,11 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** PasswordEmailOptions */
+        PasswordEmailOptions: {
+            /** Available */
+            available: boolean;
         };
         /** PasswordFromLink */
         PasswordFromLink: {
@@ -1290,6 +1582,11 @@ export interface components {
          * @enum {string}
          */
         Role: "customer" | "agent" | "manager" | "admin";
+        /**
+         * SignIn
+         * @enum {string}
+         */
+        SignIn: "none" | "password" | "microsoft" | "google";
         /** SignInOptions */
         SignInOptions: {
             /** Oidc Name */
@@ -1592,6 +1889,11 @@ export interface components {
          * @enum {string}
          */
         TimerState: "running" | "paused" | "met" | "breached";
+        /**
+         * Tls
+         * @enum {string}
+         */
+        Tls: "starttls" | "tls" | "none";
         /** UserCreate */
         UserCreate: {
             /** Customer Org Id */
@@ -1888,6 +2190,57 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_password_email_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordEmailOptions"];
+                };
+            };
+        };
+    };
+    forgot_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPassword"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2433,6 +2786,204 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Ref"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mailboxes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxOut"][];
+                };
+            };
+        };
+    };
+    create_mailbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailboxIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_mailbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailboxIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_mailbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_mailbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_email_problems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailProblem"][];
+                };
+            };
+        };
+    };
+    retry_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                direction: "incoming" | "outgoing";
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -3350,6 +3901,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    email_password_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

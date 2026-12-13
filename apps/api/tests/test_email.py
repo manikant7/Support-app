@@ -26,7 +26,7 @@ from supportapp.modules.email.models import (
     OutgoingState,
 )
 from supportapp.modules.email.outbox import queue_email
-from supportapp.modules.email.parse import parse
+from supportapp.modules.email.parse import File, parse
 from supportapp.modules.identity.models import User
 from supportapp.modules.tickets.access import get_ticket
 from supportapp.modules.tickets.attachments import store_attachment
@@ -758,6 +758,13 @@ async def test_two_workers_at_once(post: Post) -> None:
         files = await post.files(ticket["key"])
         assert [file["filename"] for file in files] == ["a.pdf", "b.pdf"]
     assert {row.state for row in await post.rows()} == {IncomingState.DONE}
+
+
+async def test_a_slow_worker_does_not_store_a_file_again(post: Post) -> None:
+    await post.receive(mail("customer", files={"a.pdf": b"x"}))
+    [row] = await post.rows()
+    await inbox._store_file(row.id, 0, File("a.pdf", "application/pdf", b"x", inline=False))
+    assert len(await post.files((await post.tickets())[0]["key"])) == 1
 
 
 async def test_one_message_in_two_mailboxes_is_one_ticket(post: Post) -> None:
