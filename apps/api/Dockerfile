@@ -33,6 +33,8 @@ FROM sources AS dev
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --package supportapp
 WORKDIR /repo/apps/api
 RUN chown -R app:app /repo/apps/api /repo/packages
+# Ruff would put its cache in /repo, which the app user cannot write to.
+ENV RUFF_CACHE_DIR=/tmp/ruff-cache
 USER app
 CMD ["uvicorn", "supportapp.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "src", "--reload-dir", "/repo/packages", "--timeout-graceful-shutdown", "1"]
 
