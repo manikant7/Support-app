@@ -1,0 +1,138 @@
+# The complete application, built the way it runs in production.
+#   docker compose up --build --wait     then open http://localhost:8080
+#   Add --profile demo after "compose" to start with example data.
+# For hot reload, add deploy/compose/dev.yaml (see CONTRIBUTING.md).
+name: support-app
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+    target: runtime
+  image: support-app/api:local
+  restart: unless-stopped
+  environment: &backend-env
+    SUPPORTAPP_DATABASE_URL: postgresql://supportapp:${POSTGRES_PASSWORD:-supportapp}@postgres:5432/supportapp
+    SUPPORTAPP_STORAGE_URL: s3://supportapp
+    SUPPORTAPP_PUBLIC_URL: ${PUBLIC_URL:-http://localhost:${WEB_PORT:-8080}}
+    SUPPORTAPP_LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    SUPPORTAPP_OIDC_ISSUER: ${OIDC_ISSUER:-}
+    SUPPORTAPP_OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+    SUPPORTAPP_OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+    SUPPORTAPP_OIDC_NAME: ${OIDC_NAME:-single sign-on}
+    SUPPORTAPP_OIDC_DEFAULT_ROLE: ${OIDC_DEFAULT_ROLE:-none}
+    SUPPORTAPP_OIDC_TRUST_EMAIL: ${OIDC_TRUST_EMAIL:-false}
+    SUPPORTAPP_SECRET_KEY: ${SECRET_KEY:-only-for-trying-out-please-change-it}
+    AWS_ENDPOINT: http://storage:8333
+    AWS_ALLOW_HTTP: "true"
+    AWS_REGION: us-east-1
+    AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:-supportapp}
+    AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-supportapp-secret}
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: runtime
+    image: support-app/web:local
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://api:8000
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      start_period: 20s
+      start_interval: 1s
+
+  api:
+    <<: *backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      # Only with the demo profile. `up --wait` fails on finished containers nothing waits for.
+      demo: { condition: service_completed_successfully, required: false }
+      storage: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/readyz', timeout=6)"]
+      interval: 10s
+      timeout: 8s
+      start_period: 30s
+      start_interval: 1s
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "supportapp.worker"]
+    stop_grace_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      storage: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-m", "supportapp.worker", "--check"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      start_interval: 2s
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Example data with well-known passwords. Only for trying the application out.
+  demo:
+    <<: *backend
+    profiles: ["demo"]
+    command: ["python", "-m", "supportapp.cli", "demo", "--password", "demo-password"]
+    restart: "no"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: supportapp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-supportapp}
+      POSTGRES_DB: supportapp
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # TCP, because the first-run setup server only listens on the Unix socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "supportapp"]
+      interval: 10s
+      start_period: 60s
+      start_interval: 1s
+
+  storage:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    command: ["mini", "-dir=/data", "-bucket=supportapp"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:-supportapp}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-supportapp-secret}
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "http://127.0.0.1:8333/"]
+      interval: 10s
+      start_period: 60s
+      start_interval: 1s
+
+  # Catches outgoing email for inspection at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.35
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  postgres-data:
+  storage-data:

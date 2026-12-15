@@ -1,0 +1,7 @@
+apiVersion: v2
+name: support-app
+description: Open source service desk for software maintenance teams
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.31.0-0"

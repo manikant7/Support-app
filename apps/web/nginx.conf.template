@@ -1,0 +1,40 @@
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    client_max_body_size 50m;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # Nginx drops inherited headers in any block that adds its own, so all of them live
+    # here and locations only change $cache_control.
+    set $cache_control "no-cache";
+    add_header Cache-Control $cache_control;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # Using a variable makes nginx look the name up again when the API's address changes.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+    set $api_upstream "${API_UPSTREAM}";
+
+    location /api/ {
+        # API responses set their own caching policy.
+        set $cache_control "";
+        proxy_pass $api_upstream;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # File names contain a content hash, so they can be cached for ever.
+    location /assets/ {
+        set $cache_control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}

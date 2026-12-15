@@ -1,0 +1,26 @@
+[project]
+name = "support-app-connector-servicenow"
+version = "0.1.0"
+description = "Connects support-app to ServiceNow"
+license = "Apache-2.0"
+requires-python = ">=3.14"
+dependencies = [
+  "httpx>=0.29",
+  "markdown-it-py>=4.3,<5",
+  "markdownify>=1.2,<2",
+  "pydantic>=2.12,<3",
+  "support-app-connector-sdk",
+]
+
+[project.entry-points."supportapp.connectors"]
+servicenow = "supportapp_servicenow:ServiceNowConnector"
+
+[tool.uv.sources]
+support-app-connector-sdk = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/supportapp_servicenow"]

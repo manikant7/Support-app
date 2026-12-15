@@ -1,0 +1,14 @@
+.env
+.venv/
+node_modules/
+dist/
+results/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+*.tsbuildinfo
+*.egg-info/
+coverage/
+.DS_Store

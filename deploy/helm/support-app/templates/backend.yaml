@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "app.labels" . | nindent 4 }}
+  {{- with .Values.serviceAccount.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api
+  labels: {{- include "app.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "app.selector" (list . "api") | nindent 4 }}
+  ports:
+    - { name: http, port: 8000, targetPort: http }
+{{- range $component := list "api" "worker" }}
+{{- $values := index $.Values $component }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Release.Name }}-{{ $component }}
+  labels:
+    {{- include "app.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  replicas: {{ $values.replicas }}
+  selector:
+    matchLabels: {{- include "app.selector" (list $ $component) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "app.selector" (list $ $component) | nindent 8 }}
+        {{- with $.Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ $.Release.Name }}
+      automountServiceAccountToken: false
+      securityContext: {{- include "app.podSecurity" $ | nindent 8 }}
+      {{- with $.Values.image.pullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      terminationGracePeriodSeconds: 40
+      containers:
+        - name: {{ $component }}
+          {{- include "app.backend" $ | nindent 10 }}
+          resources: {{- toYaml $values.resources | nindent 12 }}
+          {{- if eq $component "api" }}
+          ports:
+            - { name: http, containerPort: 8000 }
+          # Keep serving until other pods stop sending requests here.
+          lifecycle: { preStop: { sleep: { seconds: 5 } } }
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            timeoutSeconds: 8
+          {{- else }}
+          command: [python, -m, supportapp.worker]
+          livenessProbe:
+            exec: { command: [python, -m, supportapp.worker, --check] }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 15
+          {{- end }}
+      volumes:
+        - { name: tmp, emptyDir: {} }
+{{- end }}

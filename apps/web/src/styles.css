@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* Components use these semantic colours, never raw palette values. */
+@theme inline {
+  --color-canvas: light-dark(#f7f8f8, #14181a);
+  --color-surface: light-dark(#ffffff, #1d2326);
+  --color-note: light-dark(#fdf6e3, #2c2718);
+  --color-note-line: light-dark(#dcc88f, #5f5430);
+  --color-line: light-dark(#d9dede, #343d41);
+  --color-line-strong: light-dark(#7c898d, #77868b);
+  --color-ink: light-dark(#1a2326, #e8eded);
+  --color-muted: light-dark(#556266, #a3b0b4);
+  --color-accent: light-dark(#0b6b5d, #5fd0bb);
+  --color-on-accent: light-dark(#ffffff, #0d2420);
+  --color-ok: light-dark(#17693a, #74d69a);
+  --color-warning: light-dark(#8a4b00, #f0b35e);
+  --color-danger: light-dark(#b3261e, #ff9d94);
+}
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/* Text written by users, rendered from Markdown. */
+@layer components {
+  .markdown {
+    @apply text-sm leading-relaxed;
+    overflow-wrap: anywhere;
+
+    > * + * {
+      @apply mt-3;
+    }
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      @apply font-semibold;
+    }
+    a {
+      @apply text-accent underline;
+    }
+    .mention {
+      @apply rounded border border-line-strong bg-surface px-1 font-medium text-accent;
+    }
+    .mention-self {
+      @apply border-accent bg-accent font-bold text-on-accent;
+    }
+    ul {
+      @apply list-disc pl-5;
+    }
+    ol {
+      @apply list-decimal pl-5;
+    }
+    code {
+      @apply rounded bg-canvas px-1 font-mono text-[0.9em];
+    }
+    pre {
+      @apply overflow-x-auto rounded border border-line bg-canvas p-3;
+    }
+    pre code {
+      @apply p-0;
+    }
+    blockquote {
+      @apply border-l-2 border-line-strong pl-3 text-muted;
+    }
+    table {
+      @apply block overflow-x-auto;
+    }
+    th,
+    td {
+      @apply border border-line px-2 py-1 text-left;
+    }
+  }
+}
+
+.file-input {
+  @apply max-w-full text-sm file:mr-3 file:rounded file:border file:border-solid file:border-line-strong file:bg-surface file:px-3 file:py-1.5 file:text-sm file:text-ink;
+}
