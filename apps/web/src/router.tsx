@@ -4,6 +4,7 @@ import {
   createRoute,
   createRouter,
   Link,
+  notFound,
   Outlet,
   redirect,
   type ErrorComponentProps,
@@ -42,6 +43,7 @@ import {
   type LoginSearch,
 } from "./features/auth/pages";
 import { NotificationsPage } from "./features/notifications/NotificationsPage";
+import { GuidePage, HelpPage } from "./features/help/pages";
 import {
   CatalogPage,
   PortalPage,
@@ -235,6 +237,25 @@ const notifications = createRoute({
   component: NotificationsPage,
 });
 
+const help = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/help",
+  component: HelpPage,
+  loader: () => import("./features/help/guides"),
+});
+
+const guide = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/help/$guide",
+  component: GuidePage,
+  loader: async ({ params }) => {
+    const { guides, resolveLink } = await import("./features/help/guides");
+    const guide = guides.find((item) => item.id === params.guide);
+    if (!guide) throw notFound();
+    return { guides, guide, resolveLink };
+  },
+});
+
 const staff = createRoute({
   getParentRoute: () => signedIn,
   id: "staff",
@@ -387,6 +408,8 @@ const routeTree = root.addChildren([
     article,
     account,
     notifications,
+    help,
+    guide,
     staff.addChildren([
       inbox,
       newTicket,

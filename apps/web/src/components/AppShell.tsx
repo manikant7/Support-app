@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api, meQuery, unwrap } from "../api";
+import { HelpLink } from "../features/help/HelpLink";
 import { NotificationBell } from "../features/notifications/NotificationBell";
 import { useLiveUpdates } from "../live";
 import { ThemeSelect } from "./ThemeSelect";
@@ -91,6 +92,7 @@ export function AppShell() {
           <Button disabled={signOut.isPending} onClick={() => signOut.mutate()}>
             {t("account.signOut")}
           </Button>
+          <HelpLink />
         </div>
       </header>
       <main id="content" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none">
